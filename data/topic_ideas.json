@@ -15458,6 +15458,481 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshdesk-pricing-know-its-pricing-plans-billing-and-moresearch-result-01abf3e069c2",
+      "title": "Freshdesk Pricing: Know Its Pricing Plans, Billing, and MoreSearch results for \"easy+anti+cheat+indir\" - docs.gorgias.comRichpanel Pricing 2026: Plans, Portal Fees & Real CostsHelp Scout Pricing: How Much Does It Really Cost? - GorgiasCX & Ecommerce Content | Gorgias Blog",
+      "primary_keyword": "freshdesk pricing know its pricing plans billing and moresearch results for easy",
+      "category": "support-tools",
+      "discovered_at": "2026-12-29T00:16:42.374447+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.gorgias.com/blog/freshdesk-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understanding-what-s-included-with-kustomer-s-ai-pricing-cc8d35d36275",
+      "title": "Understanding what's included with Kustomer's AI pricing",
+      "primary_keyword": "understanding what s included with kustomer s ai pricing",
+      "category": "support-tools",
+      "discovered_at": "2026-12-29T00:16:42.374447+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.kustomer.com/en_us/understanding-whats-included-with-kustomers-ai-pricing-S1i3br_Kfx"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "15-day-free-trial-guide-crowdstrike-falcon-platform-87e6af2450b1",
+      "title": "15 Day Free Trial Guide | CrowdStrike Falcon® Platform",
+      "primary_keyword": "15 day free trial guide crowdstrike falcon platform",
+      "category": "security-devops",
+      "discovered_at": "2026-12-29T00:16:42.374447+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.crowdstrike.com/en-us/free-trial-guide/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "crowdstrike-falcon-cybersecurity-15-day-free-trial-hub-3c6a93ef130c",
+      "title": "CrowdStrike Falcon Cybersecurity 15-Day Free Trial Hub",
+      "primary_keyword": "crowdstrike falcon cybersecurity 15 day free trial hub",
+      "category": "security-devops",
+      "discovered_at": "2026-12-29T00:16:42.374447+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.crowdstrike.com/en-us/products/trials/"
+      ],
+      "official_source_urls": [
+        "https://www.crowdstrike.com/en-us/products/trials/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "crowdstrike-falcon-next-gen-identity-security-15-day-free-trial-1626596e701e",
+      "title": "CrowdStrike Falcon Next-Gen Identity Security | 15-Day Free Trial",
+      "primary_keyword": "crowdstrike falcon next gen identity security 15 day free trial",
+      "category": "security-devops",
+      "discovered_at": "2026-12-29T00:16:42.374447+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.crowdstrike.com/en-us/products/trials/try-falcon-next-gen-identity-security/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "is-an-agpl-license-the-right-choice-for-your-open-source-tiktoken-snyk-074c98fbcb70",
+      "title": "Is an AGPL License the Right Choice for Your Open Source ...tiktoken - SnykRemote Code Execution (RCE) in concrete5/concrete5 | CVE-2020 ...",
+      "primary_keyword": "is an agpl license the right choice for your open source tiktoken",
+      "category": "security-devops",
+      "discovered_at": "2026-12-29T00:16:49.111191+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://snyk.io/articles/agpl-license/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-cloud-cost-wiz-290c481866a4",
+      "title": "What Is Cloud Cost? - Wiz",
+      "primary_keyword": "what is cloud cost wiz",
+      "category": "security-devops",
+      "discovered_at": "2026-12-29T00:16:49.111191+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.wiz.io/academy/cloud-cost/what-are-cloud-costs"
+      ],
+      "official_source_urls": [
+        "https://www.wiz.io/academy/cloud-cost/what-are-cloud-costs"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "understand-marketing-contacts-billing-hubspot-22feab44c114",
+      "title": "Understand marketing contacts billing - HubSpot",
+      "primary_keyword": "understand marketing contacts billing hubspot",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T00:16:49.111191+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://knowledge.hubspot.com/account/understand-marketing-contacts-billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "guide-to-configuring-usage-pricing-in-salesforce-trailheadbuild-and-co-53779ad1575a",
+      "title": "Guide to Configuring Usage Pricing in Salesforce - TrailheadBuild and Configure Base and Tier Rate Cards - TrailheadSet Volume Discounts in Subscription Management - SalesforceSalesforce HelpSalesforce Pricing | Revenue Management | Data Model Gallery ...",
+      "primary_keyword": "guide to configuring usage pricing in salesforce trailheadbuild and configure base and",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T00:16:49.111191+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://trailhead.salesforce.com/content/learn/modules/industries-advanced-pricing/configure-usage-pricing"
+      ],
+      "official_source_urls": [
+        "https://trailhead.salesforce.com/content/learn/modules/industries-advanced-pricing/configure-usage-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-to-implement-volume-based-plan-pricing-in-zoho-subscriptons-264641f8dcb5",
+      "title": "How to implement volume-based plan pricing in Zoho Subscriptons?",
+      "primary_keyword": "how to implement volume based plan pricing in zoho subscriptons",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T00:16:49.111191+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.zoho.com/portal/en-gb/community/topic/how-to-implement-volume-based-plan-pricing-in-zoho-subscriptons"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-calculations-billing-catalyst-docs-zoho-adc6b02fc5f6",
+      "title": "Pricing Calculations | Billing | Catalyst Docs - Zoho",
+      "primary_keyword": "pricing calculations billing catalyst docs zoho",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T00:16:49.111191+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.catalyst.zoho.com/en/deployment-and-billing/billing/pricing-calculations/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "a-detailed-guide-on-popular-pricing-models-zoho-billing-bc1d2a6b9842",
+      "title": "A detailed guide on popular pricing models | Zoho Billing",
+      "primary_keyword": "a detailed guide on popular pricing models zoho billing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T00:16:49.111191+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/billing/academy/pricing-mechanisms-and-strategies/pricing-models-guide.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/billing/academy/pricing-mechanisms-and-strategies/pricing-models-guide.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "zendesk-talk-number-availability-and-pricing-1c833fe8f705",
+      "title": "Zendesk Talk number availability and pricing",
+      "primary_keyword": "zendesk talk number availability and pricing",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T00:17:01.422896+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.zendesk.com/hc/en-us/articles/4408846483482-Zendesk-Talk-number-availability-and-pricing"
+      ],
+      "official_source_urls": [
+        "https://support.zendesk.com/hc/en-us/articles/4408846483482-Zendesk-Talk-number-availability-and-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "do-you-offer-discounts-or-volume-pricing-cg-pro-prints-75059912425c",
+      "title": "Do You Offer Discounts or Volume Pricing? – CG Pro Prints ...",
+      "primary_keyword": "do you offer discounts or volume pricing cg pro prints",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T00:17:01.422896+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://circlegraphics.zendesk.com/hc/en-us/articles/115012758148-Do-You-Offer-Discounts-or-Volume-Pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "wholesale-pricing-tiers-template-template-by-clickup-4d6d84341332",
+      "title": "Wholesale Pricing Tiers Template | Template by ClickUp™",
+      "primary_keyword": "wholesale pricing tiers template template by clickup",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:01.422896+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://clickup.com/p/templates/price-list/wholesale-pricing-tiers-template"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "top-10-pricing-tools-to-optimize-your-strategy-in-2026-clickup-f2138c9b6d80",
+      "title": "Top 10 Pricing Tools to Optimize Your Strategy in 2026 - ClickUp",
+      "primary_keyword": "top 10 pricing tools to optimize your strategy in 2026 clickup",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:01.422896+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://clickup.com/blog/pricing-tools/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "discord-pricing-plans-features-and-alternatives-clickup-cfafd0c43df3",
+      "title": "Discord Pricing: Plans, Features, and Alternatives - ClickUp",
+      "primary_keyword": "discord pricing plans features and alternatives clickup",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:01.422896+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://clickup.com/blog/discord-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "chatgpt-review-2026-features-pricing-and-verdict-clickup-27105b81ba41",
+      "title": "ChatGPT Review 2026, Features, Pricing, and Verdict - ClickUp",
+      "primary_keyword": "chatgpt review 2026 features pricing and verdict clickup",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:01.422896+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://clickup.com/learn/topic/ai/tools/chatgpt/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-calculator-template-notion-marketplace-84e4aa7e75b2",
+      "title": "Pricing Calculator Template | Notion Marketplace",
+      "primary_keyword": "pricing calculator template notion marketplace",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.notion.com/templates/pricing-calculator"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "service-pricing-calculator-for-freelancers-template-notion-97e2fe3ecf6d",
+      "title": "Service Pricing Calculator for Freelancers Template | Notion ...",
+      "primary_keyword": "service pricing calculator for freelancers template notion",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.notion.com/templates/service-pricing-calculator-for-freelancers"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "service-pricing-calculator-notion-c570104f1a7b",
+      "title": "Service Pricing Calculator | Notion",
+      "primary_keyword": "service pricing calculator notion",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://app.notion.com/p/Service-Pricing-Calculator-3913638c1642800ba60feb0640e5e6c4"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-strategy-calculator-template-by-mrpugo-notion-fa163f1c486e",
+      "title": "Pricing Strategy Calculator Template by mrpugo | Notion ...",
+      "primary_keyword": "pricing strategy calculator template by mrpugo notion",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.notion.com/templates/pricing-strategy-calculator"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "free-pricing-strategy-templates-from-notion-notion-marketplace-41712e4c0000",
+      "title": "Free Pricing Strategy Templates from Notion | Notion Marketplace",
+      "primary_keyword": "free pricing strategy templates from notion notion marketplace",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.notion.com/templates/category/free-pricing-strategy-templates"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "simple-pricing-calculator-template-notion-marketplace-39e7ddb433fd",
+      "title": "Simple Pricing Calculator Template | Notion Marketplace",
+      "primary_keyword": "simple pricing calculator template notion marketplace",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.notion.com/templates/simple-pricing-calculator"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freelancer-pricing-calculator-template-by-sabrina-polanco-7f5ab6a35aed",
+      "title": "Freelancer Pricing Calculator Template by Sabrina Polanco ...",
+      "primary_keyword": "freelancer pricing calculator template by sabrina polanco",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.notion.com/templates/free-pricing-calculator-for-freelancers-creatives"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "teamwork-collection-pricing-apps-and-agents-to-supercharge-8b31c7c6f154",
+      "title": "Teamwork Collection Pricing: Apps and agents to supercharge ...",
+      "primary_keyword": "teamwork collection pricing apps and agents to supercharge",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.atlassian.com/collections/teamwork/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "monday-vibe-permissions-and-pricing-support-27c531abc64a",
+      "title": "monday vibe: Permissions and Pricing – Support",
+      "primary_keyword": "monday vibe permissions and pricing support",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.monday.com/hc/en-us/articles/32833842348178-monday-vibe-Permissions-and-Pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ai-credits-linear-app-5b5064f76ba3",
+      "title": "AI Credits - linear.app",
+      "primary_keyword": "ai credits linear app",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://linear.app/docs/ai-credits"
+      ],
+      "official_source_urls": [
+        "https://linear.app/docs/ai-credits"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "quickbooks-proadvisor-preferred-pricing-intuit-96d596b07295",
+      "title": "QuickBooks ProAdvisor Preferred Pricing | Intuit",
+      "primary_keyword": "quickbooks proadvisor preferred pricing intuit",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/accountants/proadvisor/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "everything-you-need-to-know-about-proadvisor-preferred-pricing-415d6813174f",
+      "title": "Everything you need to know about ProAdvisor Preferred Pricing",
+      "primary_keyword": "everything you need to know about proadvisor preferred pricing",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/intuit-account-billing/everything-need-know-proadvisor-preferred-pricing/L8Z3FkHi6_US_en_US"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "grow-pricing-plan-details-xero-au-4f5f4b3e49eb",
+      "title": "Grow Pricing Plan Details | Xero AU",
+      "primary_keyword": "grow pricing plan details xero au",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.xero.com/au/pricing-plans/grow/"
+      ],
+      "official_source_urls": [
+        "https://www.xero.com/au/pricing-plans/grow/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "ultimate-100-pricing-plan-details-xero-au-79adc146e3a6",
+      "title": "Ultimate 100 Pricing Plan Details | Xero AU",
+      "primary_keyword": "ultimate 100 pricing plan details xero au",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.xero.com/au/pricing-plans/ultimate-100/"
+      ],
+      "official_source_urls": [
+        "https://www.xero.com/au/pricing-plans/ultimate-100/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "premium-pricing-plan-detail-xero-za-6326af05664c",
+      "title": "Premium Pricing Plan: Detail | Xero ZA",
+      "primary_keyword": "premium pricing plan detail xero za",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T00:17:07.905920+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.xero.com/za/pricing-plans/premium/"
+      ],
+      "official_source_urls": [
+        "https://www.xero.com/za/pricing-plans/premium/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "tiered-stairstep-and-volume-pricing-docs-recurly-com-d491e29bbd66",
+      "title": "Tiered, stairstep and volume pricing - docs.recurly.com",
+      "primary_keyword": "tiered stairstep and volume pricing docs recurly com",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T00:17:14.217718+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/v2.29/docs/-tiered-stairstep-and-volume-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-cloudflare-artifacts-docs-d90a96880dc9",
+      "title": "Pricing · Cloudflare Artifacts docs",
+      "primary_keyword": "pricing cloudflare artifacts docs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T00:17:20.966557+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/artifacts/platform/pricing/"
+      ],
+      "official_source_urls": [
+        "https://developers.cloudflare.com/artifacts/platform/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
