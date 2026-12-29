@@ -235,3 +235,63 @@ def test_azure_support_plan_comparison_noise_is_blocked_after_intent_match(tmp_p
 
     assert jobs == []
     assert "concatenate multiple unrelated page titles" in held[0]["reason"]
+
+
+def test_subscription_administration_and_coaching_topics_are_not_pricing_jobs(tmp_path):
+    cases = [
+        (
+            "Manage your Slack subscription and billing details | Slack",
+            "manage your slack subscription and billing details slack",
+            "https://slack.com/intl/en-gb/help/articles/218915087-Manage-your-Slack-subscription-and-billing-details",
+            "does not explicitly identify pricing intent",
+        ),
+        (
+            "Turn recurring billing on or off for a Microsoft subscription",
+            "turn recurring billing on or off for a microsoft subscription",
+            "https://support.microsoft.com/en-us/accounts-billing/subscriptions/turn-recurring-billing-on-or-off-for-a-microsoft-subscription",
+            "does not explicitly identify pricing intent",
+        ),
+        (
+            "How to Price Coaching Services Without Undercharging - Kajabi",
+            "how to price coaching services without undercharging kajabi",
+            "https://www.kajabi.com/blog/how-to-price-coaching-services",
+            "Coaching-service pricing",
+        ),
+        (
+            "For Enterprise Pricing - General - Kong Nation",
+            "for enterprise pricing general kong nation",
+            "https://discuss.konghq.com/t/for-enterprise-pricing/9146",
+            "Community, marketplace, tool, job, and user-generated pages",
+        ),
+    ]
+    ideas = []
+    for index, (title, keyword, url, _) in enumerate(cases):
+        idea = _idea()
+        idea["idea_id"] = f"excluded-pricing-case-{index:02d}"
+        idea["title"] = title
+        idea["primary_keyword"] = keyword
+        idea["candidate_source_urls"] = [url]
+        idea["official_source_urls"] = [url]
+        ideas.append(idea)
+
+    audit = {"version": 1, "events": []}
+    for idea in ideas:
+        audit["events"].append({
+            "event": {
+                "event_type": "idea_status_transition",
+                "idea_id": idea["idea_id"],
+                "from_status": "needs_sources",
+                "to_status": "validated",
+                "reason": "verified",
+                "changed_at": "2026-12-29T00:00:00Z",
+            }
+        })
+
+    jobs, held = build_validated_article_jobs(
+        {"version": 1, "ideas": ideas}, audit
+    )
+
+    assert jobs == []
+    assert len(held) == 4
+    for hold, case in zip(held, cases):
+        assert case[3] in hold["reason"]
