@@ -19236,6 +19236,21 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "cost-and-credit-usage-for-snowflake-app-runtime-snowflake-a50423b0e420",
+      "title": "Cost and credit usage for Snowflake App Runtime | Snowflake ...",
+      "primary_keyword": "cost and credit usage for snowflake app runtime snowflake",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-29T09:03:03.248557+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.snowflake.com/en/developer-guide/snowflake-app-runtime/cost"
+      ],
+      "official_source_urls": [
+        "https://docs.snowflake.com/en/developer-guide/snowflake-app-runtime/cost"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
