@@ -861,3 +861,15 @@ def test_one_article_test_selects_an_unused_idea_and_schedules_it_immediately(mo
     assert report["result"] == "scheduled"
     assert report["target_articles"] == 1
     assert report["total_posts_scheduled"] == 1
+
+    resumed = runner.run_scheduled_release(
+        progress_path=progress,
+        schedule_path=tmp_path / "calendar.json",
+        client_factory=lambda: client,
+        now=datetime.now(timezone.utc).replace(microsecond=0),
+        target_articles=1,
+        test_one_unused_idea=True,
+    )
+    assert resumed["result"] == "scheduled"
+    assert resumed["total_posts_scheduled"] == 1
+    assert len(client.calls) == 1
