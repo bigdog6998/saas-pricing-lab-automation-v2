@@ -831,12 +831,14 @@
       "primary_keyword": "service add on features and pricing salesforce",
       "category": "crm-sales",
       "discovered_at": "2026-12-26T00:11:33.886037+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.salesforce.com/service/pricing/add-ons/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.salesforce.com/service/pricing/add-ons/?bc=OTH"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "crm-pricing-plans-affordable-crm-software-costs-pipedrive-0a70c743cad2",
@@ -2024,12 +2026,14 @@
       "primary_keyword": "pricing transparent fair pricing hris costs deel",
       "category": "hr-payroll-recruiting",
       "discovered_at": "2026-12-26T01:03:08.831772+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.deel.com/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.deel.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "bamboohr-plans-and-pricing-b295aa11b22f",
@@ -2496,12 +2500,14 @@
       "primary_keyword": "eor vs entity costs what s more affordable deel",
       "category": "hr-payroll-recruiting",
       "discovered_at": "2026-12-26T01:23:58.820321+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.deel.com/blog/how-much-does-an-eor-cost/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.deel.com/blog/how-much-does-an-eor-cost/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "5-best-peos-for-startups-pros-and-cons-deel-com-3de0d824ff24",
@@ -4645,12 +4651,14 @@
       "primary_keyword": "the ultimate guide to snowflake pricing rudderstack com",
       "category": "data-integration",
       "discovered_at": "2026-12-26T06:52:41.669012+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.rudderstack.com/blog/snowflake-pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.rudderstack.com/blog/snowflake-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "usage-metering-for-value-based-pricing-vbp-b9f84c71d4c1",
@@ -4800,12 +4808,14 @@
       "primary_keyword": "volume pricing digitalocean documentation",
       "category": "cloud-infrastructure",
       "discovered_at": "2026-12-26T06:55:31.083612+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.digitalocean.com/products/volumes/details/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.digitalocean.com/products/volumes/details/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "bandwidth-calculator-digitaloceanbackups-pricing-digitalocean-document-1de183db10e2",
@@ -5161,12 +5171,14 @@
       "primary_keyword": "usage billing heroku dev center",
       "category": "cloud-infrastructure",
       "discovered_at": "2026-12-27T11:17:59.516964+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://devcenter.heroku.com/articles/usage-and-billing?preview=1"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://devcenter.heroku.com/articles/usage-and-billing?preview=1"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "add-on-plans-and-pricing-heroku-dev-center-093fa55bd339",
@@ -5174,12 +5186,14 @@
       "primary_keyword": "add on plans and pricing heroku dev center",
       "category": "cloud-infrastructure",
       "discovered_at": "2026-12-27T11:17:59.516964+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://devcenter.heroku.com/articles/add-on-plans-and-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://devcenter.heroku.com/articles/add-on-plans-and-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "database-pricing-changes-value-vs-storage-heroku-8815d82d3227",
@@ -5187,12 +5201,14 @@
       "primary_keyword": "database pricing changes value vs storage heroku",
       "category": "cloud-infrastructure",
       "discovered_at": "2026-12-27T11:17:59.516964+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.heroku.com/blog/pricing_changes_part_i/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.heroku.com/blog/pricing_changes_part_i/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "azure-support-plans-comparison-microsoft-azure-bf968634032e",
@@ -5589,12 +5605,14 @@
       "primary_keyword": "hubspot 14 day free trial marketing software",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-28T05:17:44.124332+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://offers.hubspot.com/free-trial-cr128"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://offers.hubspot.com/free-trial-cr128"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "hubspot-s-marketing-hub-pricing-guide-ai-powered-software-cbd753bbfd3b",
@@ -5731,12 +5749,14 @@
       "primary_keyword": "what s included in zapier s free plan zapier",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-28T05:17:44.124332+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.zapier.com/hc/en-us/articles/32337438839565-What-s-included-in-Zapier-s-Free-plan"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://help.zapier.com/hc/en-us/articles/32337438839565-What-s-included-in-Zapier-s-Free-plan"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "zapier-pricing-why-zapier-is-a-better-value-for-automation-bdd78087ee20",
@@ -5772,12 +5792,14 @@
       "primary_keyword": "zapier pricing plan changes zapierexciting updates to your zapier plan zapier communityplans",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-28T05:17:44.124332+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://zapier.com/blog/zapier-plan-improvements-2024/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://zapier.com/blog/zapier-plan-improvements-2024/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "subscription-pricing-experimentation-chargebee-cb53be1dd7f6",
@@ -5936,12 +5958,14 @@
       "primary_keyword": "semrush free trial try semrush free for 7 days",
       "category": "marketing",
       "discovered_at": "2026-12-28T05:18:12.227014+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.semrush.com/semrush-free-trial/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.semrush.com/semrush-free-trial/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "seo-toolkit-pricing-and-limits-semrush-0301580661d9",
@@ -6603,12 +6627,14 @@
       "primary_keyword": "pricing cloudflare pages docs",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://developers.cloudflare.com/pages/functions/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://developers.cloudflare.com/pages/functions/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pricing-cloudflare-durable-objects-docs-683abdffd406",
@@ -6646,12 +6672,14 @@
       "primary_keyword": "pro plan overview features pricing cloudflare",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.cloudflare.com/plans/pro/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.cloudflare.com/plans/pro/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "licensing-overview-for-microsoft-power-platform-d1ddf8189f73",
@@ -6685,12 +6713,14 @@
       "primary_keyword": "avoid charges with your azure free account microsoft cost",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/avoid-charges-free-account"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/avoid-charges-free-account"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "check-the-status-of-your-free-trial-microsoft-defender-for-c66dac61a471",
@@ -19251,6 +19281,19 @@
         "https://docs.snowflake.com/en/developer-guide/snowflake-app-runtime/cost"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "do-i-able-to-use-api-on-the-free-plan-api-openai-c4286efef6a0",
+      "title": "Do I able to use API on the Free plan? - API - OpenAI ...",
+      "primary_keyword": "do i able to use api on the free plan api openai",
+      "category": "ai-software",
+      "discovered_at": "2026-12-29T15:22:58.136970+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.openai.com/t/do-i-able-to-use-api-on-the-free-plan/836268"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
