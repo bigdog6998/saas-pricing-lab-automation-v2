@@ -17547,6 +17547,153 @@
         "https://www.livechat.com/help/pricing-model-update/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-information-stripe-connect-bc5b2d50d4a8",
+      "title": "Pricing information | Stripe Connect",
+      "primary_keyword": "pricing information stripe connect",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T03:05:53.987595+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://stripe.com/connect/pricing"
+      ],
+      "official_source_urls": [
+        "https://stripe.com/connect/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "request-enterprise-pricing-new-relic-dc816d19e4e9",
+      "title": "Request Enterprise Pricing | New Relic",
+      "primary_keyword": "request enterprise pricing new relic",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-29T03:05:53.987595+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newrelic.com/request-pricing-enterprise"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "request-standard-pricing-new-relic-e3fca4a9749d",
+      "title": "Request Standard Pricing | New Relic",
+      "primary_keyword": "request standard pricing new relic",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-29T03:05:53.987595+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newrelic.com/request-pricing-standard?is_us=true"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "openflow-snowflake-deployment-cost-and-scaling-considerations-c7786e8a7924",
+      "title": "Openflow Snowflake Deployment cost and scaling considerations",
+      "primary_keyword": "openflow snowflake deployment cost and scaling considerations",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-29T03:06:00.424621+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.snowflake.com/en/user-guide/data-integration/openflow/cost-spcs"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "consumption-based-pricing-vs-usage-based-pricing-snowflake-839770c8d739",
+      "title": "Consumption-Based Pricing vs. Usage-Based Pricing - Snowflake",
+      "primary_keyword": "consumption based pricing vs usage based pricing snowflake",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-29T03:06:00.424621+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.snowflake.com/en/fundamentals/why-and-how-to-use-the-consumption-model-of-pricing-for-saaS-and-cloud-services/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "adjusting-pricing-introducing-annual-plans-and-accelerating-83f367002489",
+      "title": "Adjusting pricing, introducing annual plans, and accelerating ...",
+      "primary_keyword": "adjusting pricing introducing annual plans and accelerating",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T03:06:00.424621+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://blog.cloudflare.com/adjusting-pricing-introducing-annual-plans-and-accelerating-innovation/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-for-zero-trust-sse-and-zero-trust-cloudflare-2b58954d2b8b",
+      "title": "Pricing for Zero Trust - SSE and Zero trust - Cloudflare ...",
+      "primary_keyword": "pricing for zero trust sse and zero trust cloudflare",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T03:06:00.424621+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.cloudflare.com/t/pricing-for-zero-trust/732442"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-agreement-ea-price-lock-microsoft-learn-2d2d8f6d742a",
+      "title": "Enterprise Agreement (EA) price lock | Microsoft Learn",
+      "primary_keyword": "enterprise agreement ea price lock microsoft learn",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T03:06:00.424621+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/volume-licensing-central/learning/ordering/enterprise-agreement-price-lock"
+      ],
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/volume-licensing-central/learning/ordering/enterprise-agreement-price-lock"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "understand-subscriptions-and-licenses-in-microsoft-365-for-e1a29d32cd77",
+      "title": "Understand subscriptions and licenses in Microsoft 365 for ...",
+      "primary_keyword": "understand subscriptions and licenses in microsoft 365 for",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T03:06:00.424621+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/microsoft-365/commerce/subscriptions-and-licenses?view=o365-worldwide"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-and-billing-for-dots-in-chatgpt-enterprise-openai-2ade13006183",
+      "title": "Pricing and billing for dots in ChatGPT Enterprise | OpenAI ...",
+      "primary_keyword": "pricing and billing for dots in chatgpt enterprise openai",
+      "category": "ai-software",
+      "discovered_at": "2026-12-29T03:06:07.288547+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.openai.com/en/articles/20001641-pricing-and-billing-for-dots-in-chatgpt-enterprise"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "yieldmax-meta-option-income-strategy-etf-stock-price-quote-c5a63b7efb96",
+      "title": "YieldMax META Option Income Strategy ETF Stock Price: Quote ...",
+      "primary_keyword": "yieldmax meta option income strategy etf stock price quote",
+      "category": "ai-software",
+      "discovered_at": "2026-12-29T03:06:07.288547+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.perplexity.ai/finance/FBY"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
