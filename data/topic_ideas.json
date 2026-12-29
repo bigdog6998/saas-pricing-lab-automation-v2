@@ -19408,6 +19408,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-get-the-cost-for-each-api-call-api-openai-6ae5fda78c9c",
+      "title": "How to get the cost for each api call? - API - OpenAI ...",
+      "primary_keyword": "how to get the cost for each api call api openai",
+      "category": "ai-software",
+      "discovered_at": "2026-12-29T15:59:21.190180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.openai.com/t/how-to-get-the-cost-for-each-api-call/1227787"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
