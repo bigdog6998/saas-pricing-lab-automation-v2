@@ -15,18 +15,20 @@ PRICING_SIGNALS = (
     "per seat", "per site", "per month", "per year", "free plan",
     "free trial", "monthly billing", "annual billing", "usage-based pricing",
     "overage", "starting at", "contact sales", "request a quote",
-    "volume discount",
+    "volume discount", "packages", "editions", "tiers", "usage credits",
+    "add-ons", "minimum commitment", "seat-based", "per transaction",
 )
 # Count independent evidence families rather than overlapping synonyms.
 # For example, "pricing, price, and plans" is only two families, not three.
 PRICING_SIGNAL_GROUPS = (
     ("price_terms", ("pricing", "price", "starting at")),
-    ("plan_terms", ("plans", "free plan", "free trial")),
-    ("billing_terms", ("billing", "subscription", "monthly billing", "annual billing")),
-    ("unit_terms", ("per user", "per seat", "per site", "per month", "per year")),
-    ("usage_terms", ("usage-based pricing", "overage")),
-    ("sales_terms", ("contact sales", "request a quote")),
-    ("discount_terms", ("volume discount",)),
+    ("plan_terms", ("plans", "free plan", "free trial", "packages", "editions", "tiers")),
+    ("billing_terms", ("billing", "subscription", "monthly billing", "annual billing", "billing cycle")),
+    ("unit_terms", ("per user", "per seat", "per site", "per month", "per year", "per transaction")),
+    ("usage_terms", ("usage-based pricing", "overage", "usage credits", "consumption-based")),
+    ("sales_terms", ("contact sales", "request a quote", "pricing available upon request")),
+    ("discount_terms", ("volume discount", "annual discount", "multi-year discount")),
+    ("add_on_terms", ("add-on pricing", "paid add-ons", "additional credits", "minimum commitment")),
 )
 PRICING_INTENT_PATTERN = re.compile(
     r"\b(?:pricing|prices?|price\s+(?:per|of|for|comparison|comparisons)|"
@@ -70,15 +72,30 @@ def has_pricing_intent(value):
 
 
 def idea_has_pricing_intent(idea):
-    """Require an explicit pricing signal in the primary keyword itself.
+    """Accept clear keyword intent or a clean, non-concatenated title fallback.
 
-    The title is deliberately not used as a fallback: search providers can
-    concatenate unrelated result titles, allowing a trailing word such as
-    "pricing" to misclassify an otherwise unrelated topic.
+    Search-result titles sometimes append unrelated results. Therefore a title
+    can supply intent only when it is short and contains no result separators.
+    Explicitly administrative cost/billing keywords cannot be rescued by a
+    generic pricing word elsewhere in the title.
     """
     if not isinstance(idea, dict):
         return False
-    return has_pricing_intent(idea.get("primary_keyword", ""))
+    keyword = str(idea.get("primary_keyword", "") or "")
+    title = str(idea.get("title", "") or "")
+    administrative = re.compile(
+        r"\b(?:cost management|cost optimization|cost optimisation|"
+        r"billing settings|billing updates|billing support|"
+        r"manage billing|account billing|billing and subscriptions)\b",
+        re.IGNORECASE,
+    )
+    if has_pricing_intent(keyword):
+        return True
+    if administrative.search(keyword):
+        return False
+    if len(title) > 180 or "|" in title or "…" in title or "..." in title:
+        return False
+    return has_pricing_intent(title)
 
 
 def is_non_pricing_source_url(url):
@@ -142,7 +159,7 @@ def verify_official_vendor_page(candidate_url, vendor_domain, fetcher=None):
         group for group, signals in PRICING_SIGNAL_GROUPS
         if any(signal in lowered for signal in signals)
     ]
-    if len(matched_groups) < 3 or not HARD_PRICING_EVIDENCE.search(content):
+    if len(matched_groups) < 2 or not HARD_PRICING_EVIDENCE.search(content):
         raise ValueError(
             "Fetched vendor page lacks explicit pricing evidence such as a price, billing unit, plan term, or sales quote."
         )
@@ -155,7 +172,7 @@ def verify_official_vendor_page(candidate_url, vendor_domain, fetcher=None):
         ).hexdigest(),
         "pricing_signals": matched,
         "pricing_signal_groups": matched_groups,
-        "verification_method": "trusted_vendor_domain_distinct_pricing_signal_groups_and_fetched_page_evidence",
+        "verification_method": "trusted_vendor_domain_two_distinct_pricing_signal_groups_and_fetched_page_evidence",
     }
 
 
