@@ -162,6 +162,71 @@ def append_release_article(manifest, article, now=None):
     validate_release_calendar(updated)
     return updated
 
+
+def move_pending_slots_forward(manifest, topic_id, now=None):
+    """Move an expired pending slot and later pending slots forward safely."""
+    validate_release_calendar(manifest)
+    current = _utc_datetime(now or datetime.now(timezone.utc), "Scheduler clock")
+    slots = [dict(slot) for slot in manifest["slots"]]
+    index = next(
+        (position for position, slot in enumerate(slots) if slot["topic_id"] == topic_id),
+        None,
+    )
+    if index is None:
+        raise ValueError("The topic is not present in the saved release calendar.")
+    if slots[index]["status"] != "pending":
+        return manifest
+
+    start = _utc_datetime(
+        datetime.fromisoformat(manifest["starts_at"].replace("Z", "+00:00")),
+        "Release start",
+    )
+    slot_time = _utc_datetime(
+        datetime.fromisoformat(slots[index]["release_at"].replace("Z", "+00:00")),
+        "Pending slot release",
+    )
+    if slot_time > current:
+        return manifest
+
+    previous_release = (
+        start if index == 0
+        else _utc_datetime(
+            datetime.fromisoformat(slots[index - 1]["release_at"].replace("Z", "+00:00")),
+            "Previous slot release",
+        )
+    )
+    new_release = max(
+        current + timedelta(hours=RELEASE_INTERVAL_HOURS),
+        previous_release + timedelta(hours=RELEASE_INTERVAL_HOURS),
+    )
+    shift = new_release - slot_time
+
+    for pending_slot in slots[index:]:
+        if pending_slot["status"] != "pending":
+            raise ValueError("Cannot move a pending slot past a later confirmed WordPress post.")
+        old_time = _utc_datetime(
+            datetime.fromisoformat(pending_slot["release_at"].replace("Z", "+00:00")),
+            "Pending slot release",
+        )
+        pending_slot["release_at"] = (old_time + shift).isoformat().replace("+00:00", "Z")
+
+    updated = dict(manifest)
+    updated["slots"] = slots
+    last_release = _utc_datetime(
+        datetime.fromisoformat(slots[-1]["release_at"].replace("Z", "+00:00")),
+        "Last slot release",
+    )
+    capacity_end = last_release + timedelta(
+        hours=RELEASE_INTERVAL_HOURS * (RELEASE_SLOT_COUNT - manifest["slot_count"] + 1)
+    )
+    existing_end = _utc_datetime(
+        datetime.fromisoformat(manifest["ends_at"].replace("Z", "+00:00")),
+        "Release end",
+    )
+    updated["ends_at"] = max(existing_end, capacity_end).isoformat().replace("+00:00", "Z")
+    validate_release_calendar(updated)
+    return updated
+
 def validate_release_calendar(manifest):
     """Validate the immutable plan and its minimum six-hour spacing."""
     if not isinstance(manifest, dict):
