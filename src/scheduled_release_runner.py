@@ -18,10 +18,12 @@ from .diagnostics import run_diagnostics
 from .pipeline_contract import DEFAULT_WORD_TARGET, build_pipeline_contract
 from .progress_store import get_topic_progress, load_progress
 from .scheduled_release_calendar import (
+    append_release_article,
     build_release_calendar,
     confirm_slot_scheduled,
     validate_release_calendar,
 )
+from .topic_manager import load_topics
 from .scheduled_release_store import (
     DEFAULT_SCHEDULE_PATH,
     load_release_calendar,
@@ -32,7 +34,7 @@ from .wordpress_scheduled_production_client import WordPressScheduledProductionC
 
 TARGET_ARTICLES = 120
 MAX_QUEUE_IDEAS = 1000
-MINIMUM_LIVE_QUEUE_IDEAS = 1000
+MINIMUM_LIVE_QUEUE_IDEAS = 1
 MAX_GENERATION_RUNTIME_SECONDS = 19_800
 MAX_CONTINUATION_DEPTH = 11
 SCHEDULE_APPROVAL_TOKEN = "APPROVE_1000_IDEA_120_ARTICLE_RELEASE"
@@ -78,8 +80,12 @@ def _validate_safety(require_live):
 
 
 def _prepare_state(target=TARGET_ARTICLES):
-    if target != TARGET_ARTICLES:
-        raise ValueError("The scheduled release is fixed at exactly 120 articles.")
+    if (
+        not isinstance(target, int)
+        or isinstance(target, bool)
+        or not 1 <= target <= TARGET_ARTICLES
+    ):
+        raise ValueError("The scheduled release target must be between 1 and 120 articles.")
     if not PROGRESS_PATH.is_file() or not LEDGER_PATH.is_file():
         raise RuntimeError("Restored progress and Gemini usage history are required; refusing to initialize or reset state.")
     if not QUEUE_PATH.is_file():
