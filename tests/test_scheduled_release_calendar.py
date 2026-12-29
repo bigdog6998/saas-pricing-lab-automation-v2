@@ -192,9 +192,9 @@ def test_calendar_validation_detects_a_changed_release_interval():
     corrupted = deepcopy(calendar)
     corrupted["slots"][10]["release_at"] = (
         datetime.fromisoformat(corrupted["slots"][10]["release_at"].replace("Z", "+00:00"))
-        + timedelta(minutes=1)
+        - timedelta(minutes=1)
     ).isoformat().replace("+00:00", "Z")
-    with pytest.raises(ValueError, match="six-hour UTC cadence"):
+    with pytest.raises(ValueError, match="at least six hours"):
         validate_release_calendar(corrupted)
 
 
