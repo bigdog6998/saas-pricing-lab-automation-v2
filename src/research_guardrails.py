@@ -24,6 +24,18 @@ INJECTION_PATTERNS = {
 }
 PLAN_PATTERN = re.compile(r"(?i)\b(?P<plan>starter|basic|essential|standard|professional|pro|business|premium|enterprise)\s*(?:plan|tier)?\b(?P<context>[^.\n]{0,100})")
 MONEY_PATTERN = re.compile(r"(?P<currency>[$€£])\s*(?P<amount>\d{1,6}(?:[,.]\d{1,2})?)")
+ADD_ON_PRICE_PATTERN = re.compile(
+    r"(?i)(?P<label>priority\s+projects?|add[\s-]?ons?|credits?|overages?)"
+    r"\s*[:\-–]\s*(?P<price>[$€£]\s*\d{1,6}(?:[,.]\d{1,2})?[^.;\n]{0,30})"
+)
+ADD_ON_CONTEXT_PATTERN = re.compile(
+    r"(?i)\b(?:priority\s+projects?|add[\s-]?ons?|project\s+fees?|"
+    r"credits?|overages?|usage[- ]based)\b"
+)
+BUDGET_CONTEXT_PATTERN = re.compile(
+    r"(?i)\b(?:default\s+spend\s+budget|spend\s+budget|budget\s+example|"
+    r"sample\s+budget|example\s+budget)\b"
+)
 MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
 
@@ -62,9 +74,28 @@ def _nearest_pricing_dimension(context, money_match, patterns):
 
 def _billing_period_for_amount(context, money_match):
     return _nearest_pricing_dimension(context, money_match, (
-        ("annual", re.compile(r"(?i)\b(?:annual|annually|year|yearly|per year|billed annually)\b")),
-        ("monthly", re.compile(r"(?i)\b(?:monthly|month|per month|month-to-month)\b")),
+        ("annual", re.compile(
+            r"(?i)\b(?:annual|annually|year|yearly|per year|billed annually|yr)\b|/(?:yr|year)\b"
+        )),
+        ("monthly", re.compile(
+            r"(?i)\b(?:monthly|month|per month|month-to-month|mo)\b|/(?:mo|month)\b"
+        )),
     ))
+
+
+def _non_plan_price_context(context, money_match):
+    """Classify add-on and budget amounts so they cannot become base plan prices."""
+    if not isinstance(context, str) or money_match is None:
+        return ""
+    before = context[max(0, money_match.start() - 80):money_match.start()]
+    after = context[money_match.end():money_match.end() + 35]
+    if ADD_ON_CONTEXT_PATTERN.search(before) or re.search(
+        r"(?i)^\s*/\s*project\b", after
+    ):
+        return "add_on"
+    if BUDGET_CONTEXT_PATTERN.search(before):
+        return "budget_example"
+    return ""
 
 
 def _pricing_basis_for_amount(context, money_match):
@@ -461,20 +492,29 @@ def evaluate_research_sources(record):
             "publisher_date_assessment": publisher_date,
         })
         for match in PLAN_PATTERN.finditer(content):
-            money = MONEY_PATTERN.search(match.group("context"))
+            context = match.group("context")
+            # A plan mention is not enough: bind it only to a nearby amount
+            # that is not explicitly an add-on, project fee, or spend-budget example.
+            money = next(
+                (
+                    candidate for candidate in MONEY_PATTERN.finditer(context)
+                    if not _non_plan_price_context(context, candidate)
+                ),
+                None,
+            )
             if not money:
                 continue
             try:
                 amount = round(float(money.group("amount").replace(",", "")), 2)
             except ValueError:
                 continue
-            context = match.group("context").lower()
+            context_lower = context.lower()
             amount_start = match.start("context") + money.start()
             amount_end = match.start("context") + money.end()
             if _is_transactional_pricing_example(content, amount_start, amount_end):
                 continue
-            period = _billing_period_for_amount(context, money)
-            pricing_basis = _pricing_basis_for_amount(context, money)
+            period = _billing_period_for_amount(context_lower, money)
+            pricing_basis = _pricing_basis_for_amount(context_lower, money)
             parsed_source = urlparse(url)
             host = (parsed_source.hostname or "").lower().removeprefix("www.")
             path_parts = [part for part in parsed_source.path.split("/") if part]
@@ -537,6 +577,29 @@ def evaluate_research_sources(record):
             })
             continue
         grouped.setdefault((plan, currency, period, product_scope), []).append((amount, url, role))
+    add_on_price_statements = []
+    for add_on_match in ADD_ON_PRICE_PATTERN.finditer(content):
+        add_on_money = MONEY_PATTERN.search(add_on_match.group("price"))
+        if not add_on_money:
+            continue
+        try:
+            add_on_amount = round(float(add_on_money.group("amount").replace(",", "")), 2)
+        except ValueError:
+            continue
+        add_on_context = add_on_match.group(0).lower()
+        add_on_price_statements.append({
+            "label": add_on_match.group("label").strip(),
+            "currency": add_on_money.group("currency"),
+            "amount": add_on_amount,
+            "billing_period": _billing_period_for_amount(add_on_context, add_on_money),
+            "pricing_unit": (
+                "per_project" if re.search(r"(?i)/\s*project\b", add_on_context)
+                else "unspecified"
+            ),
+            "source_url": url,
+            "assessment": "add-on price; excluded from base plan-tier contradiction comparisons",
+        })
+
     contradictions = []
     same_source_price_variants = []
     pricing_consensus_resolutions = []
@@ -698,6 +761,19 @@ def evaluate_research_sources(record):
         },
         "contradictions": contradictions,
         "same_source_price_variants": same_source_price_variants,
+        "add_on_price_statements": add_on_price_statements,
+        "plan_price_facts": [
+            {
+                "plan": plan,
+                "currency": currency,
+                "billing_period": period,
+                "amount": amount,
+                "source_url": url,
+                "product_scope": product_scope,
+                "qualification": qualification,
+            }
+            for plan, currency, period, amount, url, product_scope, role, qualification in price_facts
+        ],
         "pricing_consensus_resolutions": pricing_consensus_resolutions,
         "qualified_price_statements": qualified_price_statements,
         "product_version_verification": {"versions_found": sorted(versions), "conflict_detected": version_conflict, "status": "review" if version_conflict else ("version_not_stated" if not versions else "consistent")},
