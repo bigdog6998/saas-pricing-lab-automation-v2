@@ -19697,12 +19697,14 @@
       "primary_keyword": "vercel connect pricing vercel documentation",
       "category": "developer-tools",
       "discovered_at": "2026-12-29T17:30:53.821645+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://vercel.com/docs/connect/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://vercel.com/docs/connect/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "tier-pricing-table-component-for-framer-e1a1ddfa6a78",
