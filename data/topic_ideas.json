@@ -19085,6 +19085,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "updates-to-our-pricing-seats-and-billing-experienceenterprise-level-an-42868257d30d",
+      "title": "Updates to our pricing, seats, and billing experienceEnterprise Level and minimum of Seats | Figma ForumProfessional Plan - Pricing & Features | FigmaCompare Figma plans and features – Figma Learn - Help Center",
+      "primary_keyword": "updates to our pricing seats and billing experienceenterprise level and minimum of",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T07:55:07.986343+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.figma.com/product-updates-3/updates-to-our-pricing-seats-and-billing-experience-19448"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
