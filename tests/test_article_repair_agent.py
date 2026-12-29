@@ -998,7 +998,7 @@ def test_stable_sentence_id_targets_second_identical_sentence():
 
 
 def test_repair_patch_resolves_article_span_from_canonical_sentence_when_model_formatting_differs():
-    article = "# Draft\\n\\nThe Basic plan costs $10 monthly."
+    article = "# Draft\n\nThe Basic plan costs $10 monthly."
     revised, count = _apply_repair_patches(
         article,
         {"patches": [{
@@ -1013,14 +1013,14 @@ def test_repair_patch_resolves_article_span_from_canonical_sentence_when_model_f
             "sentence": "The Basic plan costs $10 monthly.",
         }],
     )
-    assert revised == "# Draft\\n\\nThe Basic plan costs $12 monthly."
+    assert revised == "# Draft\n\nThe Basic plan costs $12 monthly."
     assert count == 1
 
 
 def test_stable_sentence_id_resolves_second_canonical_span_when_model_formatting_differs():
     from src.evidence_assistant import article_sentences, sentence_identity
 
-    article = "# Draft\\n\\nRepeated sentence.\\n\\nRepeated sentence."
+    article = "# Draft\n\nRepeated sentence.\n\nRepeated sentence."
     items = article_sentences(article)
     second_id = sentence_identity(2, items[1])
     revised, count = _apply_repair_patches(
@@ -1047,5 +1047,5 @@ def test_stable_sentence_id_resolves_second_canonical_span_when_model_formatting
             },
         ],
     )
-    assert revised == "# Draft\\n\\nRepeated sentence.\\n\\nCorrected second occurrence."
+    assert revised == "# Draft\n\nRepeated sentence.\n\nCorrected second occurrence."
     assert count == 1
