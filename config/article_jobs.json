@@ -4112,5 +4112,37 @@
     "additional_source_urls": [],
     "primary_keyword": "auth0 mau explained how to calculate and optimize your costs",
     "word_target": 2200
+  },
+  {
+    "topic_id": "how-cloudflare-billing-works-6f553f742934",
+    "title": "How Cloudflare billing works",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for How Cloudflare billing works. Category: security-compliance. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://developers.cloudflare.com/billing/understand/how-billing-works/",
+    "approved_domains": [
+      "cloudflare.com",
+      "developers.cloudflare.com"
+    ],
+    "vendor_domains": [
+      "cloudflare.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "how cloudflare billing works",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "use-capacity-packs-vs-pay-as-you-go-billing-for-microsoft-25c8823af021",
+    "title": "Microsoft En Copilot Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Microsoft En Copilot Pricing: Plans, Costs, and Limits. Category: security-compliance. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://learn.microsoft.com/en-us/copilot/implement/copilot-capacity-packs",
+    "approved_domains": [
+      "learn.microsoft.com",
+      "microsoft.com"
+    ],
+    "vendor_domains": [
+      "microsoft.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "use capacity packs vs pay as you go billing for microsoft",
+    "word_target": 2200
   }
 ]

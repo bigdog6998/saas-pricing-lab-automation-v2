@@ -17085,6 +17085,373 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "flexible-credits-and-usage-based-billing-replit-e684ac8fb880",
+      "title": "Flexible Credits and Usage-Based Billing - Replit",
+      "primary_keyword": "flexible credits and usage based billing replit",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T01:15:13.272499+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://replit.com/blog/flexible-credits-and-usage-based-billing"
+      ],
+      "official_source_urls": [
+        "https://replit.com/blog/flexible-credits-and-usage-based-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "app-storage-billing-replit-6b727c6e6b6d",
+      "title": "App Storage Billing - Replit",
+      "primary_keyword": "app storage billing replit",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T01:15:13.272499+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.replit.com/billing/object-storage-billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-and-payments-documentation-github-docs-85cabc9d7bca",
+      "title": "Billing and payments documentation - GitHub Docs",
+      "primary_keyword": "billing and payments documentation github docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T01:15:13.272499+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.github.com/en/billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "changing-your-billing-cycle-github-docs-93c99810a670",
+      "title": "Changing your billing cycle - GitHub Docs",
+      "primary_keyword": "changing your billing cycle github docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T01:15:13.272499+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.github.com/en/billing/how-tos/manage-plan-and-licenses/change-billing-cycle"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-github-billing-works-fbdc9b0dd5bc",
+      "title": "How GitHub billing works",
+      "primary_keyword": "how github billing works",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T01:15:13.272499+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.github.com/en/billing/get-started/how-billing-works"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-your-billing-frequency-or-billing-date-docs-gorgias-com-b45f6175ba4f",
+      "title": "Change your billing frequency or billing date - docs.gorgias.com",
+      "primary_keyword": "change your billing frequency or billing date docs gorgias com",
+      "category": "support-tools",
+      "discovered_at": "2026-12-29T01:15:13.272499+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.gorgias.com/en-US/change-your-billing-frequency-or-billing-date-1006760"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "track-user-events-for-billing-purposes-help-gladly-com-6344884f61c8",
+      "title": "Track User Events for Billing Purposes - help.gladly.com",
+      "primary_keyword": "track user events for billing purposes help gladly com",
+      "category": "support-tools",
+      "discovered_at": "2026-12-29T01:15:13.272499+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.gladly.com/implementation/docs/track-user-events-for-billing-purposes"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-switch-to-yearly-billing-crisp-knowledge-base-eec393ab4c1e",
+      "title": "How to switch to yearly billing | Crisp Knowledge Base",
+      "primary_keyword": "how to switch to yearly billing crisp knowledge base",
+      "category": "support-tools",
+      "discovered_at": "2026-12-29T01:15:13.272499+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.crisp.chat/en/article/how-to-switch-to-a-yearly-subscription-billing-hbwqet/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "support-training-upgrades-renewals-billing-processes-502a0adb81a7",
+      "title": "Support Training: Upgrades/Renewals/Billing Processes",
+      "primary_keyword": "support training upgrades renewals billing processes",
+      "category": "security-devops",
+      "discovered_at": "2026-12-29T01:15:20.272708+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gitlab.com/gitlab-com/support/support-team-meta/-/issues/1535"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understand-billing-administration-atlassian-support-16de83f1a20b",
+      "title": "Understand billing administration - Atlassian Support",
+      "primary_keyword": "understand billing administration atlassian support",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:18:00.649225+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.atlassian.com/subscriptions-and-billing/docs/understand-billing-administration/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understand-rovo-billing-and-managing-costs-in-atlassian-cloud-eec0da2f182d",
+      "title": "Understand Rovo Billing and Managing Costs in Atlassian Cloud",
+      "primary_keyword": "understand rovo billing and managing costs in atlassian cloud",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:18:00.649225+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.atlassian.com/rovo/kb/understand-rovo-billing-and-managing-costs-in-atlassian-cloud/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-billing-works-with-trello-premium-and-standard-trello-8aaa8463bfe7",
+      "title": "How billing works with Trello Premium and Standard | Trello ...",
+      "primary_keyword": "how billing works with trello premium and standard trello",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:18:00.649225+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.atlassian.com/trello/docs/how-billing-works-with-trello-premium-and-standard/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "looking-for-clarification-on-qbo-payroll-costs-quickbooks-7aa3b89eb744",
+      "title": "Looking for clarification on QBO Payroll costs - QuickBooks",
+      "primary_keyword": "looking for clarification on qbo payroll costs quickbooks",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:18:24.093142+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/community/account-management-7/looking-for-clarification-on-qbo-payroll-costs-76855"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ignite-pricing-plan-detail-xero-uk-57a9625ad9a8",
+      "title": "Ignite Pricing Plan: Detail | Xero UK",
+      "primary_keyword": "ignite pricing plan detail xero uk",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:18:24.093142+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.xero.com/uk/pricing-plans/ignite/"
+      ],
+      "official_source_urls": [
+        "https://www.xero.com/uk/pricing-plans/ignite/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "add-a-one-time-fee-or-discount-with-a-new-subscription-plan-5ca6cc17120e",
+      "title": "Add a one-time fee or discount with a new subscription plan",
+      "primary_keyword": "add a one time fee or discount with a new subscription plan",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:18:24.093142+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.stripe.com/questions/add-a-one-time-fee-or-discount-with-a-new-subscription-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-plans-101-add-ons-49186babb997",
+      "title": "Pricing & plans 101: Add-ons",
+      "primary_keyword": "pricing plans 101 add ons",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:18:24.093142+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/navigate-acquire-pricing-plans-101-add-ons"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-plans-101-the-basics-docs-recurly-com-49e1f757f88b",
+      "title": "Pricing & plans 101: The basics - docs.recurly.com",
+      "primary_keyword": "pricing plans 101 the basics docs recurly com",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:18:24.093142+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/navigate-acquire-pricing-plans-101"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "usage-based-billing-recurly-glossary-terms-8dd045c0bad9",
+      "title": "Usage-based billing - Recurly glossary terms",
+      "primary_keyword": "usage based billing recurly glossary terms",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:18:24.093142+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://recurly.com/glossary/usage-based-billing/"
+      ],
+      "official_source_urls": [
+        "https://recurly.com/glossary/usage-based-billing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-cloudflare-billing-works-6f553f742934",
+      "title": "How Cloudflare billing works",
+      "primary_keyword": "how cloudflare billing works",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:18:30.437213+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/billing/understand/how-billing-works/"
+      ],
+      "official_source_urls": [
+        "https://developers.cloudflare.com/billing/understand/how-billing-works/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-policy-cloudflare-docs-57e371c323c9",
+      "title": "Billing policy - Cloudflare Docs",
+      "primary_keyword": "billing policy cloudflare docs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:18:30.437213+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/billing/understand/billing-policy/"
+      ],
+      "official_source_urls": [
+        "https://developers.cloudflare.com/billing/understand/billing-policy/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-faq-cloudflare-docs-c839a3dfbc37",
+      "title": "Billing FAQ - Cloudflare Docs",
+      "primary_keyword": "billing faq cloudflare docs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:18:30.437213+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/billing/understand/faq/"
+      ],
+      "official_source_urls": [
+        "https://developers.cloudflare.com/billing/understand/faq/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-and-managing-usage-cloudflare-observability-docs-383b1fbe273c",
+      "title": "Pricing and managing usage · Cloudflare Observability docs",
+      "primary_keyword": "pricing and managing usage cloudflare observability docs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:18:30.437213+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/observability/logs/log-explorer/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-much-enterprise-plan-load-balancing-cost-8da1cca1711a",
+      "title": "How much Enterprise plan Load Balancing Cost",
+      "primary_keyword": "how much enterprise plan load balancing cost",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:18:30.437213+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.cloudflare.com/t/how-much-enterprise-plan-load-balancing-cost/352638"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "view-usage-and-billing-for-pay-as-you-go-plan-power-77fa69ea5d82",
+      "title": "View usage and billing for pay-as-you-go plan - Power ...",
+      "primary_keyword": "view usage and billing for pay as you go plan power",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:18:30.437213+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/power-platform/admin/pay-as-you-go-usage-costs"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "use-capacity-packs-vs-pay-as-you-go-billing-for-microsoft-25c8823af021",
+      "title": "Use Capacity Packs vs Pay-as-you-go Billing for Microsoft ...",
+      "primary_keyword": "use capacity packs vs pay as you go billing for microsoft",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:18:30.437213+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/microsoft-365/copilot/pay-as-you-go/copilot-capacity-packs"
+      ],
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/copilot/implement/copilot-capacity-packs"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "standard-harness-licensing-microsoft-copilot-studio-ab089df9c5bd",
+      "title": "Standard harness licensing - Microsoft Copilot Studio",
+      "primary_keyword": "standard harness licensing microsoft copilot studio",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:18:30.437213+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/microsoft-copilot-studio/billing-licensing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "overview-of-licensing-microsoft-learn-84153dcd9cea",
+      "title": "Overview of licensing | Microsoft Learn",
+      "primary_keyword": "overview of licensing microsoft learn",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:18:30.437213+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/ai-builder/administer-licensing"
+      ],
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/ai-builder/administer-licensing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
