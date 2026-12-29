@@ -19660,6 +19660,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "need-clarification-on-new-cursor-ai-pricing-and-rate-limits-3687fcc098ab",
+      "title": "Need clarification on new Cursor AI pricing and rate limits",
+      "primary_keyword": "need clarification on new cursor ai pricing and rate limits",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T17:50:26.333274+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.cursor.com/t/need-clarification-on-new-cursor-ai-pricing-and-rate-limits/106666"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
