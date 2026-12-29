@@ -57,6 +57,20 @@ jobs:
           print(f"Validated-or-previously-validated ideas at start: {count}/1000")
           PY
 
+          INITIAL_COUNT="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          catalog = json.loads(Path("data/topic_ideas.json").read_text(encoding="utf-8"))
+          accepted = {"validated", "queued", "completed"}
+          print(sum(idea.get("status") in accepted for idea in catalog.get("ideas", [])))
+          PY
+          )"
+          if [ "$INITIAL_COUNT" -ge "$VALIDATED_IDEA_TARGET" ]; then
+            echo "The 1,000 validated-idea target is already reached; no batch will run."
+            echo "target_reached=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           while [ "$(date +%s)" -lt "$DEADLINE" ]; do
             BATCH=$((BATCH + 1))
             echo "::group::Continuous idea-fill batch $BATCH"
