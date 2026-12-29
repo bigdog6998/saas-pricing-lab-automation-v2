@@ -19621,6 +19621,32 @@
         "https://stripe.com/in/resources/more/pricing-models-explained-types-of-pricing-models-and-when-to-use-them"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-options-snowflake-b8e60530ac4f",
+      "title": "Pricing Options - Snowflake",
+      "primary_keyword": "pricing options snowflake",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-29T17:29:41.017991+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.snowflake.com/es/pricing-options/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "vercel-connect-pricing-vercel-documentation-bdd025429a4c",
+      "title": "Vercel Connect Pricing | Vercel Documentation",
+      "primary_keyword": "vercel connect pricing vercel documentation",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-29T17:30:53.821645+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vercel.com/docs/connect/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
