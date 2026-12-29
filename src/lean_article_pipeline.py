@@ -68,7 +68,7 @@ def load_seed_context(path=DEFAULT_SEEDS_PATH) -> str:
         examples = [item.strip() for item in queries[:2] if isinstance(item, str) and item.strip()]
         if examples:
             lines.append(f"{category_id}: " + "; ".join(examples))
-    result = "\\n".join(lines)
+    result = "\n".join(lines)
     if not result or len(result) > MAX_TOPIC_SEED_CONTEXT:
         raise ValueError("Broad SaaS topic seed context is empty or too large.")
     return result
