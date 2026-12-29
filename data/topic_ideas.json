@@ -17845,6 +17845,209 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "plans-and-pricing-update-2025-loomly-help-center-9dcfc2da1e8c",
+      "title": "Plans and pricing update - 2025 – Loomly Help Center",
+      "primary_keyword": "plans and pricing update 2025 loomly help center",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T04:15:36.073600+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://loomly.zendesk.com/hc/en-us/articles/38554846554779-Plans-and-pricing-update-2025"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "product-pricing-discounts-help-center-537f31047fff",
+      "title": "Product Pricing & Discounts – Help Center",
+      "primary_keyword": "product pricing discounts help center",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T04:15:36.073600+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://shop1boldr.zendesk.com/hc/en-us/articles/33536424061341-Product-Pricing-Discounts"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "clickup-vs-asana-comparison-pricing-and-features-clickup-31a8744eebdd",
+      "title": "ClickUp vs. Asana comparison, pricing and features | ClickUp",
+      "primary_keyword": "clickup vs asana comparison pricing and features clickup",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T04:15:36.073600+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://clickup.com/compare/asana-vs-clickup"
+      ],
+      "official_source_urls": [
+        "https://clickup.com/compare/asana-vs-clickup"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-to-choose-the-right-product-pricing-strategies-for-success-5427d89ef3c3",
+      "title": "How to Choose the Right Product Pricing Strategies for Success",
+      "primary_keyword": "how to choose the right product pricing strategies for success",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T04:15:36.073600+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://clickup.com/blog/product-pricing-strategies/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "display-yearly-prices-in-monthly-terms-stripe-documentation-7475b1539a60",
+      "title": "Display yearly prices in monthly terms | Stripe Documentation",
+      "primary_keyword": "display yearly prices in monthly terms stripe documentation",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T04:16:54.223922+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/payments/checkout/yearly-price-display"
+      ],
+      "official_source_urls": [
+        "https://docs.stripe.com/payments/checkout/yearly-price-display"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "overview-plans-pricing-promotions-214ecdc399e1",
+      "title": "Overview: Plans, pricing & promotions",
+      "primary_keyword": "overview plans pricing promotions",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T04:16:54.223922+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/overview"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "segmented-pricing-one-plan-for-multiple-price-points-4616ac0ab434",
+      "title": "Segmented Pricing: One plan for multiple price points",
+      "primary_keyword": "segmented pricing one plan for multiple price points",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T04:16:54.223922+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://recurly.com/blog/product-announcement-segmented-pricing-one-plan-for-multiple-price/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "the-future-of-saas-pricing-how-ai-is-pushing-companies-cb7a13c29648",
+      "title": "The Future of SaaS Pricing: How AI is Pushing Companies ...",
+      "primary_keyword": "the future of saas pricing how ai is pushing companies",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-29T04:17:09.048039+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://metronome.com/blog/the-future-of-saas-pricing-how-ai-is-pushing-companies-beyond-seat-based-models"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understanding-aws-pricing-calculator-concepts-4d5556beab38",
+      "title": "Understanding AWS Pricing Calculator concepts",
+      "primary_keyword": "understanding aws pricing calculator concepts",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T04:17:09.048039+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.aws.amazon.com/cost-management/latest/userguide/pc-concepts.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "amazon-ec2-spot-pricing-de6d79cb8fe5",
+      "title": "Amazon EC2 Spot Pricing",
+      "primary_keyword": "amazon ec2 spot pricing",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T04:17:09.048039+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/ec2/spot/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-faq-for-credit-based-pricing-plans-netlify-docs-2bd5646c7940",
+      "title": "Billing FAQ for Credit-based pricing plans | Netlify Docs",
+      "primary_keyword": "billing faq for credit based pricing plans netlify docs",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-29T04:17:24.535096+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/billing-faq-for-credit-based-plans/"
+      ],
+      "official_source_urls": [
+        "https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/billing-faq-for-credit-based-plans/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "legacy-pricing-plans-netlify-docs-910dbf7d35e1",
+      "title": "Legacy pricing plans | Netlify Docs",
+      "primary_keyword": "legacy pricing plans netlify docs",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-29T04:17:24.535096+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.netlify.com/manage/billing/billing-for-legacy-plans/legacy-pricing-plans/"
+      ],
+      "official_source_urls": [
+        "https://docs.netlify.com/manage/billing/billing-for-legacy-plans/legacy-pricing-plans/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "announcing-a-major-price-drop-for-5-6-terra-and-luna-and-fast-8f41a4b162bb",
+      "title": "Announcing a major Price drop for 5.6 Terra and Luna and Fast ...",
+      "primary_keyword": "announcing a major price drop for 5 6 terra and luna and",
+      "category": "ai-software",
+      "discovered_at": "2026-12-29T04:17:24.535096+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.openai.com/t/announcing-a-major-price-drop-for-5-6-terra-and-luna-and-fast-mode-for-5-6-sol/1388484"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-plans-template-figma-8a11caf824ee",
+      "title": "Pricing Plans Template - Figma",
+      "primary_keyword": "pricing plans template figma",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T04:17:31.276785+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.figma.com/community/file/1353395380095864088/pricing-plans-template"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "visual-studio-pricing-compare-subscription-plans-costs-9d0fd3fbca6b",
+      "title": "Visual Studio Pricing: Compare Subscription Plans & Costs",
+      "primary_keyword": "visual studio pricing compare subscription plans costs",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T04:17:55.793430+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://visualstudio.microsoft.com/vs/pricing/?tab=paid-subscriptions"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
