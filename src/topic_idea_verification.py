@@ -222,7 +222,9 @@ def verify_idea_vendor_sources(idea, vendor_domains, fetcher=None):
             "url": "",
             "reason": "No candidate or saved official source URL is available; source discovery is required.",
             "failure_type": "MissingSource",
-            "retryable": False,
+            # Missing evidence calls for source discovery; it does not prove
+            # that a previously validated idea is invalid.
+            "retryable": True,
         })
     for url in source_urls:
         host = urlparse(url).hostname or ""
