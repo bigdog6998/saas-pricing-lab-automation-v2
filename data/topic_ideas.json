@@ -20063,6 +20063,32 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-strategy-in-marketing-what-it-is-and-how-it-works-07542457b499",
+      "title": "Pricing strategy in marketing: What it is and how it works ...",
+      "primary_keyword": "pricing strategy in marketing what it is and how it works",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T20:28:05.366650+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://stripe.com/resources/more/pricing-strategy-in-marketing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "plan-price-increase-review-resources-docs-recurly-com-459743b7025b",
+      "title": "Plan price increase: Review & resources - docs.recurly.com",
+      "primary_keyword": "plan price increase review resources docs recurly com",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T20:28:05.366650+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/navigate-acquire-plan-price-increase-review"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
