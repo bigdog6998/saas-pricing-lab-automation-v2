@@ -2985,3 +2985,52 @@ def test_ambiguous_price_source_is_removed_before_research_and_survivors_are_rea
     assert "syncgtm.com/blog/hubspot-review" not in result["source_content"]
     assert "vendor.example/pricing" in result["source_content"]
 
+
+
+
+def test_pricing_only_source_review_is_allowed_to_reach_writer_but_other_reviews_are_not():
+    from src.research_pipeline import _pricing_only_review_can_continue
+
+    pricing_review = {
+        "status": "review",
+        "prompt_injection": {"detected": False},
+        "distinct_domain_count": 2,
+        "minimum_domain_count": 2,
+        "independent_domain_count": 1,
+        "minimum_independent_domain_count": 1,
+        "pricing_verification": {
+            "stale_retrieval_sources": [],
+            "stale_publisher_date_signal_sources": [],
+            "future_publisher_date_signal_sources": [],
+        },
+        "product_version_verification": {"conflict_detected": False},
+        "contradictions": [{
+            "plan": "pro",
+            "billing_period": "monthly",
+            "product_scope": "product",
+            "amounts": [20, 200],
+        }],
+        "same_source_price_variants": [],
+    }
+    assert _pricing_only_review_can_continue(pricing_review) is True
+
+    stale_review = {
+        **pricing_review,
+        "pricing_verification": {
+            **pricing_review["pricing_verification"],
+            "stale_retrieval_sources": ["https://vendor.example/pricing"],
+        },
+    }
+    assert _pricing_only_review_can_continue(stale_review) is False
+
+    under_sourced_review = {
+        **pricing_review,
+        "distinct_domain_count": 1,
+    }
+    assert _pricing_only_review_can_continue(under_sourced_review) is False
+
+    injection_review = {
+        **pricing_review,
+        "prompt_injection": {"detected": True},
+    }
+    assert _pricing_only_review_can_continue(injection_review) is False
