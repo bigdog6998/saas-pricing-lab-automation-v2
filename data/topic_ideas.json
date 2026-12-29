@@ -19098,6 +19098,103 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-pricing-teachable-com-d036dce4b25b",
+      "title": "Enterprise Pricing - teachable.com",
+      "primary_keyword": "enterprise pricing teachable com",
+      "category": "learning-management",
+      "discovered_at": "2026-12-29T08:12:04.217011+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.teachable.com/enterprise-pricing"
+      ],
+      "official_source_urls": [
+        "https://www.teachable.com/enterprise-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-to-price-coaching-services-without-undercharging-kajabi-d2ba5a64d498",
+      "title": "How to Price Coaching Services Without Undercharging - Kajabi",
+      "primary_keyword": "how to price coaching services without undercharging kajabi",
+      "category": "learning-management",
+      "discovered_at": "2026-12-29T08:12:04.217011+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.kajabi.com/blog/how-to-price-coaching-services"
+      ],
+      "official_source_urls": [
+        "https://www.kajabi.com/blog/how-to-price-coaching-services"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "for-enterprise-pricing-general-kong-nation-a2ab5ad1660f",
+      "title": "For Enterprise Pricing - General - Kong Nation",
+      "primary_keyword": "for enterprise pricing general kong nation",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T08:12:04.217011+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://discuss.konghq.com/t/for-enterprise-pricing/9146"
+      ],
+      "official_source_urls": [
+        "https://discuss.konghq.com/t/for-enterprise-pricing/9146"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "sso-and-pricing-free-tier-or-enterprise-auth0-community-2bd527245dd7",
+      "title": "SSO and pricing - free tier or enterprise? - Auth0 Community",
+      "primary_keyword": "sso and pricing free tier or enterprise auth0 community",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T08:13:16.398769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.auth0.com/t/sso-and-pricing-free-tier-or-enterprise/190830"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-for-mfa-auth0-community-e7c49120f0c3",
+      "title": "Pricing for MFA - Auth0 Community",
+      "primary_keyword": "pricing for mfa auth0 community",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T08:13:16.398769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.auth0.com/t/pricing-for-mfa/125372"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "team-pricing-clarification-per-seat-usage-vs-shared-usage-0708d1c2db9b",
+      "title": "Team Pricing Clarification – Per-Seat Usage vs Shared Usage ...",
+      "primary_keyword": "team pricing clarification per seat usage vs shared usage",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T08:13:16.398769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.cursor.com/t/team-pricing-clarification-per-seat-usage-vs-shared-usage-pool/146379"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "managing-your-plan-and-github-licenses-github-docs-82510b22f521",
+      "title": "Managing your plan and GitHub licenses - GitHub Docs",
+      "primary_keyword": "managing your plan and github licenses github docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T08:13:16.398769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.github.com/articles/managing-your-organization-s-paid-seats"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
