@@ -517,6 +517,9 @@ def test_130_idea_queue_stops_after_120_passes_and_leaves_ten_backups_unattempte
     def generate(**kwargs):
         calls.append(kwargs)
         job = jobs[len(calls) - 1]
+        saved = json.loads(progress.read_text(encoding="utf-8"))
+        saved["topics"][job["topic_id"]] = {"status": "completed", "completed_steps": []}
+        progress.write_text(json.dumps(saved), encoding="utf-8")
         return {
             "topic_id": job["topic_id"],
             "status": "review_passed",
