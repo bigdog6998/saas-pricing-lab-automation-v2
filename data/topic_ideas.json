@@ -18317,6 +18317,32 @@
         "https://www.zoho.com/crm/crmplus/pricing-calculator.html"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-changes-quickbooks-online-quickbooks-blog-dc9f75be4305",
+      "title": "Pricing changes | QuickBooks Online | QuickBooks Blog",
+      "primary_keyword": "pricing changes quickbooks online quickbooks blog",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T04:46:59.975865+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/r/product-update/quickbooks-price-changes/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "license-self-service-password-reset-microsoft-entra-id-5d50088efee9",
+      "title": "License self-service password reset - Microsoft Entra ID",
+      "primary_keyword": "license self service password reset microsoft entra id",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T04:47:06.576110+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-licensing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
