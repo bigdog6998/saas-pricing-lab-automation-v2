@@ -3801,7 +3801,7 @@
       "primary_keyword": "responsive plan pricing comparison table webflow",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:45:07.644837+00:00",
-      "status": "held",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://webflow.com/made-in-webflow/website/plan-comparison-table"
       ],
@@ -3829,7 +3829,7 @@
       "primary_keyword": "pricing plan selector webflow",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:45:07.644837+00:00",
-      "status": "held",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://webflow.com/made-in-webflow/website/pricing-plan-selector"
       ],
@@ -3911,7 +3911,7 @@
       "primary_keyword": "pricing compare free component for framer",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:45:07.644837+00:00",
-      "status": "held",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.framer.com/marketplace/components/pricing-compare/"
       ],
@@ -3926,7 +3926,7 @@
       "primary_keyword": "pricing components for framer",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:45:07.644837+00:00",
-      "status": "held",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.framer.com/marketplace/components/tags/pricing/"
       ],
@@ -3941,7 +3941,7 @@
       "primary_keyword": "pricing section 1 component for framer",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:45:07.644837+00:00",
-      "status": "held",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.framer.com/marketplace/components/pricing-section-1/"
       ],
@@ -4027,7 +4027,7 @@
       "primary_keyword": "trim or cut your wav for free online descript com",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:48:03.638099+00:00",
-      "status": "held",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.descript.com/tools/trim-wav"
       ],
@@ -4042,7 +4042,7 @@
       "primary_keyword": "add subtitles to your m4v for free online descript com",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:48:03.638099+00:00",
-      "status": "held",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.descript.com/tools/add-subtitles-to-m4v"
       ],
@@ -4117,7 +4117,7 @@
       "primary_keyword": "free online video editor edit video like a doc descript",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:48:03.638099+00:00",
-      "status": "held",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.descript.com/tools/video-editor"
       ],
@@ -4145,7 +4145,7 @@
       "primary_keyword": "subtitle generator free audio to subtitles descript",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:48:03.638099+00:00",
-      "status": "held",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.descript.com/tools/subtitles-generator"
       ],
@@ -4160,7 +4160,7 @@
       "primary_keyword": "free text to speech voice generator ai descript",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:48:03.638099+00:00",
-      "status": "held",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.descript.com/tools/text-to-speech"
       ],
@@ -18754,6 +18754,34 @@
       "status": "needs_sources",
       "candidate_source_urls": [
         "https://help.heroku.com/T8Q2N4SV/how-do-i-manage-billing-multiple-clients-with-separate-apps"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "github-copilot-seats-and-billing-cycles-for-organizations-and-63d1e08c1674",
+      "title": "GitHub Copilot seats and billing cycles for organizations and ...",
+      "primary_keyword": "github copilot seats and billing cycles for organizations and",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T05:30:04.762930+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.github.com/en/copilot/concepts/billing-and-usage/organizations-and-enterprises/seats-and-billing-cycles"
+      ],
+      "official_source_urls": [
+        "https://docs.github.com/en/copilot/concepts/billing-and-usage/organizations-and-enterprises/seats-and-billing-cycles"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "rightsuite-co-guides-annual-vs-monthly-pricing-saas-md-at-ae1a0d024a4d",
+      "title": "rightsuite.co/guides/annual-vs-monthly-pricing-saas.md at ...",
+      "primary_keyword": "rightsuite co guides annual vs monthly pricing saas md at",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T05:30:04.762930+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://github.com/wednesday-solutions/rightsuite.co/blob/main/guides/annual-vs-monthly-pricing-saas.md"
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
