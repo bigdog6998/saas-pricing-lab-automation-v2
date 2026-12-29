@@ -1,0 +1,133 @@
+name: Queue-free evidence-led article batch (Flash-Lite)
+
+on:
+  workflow_dispatch:
+    inputs:
+      preflight_only:
+        description: "Check configuration only. No Gemini calls or article generation."
+        required: true
+        type: boolean
+        default: true
+      approve_paid_generation:
+        description: "Explicitly approve paid Gemini Flash-Lite topic, research, writing, review, and repair calls for this run."
+        required: true
+        type: boolean
+        default: false
+      target_articles:
+        description: "Number of quality-passing articles to create locally (1-120)."
+        required: true
+        type: number
+        default: 1
+      max_attempts:
+        description: "Maximum topic/article attempts (1-360). Defaults to three attempts per requested article."
+        required: false
+        type: number
+        default: 3
+
+permissions:
+  contents: read
+
+concurrency:
+  group: queue-free-evidence-led-article-batch
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      QUEUE_FREE_RUN_APPROVED: ${{ inputs.preflight_only == false && inputs.approve_paid_generation == true }}
+      QUEUE_FREE_TARGET_ARTICLES: ${{ inputs.target_articles }}
+      QUEUE_FREE_MAX_ATTEMPTS: ${{ inputs.max_attempts }}
+      QUEUE_FREE_OUTPUT_PATH: artifacts/queue_free_articles.jsonl
+      QUEUE_FREE_PROGRESS_PATH: data/progress.json
+      AUTOMATION_ENABLED: "false"
+      ALLOW_WORDPRESS_DRAFTS: "false"
+      ALLOW_AUTOPUBLISH: "false"
+      ALLOW_PRODUCTION_PUBLISHING: "false"
+      ALLOW_WORDPRESS_SCHEDULING: "false"
+      ALLOW_AUTOUPDATE: "false"
+      ALLOW_OUTREACH: "false"
+      GEMINI_API_KEY: ${{ inputs.preflight_only == false && inputs.approve_paid_generation == true && secrets.GEMINI_API_KEY || '' }}
+      GEMINI_MODEL: gemini-3.5-flash-lite
+      GEMINI_FALLBACK_MODEL: gemini-3.5-flash-lite
+      GEMINI_WRITER_MODEL: gemini-3.5-flash-lite
+      GEMINI_WRITER_FALLBACK_MODEL: gemini-3.5-flash-lite
+      GEMINI_REPAIR_MODEL: gemini-3.5-flash-lite
+      GEMINI_REPAIR_FALLBACK_MODEL: gemini-3.5-flash-lite
+
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
+      - name: Validate run controls
+        env:
+          PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
+          CONFIRM_PAID: ${{ inputs.approve_paid_generation }}
+          TARGET_ARTICLES: ${{ inputs.target_articles }}
+          MAX_ATTEMPTS: ${{ inputs.max_attempts }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$TARGET_ARTICLES" =~ ^[0-9]+$ ]] || [ "$TARGET_ARTICLES" -lt 1 ] || [ "$TARGET_ARTICLES" -gt 120 ]; then
+            echo "::error::Target articles must be an integer from 1 to 120."
+            exit 1
+          fi
+          if ! [[ "$MAX_ATTEMPTS" =~ ^[0-9]+$ ]] || [ "$MAX_ATTEMPTS" -lt 1 ] || [ "$MAX_ATTEMPTS" -gt 360 ]; then
+            echo "::error::Maximum attempts must be an integer from 1 to 360."
+            exit 1
+          fi
+          if [ "$PREFLIGHT_ONLY" = "true" ] && [ "$CONFIRM_PAID" = "true" ]; then
+            echo "::error::Preflight-only mode cannot be combined with paid-generation approval."
+            exit 1
+          fi
+          if [ "$PREFLIGHT_ONLY" != "true" ] && [ "$CONFIRM_PAID" != "true" ]; then
+            echo "::error::Paid generation requires explicit approval for this run."
+            exit 1
+          fi
+
+      - name: Set up Python
+        if: inputs.preflight_only == false && inputs.approve_paid_generation == true
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install project dependencies
+        if: inputs.preflight_only == false && inputs.approve_paid_generation == true
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run full evidence-led queue-free batch
+        if: inputs.preflight_only == false && inputs.approve_paid_generation == true
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts data
+          python -m scripts.run_queue_free_article_batch
+
+      - name: Report safe preflight
+        if: inputs.preflight_only == true
+        run: |
+          echo "Preflight only: no Gemini API key was exposed to a generation step."
+          echo "No article was generated and no WordPress action was performed."
+
+      - name: Upload article and checkpoint artifacts
+        if: always() && inputs.preflight_only == false && inputs.approve_paid_generation == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: queue-free-evidence-led-article-batch
+          path: |
+            artifacts/queue_free_articles.jsonl
+            artifacts/queue_free_batch_summary.json
+            data/progress.json
+            data/topics.json
+            data/research/**
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Confirm no WordPress publishing or scheduling
+        if: always()
+        run: |
+          echo "This workflow generates locally and stores separate article records in JSONL."
+          echo "WordPress drafts, live publishing, scheduling, auto-updates, and outreach are disabled."
