@@ -17169,12 +17169,14 @@
       "primary_keyword": "changing your billing cycle github docs",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-29T01:15:13.272499+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.github.com/en/billing/how-tos/manage-plan-and-licenses/change-billing-cycle"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.github.com/en/billing/how-tos/manage-plan-and-licenses/change-billing-cycle"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "how-github-billing-works-fbdc9b0dd5bc",
@@ -17221,12 +17223,14 @@
       "primary_keyword": "how to switch to yearly billing crisp knowledge base",
       "category": "support-tools",
       "discovered_at": "2026-12-29T01:15:13.272499+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.crisp.chat/en/article/how-to-switch-to-a-yearly-subscription-billing-hbwqet/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://help.crisp.chat/en/article/how-to-switch-to-a-yearly-subscription-billing-hbwqet/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "support-training-upgrades-renewals-billing-processes-502a0adb81a7",
@@ -17260,12 +17264,14 @@
       "primary_keyword": "understand rovo billing and managing costs in atlassian cloud",
       "category": "work-management",
       "discovered_at": "2026-12-29T01:18:00.649225+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://support.atlassian.com/rovo/kb/understand-rovo-billing-and-managing-costs-in-atlassian-cloud/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://support.atlassian.com/rovo/kb/understand-rovo-billing-and-managing-costs-in-atlassian-cloud/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "how-billing-works-with-trello-premium-and-standard-trello-8aaa8463bfe7",
@@ -17340,12 +17346,14 @@
       "primary_keyword": "pricing plans 101 the basics docs recurly com",
       "category": "finance-operations",
       "discovered_at": "2026-12-29T01:18:24.093142+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.recurly.com/recurly-subscriptions/docs/navigate-acquire-pricing-plans-101"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/navigate-acquire-pricing-plans-101"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "usage-based-billing-recurly-glossary-terms-8dd045c0bad9",
