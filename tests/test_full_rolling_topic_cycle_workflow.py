@@ -4,36 +4,51 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_full_topic_cycle_is_daily_keyless_bounded_and_review_only():
+def test_topic_fill_runs_continuously_with_one_minute_batch_cooldown():
     workflow = (
         ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml"
     ).read_text(encoding="utf-8")
 
     assert "workflow_dispatch:" in workflow
     assert "schedule:" in workflow
-    assert '- cron: "23 4,10,16,22 * * *"' in workflow
-    assert "Four keyless discovery cycles per day" in workflow
-    assert "timeout-minutes: 55" in workflow
-    assert workflow.count("for pass in 1 2 3 4; do") == 2
+    assert '- cron: "*/5 * * * *"' in workflow
+    assert "timeout-minutes: 350" in workflow
+    assert "DEADLINE" in workflow
+    assert "while [ \"$(date +%s)\" -lt \"$DEADLINE\" ]; do" in workflow
+    assert "for PASS in 1 2 3 4; do" in workflow
     assert "python -m scripts.discover_topic_ideas" in workflow
     assert "python -m scripts.verify_topic_ideas" in workflow
-    assert "python -m scripts.prepare_topic_queue_proposal" in workflow
-    assert "TOPIC_QUEUE_AUTO_REPLENISH_ENABLED == 'true'" in workflow
-    assert "scripts.apply_topic_queue_replenishment --apply" in workflow
-    assert "scripts.apply_topic_queue_replenishment\n" in workflow
-    assert "config/article_jobs.json" in workflow
-    assert "- Article jobs executed: 0" in workflow
-    assert 'summary["paid_model_calls"] = 0' in workflow
-    assert 'summary["wordpress_actions"] = 0' in workflow
-    assert "- WordPress or publishing actions: 0" in workflow
+    assert "sleep 60" in workflow
+    assert 'VALIDATED_IDEA_TARGET: "1000"' in workflow
+    assert 'accepted = {"validated", "queued", "completed"}' in workflow
+
+
+def test_continuous_fill_persists_progress_after_each_batch():
+    workflow = (
+        ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml"
+    ).read_text(encoding="utf-8")
+
     assert "git add data/topic_ideas.json data/topic_idea_audit.json data/topic_idea_discovery_state.json" in workflow
-    assert "config/article_jobs.json" in workflow
-    assert "SIX_HOUR_AUTOMATION_ENABLED" not in workflow
-    assert "GEMINI_API_KEY" not in workflow
-    assert "WP_APP_PASSWORD" not in workflow
+    assert "git push origin HEAD:main" in workflow
+    assert "Persist continuous validated topic-idea fill batch" in workflow
+    assert "scheduled continuation will resume" in workflow
 
 
-def test_verification_scheduler_has_separate_failed_and_successful_cooldowns():
+def test_continuous_fill_never_writes_article_queue_or_publishes():
+    workflow = (
+        ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "config/article_jobs.json" not in workflow
+    assert "scripts.apply_topic_queue_replenishment" not in workflow
+    assert "TOPIC_QUEUE_AUTO_REPLENISH_ENABLED" not in workflow
+    assert "paid_model_calls\": 0" in workflow
+    assert "article_queue_written\": False" in workflow
+    assert "wordpress_actions\": 0" in workflow
+    assert "WordPress" in workflow
+
+
+def test_verification_scheduler_keeps_existing_evidence_and_retry_protections():
     source = (ROOT / "scripts" / "verify_topic_ideas.py").read_text(
         encoding="utf-8"
     )
@@ -42,37 +57,3 @@ def test_verification_scheduler_has_separate_failed_and_successful_cooldowns():
     assert "VALIDATED_RECHECK_AFTER = timedelta(days=30)" in source
     assert '"proposed": 0, "needs_sources": 1, "held": 2, "validated": 3' in source
     assert '"ideas_skipped_recent_reverifications"' in source
-
-
-def test_topic_cycle_tolerates_partial_pass_failures_but_not_total_outage():
-    workflow = (
-        ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml"
-    ).read_text(encoding="utf-8")
-
-    # Each phase counts successful passes. A partial provider/search outage is
-    # reported as a warning, while zero successful passes remains a hard fail.
-    assert workflow.count("successful=0") == 2
-    assert workflow.count('if [ "$successful" -eq 0 ]; then') == 2
-    assert workflow.count('echo "::warning::One or more passes failed') == 2
-    assert workflow.count('echo "::error::All four passes failed') == 2
-    assert workflow.count('exit 0') >= 2
-
-def test_active_queue_replenishment_requires_dedicated_opt_in_and_keeps_jobs_unexecuted():
-    workflow = (ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml").read_text(encoding="utf-8")
-    script = (ROOT / "scripts" / "apply_topic_queue_replenishment.py").read_text(encoding="utf-8")
-    assert "vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED == 'true'" in workflow
-    assert "TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true" in script
-    assert 'article_jobs_executed": 0' in script
-    assert 'wordpress_actions": 0' in script
-    assert 'paid_model_calls": 0' in script
-
-def test_cycle_summary_uses_actual_queue_replenishment_report():
-    workflow = (ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml").read_text(encoding="utf-8")
-    assert 'queue_replenishment = read_json("artifacts/topic_queue_replenishment.json")' in workflow
-    assert "active_queue_written" in workflow
-    assert "proposed_retired_topic_ids" in workflow
-
-
-def test_replenishment_respects_wordpress_draft_gate_when_retiring_completed_jobs():
-    workflow = (ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml").read_text(encoding="utf-8")
-    assert "ALLOW_WORDPRESS_DRAFTS: ${{ vars.ALLOW_WORDPRESS_DRAFTS }}" in workflow
