@@ -41,7 +41,9 @@ PRICING_INTENT_PATTERN = re.compile(
     r"compare\s+(?:the\s+)?plans?|usage[- ]based pricing|"
     r"(?:subscription|site|product|service)\s+plans?|"
     r"billing(?!\s+(?:settings|updates|support|help))(?!\s+and\s+subscriptions)|"
-    r"(?:ai|usage) credits)\b",
+    r"(?:ai|usage) credits|"
+    r"(?:pricing|price)\\s+(?:tiers?|packages?|editions?|add-ons?)|"
+    r"(?:usage|seat|license|transaction)[- ]based\\s+(?:pricing|plans?))\b",
     re.IGNORECASE,
 )
 HARD_PRICING_EVIDENCE = re.compile(
@@ -51,7 +53,10 @@ HARD_PRICING_EVIDENCE = re.compile(
     r"\bcontact sales\b|\btalk to sales\b|"
     r"\brequest (?:a )?(?:quote|pricing)\b|\bstarting at\b|"
     r"\bfree plan\b|\bfree trial\b|"
-    r"\busage[- ]based pricing\b|\bvolume discounts?\b|"
+    r"\\busage[- ]based pricing\\b|\\bvolume discounts?\\b|"
+    r"\\b(?:pricing|price) (?:tiers?|packages?|editions?)\\b|"
+    r"\\b(?:additional|extra) (?:credits|users|seats)\\b|"
+    r"\\bminimum commitment\\b|\\badd-on pricing\\b|"
     r"\bpricing (?:is )?available (?:upon|on) request\b)",
     re.IGNORECASE,
 )
