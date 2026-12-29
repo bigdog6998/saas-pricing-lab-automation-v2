@@ -136,16 +136,18 @@ jobs:
           summary["paid_model_calls"] = 0
           summary["wordpress_actions"] = 0
           Path("artifacts/verification_summary.json").write_text(
-              json.dumps(summary, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(summary, indent=2) + "\n", encoding="utf-8"
           )
           PY
 
       - name: Prepare review-only article queue proposal
         id: proposal
+        if: steps.verification.outcome == 'success'
         continue-on-error: true
         run: python -m scripts.prepare_topic_queue_proposal
 
       - name: Automatically replenish the validated article queue toward 1,000
+        if: steps.verification.outcome == 'success'
         env:
           TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: "true"
           ALLOW_WORDPRESS_DRAFTS: "false"
