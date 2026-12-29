@@ -19210,6 +19210,19 @@
         "https://www.zoho.com/us/expense/pricing-comparison/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "what-you-missed-at-atd-curating-cost-effective-impactful-l-d-c3dfdfacc11a",
+      "title": "What you missed at ATD: Curating Cost-Effective Impactful L&D",
+      "primary_keyword": "what you missed at atd curating cost effective impactful l d",
+      "category": "learning-management",
+      "discovered_at": "2026-12-29T08:48:56.368300+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://360learning.com/events/what-you-missed-at-atd/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
