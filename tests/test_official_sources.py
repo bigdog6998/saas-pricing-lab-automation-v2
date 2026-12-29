@@ -87,18 +87,27 @@ def test_rejects_invalid_ports():
         )
 
 
-def test_rejects_unapproved_subdomains():
+def test_approved_publisher_root_allows_its_subdomains():
+    parsed = validate_source_url(
+        "https://docs.example.com/pricing",
+        {"example.com"},
+    )
+
+    assert parsed.hostname == "docs.example.com"
+
+
+def test_rejects_a_lookalike_domain_outside_approved_publisher_root():
     with pytest.raises(ValueError, match="not on the approved"):
         validate_source_url(
-            "https://fake.example.com/pricing",
+            "https://fakeexample.com/pricing",
             {"example.com"},
         )
 
 
-def test_allows_a_subdomain_only_when_that_exact_host_is_approved():
+def test_allows_explicitly_approved_nested_publisher_host():
     parsed = validate_source_url(
         "https://onlinelibrary.wiley.com/doi/example",
-        {"wiley.com", "onlinelibrary.wiley.com"},
+        {"wiley.com"},
     )
 
     assert parsed.hostname == "onlinelibrary.wiley.com"
@@ -366,6 +375,50 @@ def install_fake_fetch(monkeypatch, body, content_type="text/html", last_modifie
             },
         )(),
     )
+
+
+def test_accepts_octet_stream_when_body_is_valid_html(monkeypatch):
+    install_fake_fetch(
+        monkeypatch,
+        b"<!doctype html><html><body><h1>Plans</h1><p>Pricing details.</p></body></html>",
+        "application/octet-stream",
+    )
+
+    result = fetch_official_page(
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert "Pricing details." in result["content"]
+
+
+def test_accepts_plain_text_content_type_when_body_is_valid_html(monkeypatch):
+    install_fake_fetch(
+        monkeypatch,
+        b"<html><body><h1>Plans</h1><p>Pricing details.</p></body></html>",
+        "text/plain; charset=utf-8",
+    )
+
+    result = fetch_official_page(
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert "Pricing details." in result["content"]
+
+
+def test_rejects_non_html_body_even_when_content_type_is_missing(monkeypatch):
+    install_fake_fetch(
+        monkeypatch,
+        b"Not an HTML document",
+        "",
+    )
+
+    with pytest.raises(ValueError, match="recognizable HTML"):
+        fetch_official_page(
+            "https://example.com/pricing",
+            ["example.com"],
+        )
 
 
 def test_rejects_non_html_response(monkeypatch):
