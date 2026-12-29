@@ -15539,12 +15539,14 @@
       "primary_keyword": "crowdstrike falcon next gen identity security 15 day free trial",
       "category": "security-devops",
       "discovered_at": "2026-12-29T00:16:42.374447+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.crowdstrike.com/en-us/products/trials/try-falcon-next-gen-identity-security/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.crowdstrike.com/en-us/products/trials/try-falcon-next-gen-identity-security/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "is-an-agpl-license-the-right-choice-for-your-open-source-tiktoken-snyk-074c98fbcb70",
@@ -15580,12 +15582,14 @@
       "primary_keyword": "understand marketing contacts billing hubspot",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-29T00:16:49.111191+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://knowledge.hubspot.com/account/understand-marketing-contacts-billing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://knowledge.hubspot.com/account/understand-marketing-contacts-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "guide-to-configuring-usage-pricing-in-salesforce-trailheadbuild-and-co-53779ad1575a",
@@ -15932,12 +15936,14 @@
       "primary_keyword": "tiered stairstep and volume pricing docs recurly com",
       "category": "finance-operations",
       "discovered_at": "2026-12-29T00:17:14.217718+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.recurly.com/recurly-subscriptions/v2.29/docs/-tiered-stairstep-and-volume-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/v2.29/docs/-tiered-stairstep-and-volume-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pricing-cloudflare-artifacts-docs-d90a96880dc9",
@@ -18782,6 +18788,62 @@
       "status": "needs_sources",
       "candidate_source_urls": [
         "https://github.com/wednesday-solutions/rightsuite.co/blob/main/guides/annual-vs-monthly-pricing-saas.md"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "announcing-automated-usage-tracking-and-overage-billing-for-7f55c54fcb90",
+      "title": "Announcing automated usage tracking and overage billing for ...",
+      "primary_keyword": "announcing automated usage tracking and overage billing for",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T06:29:58.044811+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.zendesk.com/hc/en-us/articles/11152835173658-Announcing-automated-usage-tracking-and-overage-billing-for-partner-resold-accounts"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "aws-waf-pricing-web-application-firewall-cost-aws-a806d9c15a7f",
+      "title": "AWS WAF Pricing - Web Application Firewall Cost - AWS",
+      "primary_keyword": "aws waf pricing web application firewall cost aws",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T06:30:24.876318+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/waf/pricing/"
+      ],
+      "official_source_urls": [
+        "https://aws.amazon.com/waf/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "aws-cost-explorer-pricing-amazon-web-services-50773843b9ea",
+      "title": "AWS Cost Explorer Pricing - Amazon Web Services",
+      "primary_keyword": "aws cost explorer pricing amazon web services",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T06:30:24.876318+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/aws-cost-management/aws-cost-explorer/pricing/"
+      ],
+      "official_source_urls": [
+        "https://aws.amazon.com/aws-cost-management/aws-cost-explorer/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "analyzing-optimizing-and-reducing-cloudwatch-costs-2b58769d0059",
+      "title": "Analyzing, optimizing, and reducing CloudWatch costs",
+      "primary_keyword": "analyzing optimizing and reducing cloudwatch costs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T06:30:24.876318+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_billing.html"
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
