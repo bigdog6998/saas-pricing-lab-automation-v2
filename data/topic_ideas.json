@@ -19979,6 +19979,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-workshops-navigating-the-balance-between-value-and-7f94e3a5145a",
+      "title": "Pricing Workshops: Navigating the Balance Between Value and ...",
+      "primary_keyword": "pricing workshops navigating the balance between value and",
+      "category": "learning-management",
+      "discovered_at": "2026-12-29T20:13:35.229672+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.thinkific.com/blog/pricing-workshops/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
