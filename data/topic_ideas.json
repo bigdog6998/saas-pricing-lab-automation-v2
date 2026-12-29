@@ -18259,6 +18259,64 @@
         "https://developer.adobe.com/document-services/pricing/main/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "salesforce-small-business-pricing-all-in-one-crm-solutions-621a58855441",
+      "title": "Salesforce Small Business Pricing: All-in-One CRM Solutions",
+      "primary_keyword": "salesforce small business pricing all in one crm solutions",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T04:44:36.013399+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/small-business/pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.salesforce.com/small-business/pricing/?bc=OTH"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "zoho-notebook-pricing-free-affordable-plans-ac10ce0f3970",
+      "title": "Zoho Notebook Pricing | Free & Affordable Plans",
+      "primary_keyword": "zoho notebook pricing free affordable plans",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T04:44:36.013399+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/notebook/pricing.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/notebook/pricing.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-calculator-for-zoho-crm-bundle-solutions-zoho-crm-5a8072a774ab",
+      "title": "Pricing calculator for Zoho CRM bundle solutions | Zoho CRM",
+      "primary_keyword": "pricing calculator for zoho crm bundle solutions zoho crm",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-29T04:44:39.112668+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/crm-pricing-calculator.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "zoho-crm-plus-the-all-in-one-cx-platform-with-cost-savings-795129d0b0ae",
+      "title": "Zoho CRM Plus | The all-in-one CX platform with cost savings ...",
+      "primary_keyword": "zoho crm plus the all in one cx platform with cost savings",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-29T04:44:39.112668+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/crmplus/pricing-calculator.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/crm/crmplus/pricing-calculator.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
