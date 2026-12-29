@@ -96,10 +96,10 @@ def idea_has_pricing_intent(idea):
         r"turn recurring billing on or off)\b",
         re.IGNORECASE,
     )
-    if has_pricing_intent(keyword):
-        return True
     if administrative.search(keyword):
         return False
+    if has_pricing_intent(keyword):
+        return True
     if len(title) > 180 or "|" in title or "…" in title or "..." in title:
         return False
     return has_pricing_intent(title)
