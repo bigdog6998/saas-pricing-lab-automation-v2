@@ -17693,12 +17693,14 @@
       "primary_keyword": "request enterprise pricing new relic",
       "category": "analytics-data",
       "discovered_at": "2026-12-29T03:05:53.987595+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://newrelic.com/request-pricing-enterprise"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://newrelic.com/request-pricing-enterprise"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "request-standard-pricing-new-relic-e3fca4a9749d",
@@ -17935,12 +17937,14 @@
       "primary_keyword": "salesforce introduces new flexible agentforce pricing",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-29T04:12:06.174006+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.salesforce.com/news/press-releases/2025/05/15/agentforce-flexible-pricing-news/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.salesforce.com/news/press-releases/2025/05/15/agentforce-flexible-pricing-news/?bc=OTH"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pricing-strategy-guide-benefits-types-and-strategies-be858d4c93da",
@@ -18177,12 +18181,14 @@
       "primary_keyword": "control your aws costs control your aws costs",
       "category": "security-compliance",
       "discovered_at": "2026-12-29T04:30:01.673041+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.aws.amazon.com/hands-on/latest/control-your-costs-free-tier-budgets/control-your-costs-free-tier-budgets.html"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.aws.amazon.com/hands-on/latest/control-your-costs-free-tier-budgets/control-your-costs-free-tier-budgets.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "shopify-plus-pricing-shopify-d48691918e47",
@@ -18669,12 +18675,14 @@
       "primary_keyword": "subscription business models types pricing and the shift monthly recurring revenue mrr",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-29T05:06:13.162529+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.chargebee.com/blog/subscription-business-model/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.chargebee.com/blog/subscription-business-model/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "vip-marketplace-license-term-options-enterprise-adobe-5d1d5fe05292",
@@ -18764,12 +18772,14 @@
       "primary_keyword": "unified billing is here everything you need to know bigcommerce",
       "category": "commerce",
       "discovered_at": "2026-12-29T05:08:52.697308+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.bigcommerce.com/blog/unified-billing-faqs/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.bigcommerce.com/blog/unified-billing-faqs/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "recurring-payments-how-recurring-billing-can-help-your-law-manage-acco-259a706a2882",
