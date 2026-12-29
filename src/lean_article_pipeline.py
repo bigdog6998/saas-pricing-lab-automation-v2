@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from urllib.parse import urlparse
+from pathlib import Path
 
 from google import genai
 from google.genai import types as genai_types
@@ -24,6 +24,7 @@ from .quality_checks import find_duplicate_articles
 
 
 MAX_TOPIC_SEED_CONTEXT = 12_000
+DEFAULT_SEEDS_PATH = Path("config/topic_idea_seeds.json")
 MAX_EXISTING_TITLES = 200
 MAX_SOURCE_CHARS = 30_000
 MIN_ARTICLE_WORDS = 300
@@ -44,6 +45,32 @@ def _clean_json_response(value: str) -> dict:
         raise ValueError("Topic generator returned invalid JSON.") from error
     if not isinstance(result, dict):
         raise ValueError("Topic generator response must be a JSON object.")
+    return result
+
+
+def load_seed_context(path=DEFAULT_SEEDS_PATH) -> str:
+    """Read broad category prompts as inspiration, never as an approved queue."""
+    try:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, RecursionError) as error:
+        raise ValueError("Broad SaaS topic seeds could not be loaded.") from error
+    categories = payload.get("categories") if isinstance(payload, dict) else None
+    if not isinstance(categories, list) or not categories:
+        raise ValueError("Broad SaaS topic seed categories are invalid.")
+    lines = []
+    for category in categories:
+        if not isinstance(category, dict):
+            continue
+        category_id = category.get("id")
+        queries = category.get("queries")
+        if not isinstance(category_id, str) or not isinstance(queries, list):
+            continue
+        examples = [item.strip() for item in queries[:2] if isinstance(item, str) and item.strip()]
+        if examples:
+            lines.append(f"{category_id}: " + "; ".join(examples))
+    result = "\\n".join(lines)
+    if not result or len(result) > MAX_TOPIC_SEED_CONTEXT:
+        raise ValueError("Broad SaaS topic seed context is empty or too large.")
     return result
 
 
@@ -206,7 +233,7 @@ def validate_lean_article(
 
 
 def generate_one_article(
-    seed_context: str,
+    seed_context: str | None = None,
     existing_titles: list[str] | None = None,
     existing_articles: list[dict] | None = None,
     *,
@@ -218,6 +245,7 @@ def generate_one_article(
     A failed topic or article raises an exception for the caller to skip.
     This function never publishes, schedules, or writes to WordPress.
     """
+    seed_context = seed_context if seed_context is not None else load_seed_context()
     existing_titles = existing_titles or []
     existing_articles = existing_articles or []
     key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
@@ -292,6 +320,7 @@ def generate_one_article(
         },
         "models": {"topic": topic_model, "article": article_model},
         "quality": quality,
-        "model_calls": 2,
+        "model_stages": 2,
+        "maximum_api_attempts": 6,
         "published": False,
     }
