@@ -122,7 +122,7 @@ def test_generate_one_article_uses_two_model_calls_and_fetches_official_page(mon
         return {
             "source_url": url,
             "checked_at": "2026-12-29T00:00:00+00:00",
-            "content": "Acme official pricing page describes its software plans and billing options.",
+            "content": "Acme official pricing page describes its software plans, billing options, feature limits, seat allowances, annual payment terms, and account administration details for customers evaluating the service.",
         }
 
     result = lean.generate_one_article(
