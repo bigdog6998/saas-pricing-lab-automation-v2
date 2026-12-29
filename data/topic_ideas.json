@@ -19796,6 +19796,21 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "annual-vs-monthly-cost-calculator-github-2344813b6be5",
+      "title": "Annual vs monthly cost calculator · GitHub",
+      "primary_keyword": "annual vs monthly cost calculator github",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T18:27:13.021426+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://gist.github.com/Jon-dog/c6e1165c055040a7cd9b2a5a6e731019"
+      ],
+      "official_source_urls": [
+        "https://gist.github.com/Jon-dog/c6e1165c055040a7cd9b2a5a6e731019"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
