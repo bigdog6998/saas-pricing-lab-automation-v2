@@ -10268,12 +10268,14 @@
       "primary_keyword": "free tier pricing get more observability for less new relic",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T19:21:42.543666+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://newrelic.com/pricing/free-tier"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://newrelic.com/pricing/free-tier"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "new-relic-compute-observability-pricing-and-cost-structure-854da87f2bd4",
@@ -10281,12 +10283,14 @@
       "primary_keyword": "new relic compute observability pricing and cost structure",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T19:21:42.543666+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://newrelic.com/pricing/compute"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://newrelic.com/pricing/compute"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "snowflake-data-warehouse-pricing-c6facedd5236",
@@ -18340,6 +18344,114 @@
       "status": "needs_sources",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-licensing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "on-premises-software-pricing-update-microsoft-licensing-658de32e8d1b",
+      "title": "On-premises software pricing update | Microsoft Licensing ...",
+      "primary_keyword": "on premises software pricing update microsoft licensing",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T04:50:47.762954+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.microsoft.com/en-us/licensing/news/microsoft-on-premises-software-pricing-consistency-update"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "github-enterprise-pricing-microsoft-azure-9c9aa9303a7f",
+      "title": "GitHub Enterprise - Pricing | Microsoft Azure",
+      "primary_keyword": "github enterprise pricing microsoft azure",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T04:50:47.762954+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/githubenterprise/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/githubenterprise/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "microsoft-intune-licensing-plans-and-options-microsoft-intune-291b9003f90a",
+      "title": "Microsoft Intune Licensing Plans and Options - Microsoft Intune",
+      "primary_keyword": "microsoft intune licensing plans and options microsoft intune",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T04:50:47.762954+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/intune/fundamentals/licensing"
+      ],
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/intune/fundamentals/licensing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-and-product-offering-microsoft-learn-b877c2dcd773",
+      "title": "Pricing and Product Offering | Microsoft Learn",
+      "primary_keyword": "pricing and product offering microsoft learn",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T04:50:47.762954+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/volume-licensing-central/learning/pricing/pricing-and-product-offering"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "azure-pricing-overview-microsoft-azure-29275f5d77b2",
+      "title": "Azure Pricing Overview | Microsoft Azure",
+      "primary_keyword": "azure pricing overview microsoft azure",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T04:50:47.762954+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "intuit-accountant-suite-pricing-formerly-quickbooks-online-50fcf6e0ebfa",
+      "title": "Intuit Accountant Suite Pricing (formerly QuickBooks Online ...",
+      "primary_keyword": "intuit accountant suite pricing formerly quickbooks online",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-29T04:50:50.479791+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/accountants/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "plans-pricing-quickbooks-online-accountant-7a700f1316c4",
+      "title": "Plans & Pricing | QuickBooks® Online Accountant",
+      "primary_keyword": "plans pricing quickbooks online accountant",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-29T04:50:50.479791+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/ca/accountants/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "global-secure-access-licensing-for-guest-users-global-2fc56c5f15fd",
+      "title": "Global Secure Access licensing for guest users - Global ...",
+      "primary_keyword": "global secure access licensing for guest users global",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-29T04:50:50.479791+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/entra/global-secure-access/reference-licensing-guest-users"
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
