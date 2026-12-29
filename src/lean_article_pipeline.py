@@ -262,10 +262,12 @@ def generate_one_article(
     key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
     if not isinstance(key, str) or not key.strip():
         raise RuntimeError("The existing GEMINI_API_KEY repository secret is required.")
-    primary_model = os.getenv("GEMINI_LEAN_MODEL") or os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
-    fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
-    if not primary_model.strip() or not fallback_model.strip():
-        raise ValueError("Gemini model configuration is invalid.")
+    # Keep both stages on Flash-Lite by default. Do not silently fall back
+    # to a larger model: the low-cost path must remain predictable.
+    primary_model = os.getenv("GEMINI_LEAN_MODEL", "gemini-3.5-flash-lite").strip()
+    fallback_model = primary_model
+    if not primary_model:
+        raise ValueError("Gemini Flash-Lite model configuration is invalid.")
 
     client = genai.Client(api_key=key.strip(), http_options=gemini_http_options())
     try:
