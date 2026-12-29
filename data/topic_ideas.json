@@ -11534,12 +11534,14 @@
       "primary_keyword": "product based pricing usage and new relic platform pricing",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T19:41:40.324789+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.newrelic.com/docs/licenses/license-information/usage-plans/product-based-pricing-usage-new-relic-platform-pricing-usage-plan/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.newrelic.com/docs/licenses/license-information/usage-plans/product-based-pricing-usage-new-relic-platform-pricing-usage-plan/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "overview-of-our-pricing-models-new-relic-documentation-39c6e43e6464",
@@ -11547,12 +11549,14 @@
       "primary_keyword": "overview of our pricing models new relic documentation",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T19:41:40.324789+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.newrelic.com/docs/accounts/original-accounts-billing/original-product-based-pricing/overview-pricing-models/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.newrelic.com/docs/accounts/original-accounts-billing/original-product-based-pricing/overview-pricing-models/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "apm-free-tiers-and-paid-plan-pricing-what-to-expect-and-how-dbd5b3201508",
@@ -18452,6 +18456,34 @@
       "status": "needs_sources",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/entra/global-secure-access/reference-licensing-guest-users"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "microsoft-foundry-pricing-microsoft-azure-a3319cacb9b1",
+      "title": "Microsoft Foundry - Pricing | Microsoft Azure",
+      "primary_keyword": "microsoft foundry pricing microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-29T04:54:58.233144+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/pricing/details/microsoft-foundry/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/microsoft-foundry/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "hubspot-subscription-tiers-pricing-confusion-tips-tricks-d59b69299f2f",
+      "title": "Hubspot Subscription Tiers + Pricing Confusion - Tips, Tricks ...",
+      "primary_keyword": "hubspot subscription tiers pricing confusion tips tricks",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T04:56:03.482694+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.hubspot.com/t/hubspot-subscription-tiers-pricing-confusion/142122"
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
