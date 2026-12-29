@@ -18847,6 +18847,49 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-for-web-analytics-vercel-documentation-62a5ee212b35",
+      "title": "Pricing for Web Analytics | Vercel Documentation",
+      "primary_keyword": "pricing for web analytics vercel documentation",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-29T06:32:04.252713+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vercel.com/docs/analytics/limits-and-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-for-legacy-plans-netlify-docs-1ee9fb7ffbd5",
+      "title": "Billing for Legacy plans | Netlify Docs",
+      "primary_keyword": "billing for legacy plans netlify docs",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-29T06:32:04.252713+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.netlify.com/manage/billing/billing-for-legacy-plans/billing-for-legacy-plans/"
+      ],
+      "official_source_urls": [
+        "https://docs.netlify.com/manage/billing/billing-for-legacy-plans/billing-for-legacy-plans/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "setting-up-and-managing-prepaid-api-billing-openai-help-center-7f453c6650a3",
+      "title": "Setting up and managing prepaid API billing - OpenAI Help Center",
+      "primary_keyword": "setting up and managing prepaid api billing openai help center",
+      "category": "ai-software",
+      "discovered_at": "2026-12-29T06:32:04.252713+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing"
+      ],
+      "official_source_urls": [
+        "https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
