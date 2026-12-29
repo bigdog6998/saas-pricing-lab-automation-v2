@@ -655,7 +655,7 @@ def test_preflight_accepts_up_to_1000_ideas_without_paid_calls_or_wordpress(monk
     result = runner.prepare_scheduled_release()
     assert result["queue_size"] == 1000
     assert result["queue_capacity"] == 1000
-    assert result["minimum_live_queue_ideas"] == 1000
+    assert result["minimum_live_queue_ideas"] == 1
     assert result["live_queue_capacity_ready"] is True
     assert result["live_queue_capacity_shortfall"] == 0
     assert result["idea_shortfall"] == 0
@@ -672,25 +672,26 @@ def test_preflight_rejects_idea_queue_over_1000(monkeypatch, tmp_path):
         runner.prepare_scheduled_release()
 
 
-def test_live_generation_is_blocked_before_paid_calls_until_1000_ideas_exist(monkeypatch, tmp_path):
+def test_live_generation_can_start_with_a_queue_smaller_than_1000(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(130)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
-    monkeypatch.setattr(runner, "MINIMUM_LIVE_QUEUE_IDEAS", 1000)
     generation_calls = []
     monkeypatch.setattr(
-        runner.job_runner, "run_configured_job",
-        lambda **kwargs: generation_calls.append(kwargs),
+        runner.job_runner,
+        "run_configured_job",
+        lambda **kwargs: generation_calls.append(kwargs) or {"status": "queue_empty"},
     )
 
-    with pytest.raises(RuntimeError, match="at least 1000 distinct, validated ideas"):
-        runner.run_scheduled_release(
-            progress_path=progress,
-            schedule_path=tmp_path / "calendar.json",
-            client_factory=lambda: pytest.fail("WordPress must not be contacted"),
-        )
+    report = runner.run_scheduled_release(
+        progress_path=progress,
+        schedule_path=tmp_path / "calendar.json",
+        client_factory=lambda: pytest.fail("No article passed; WordPress must not be contacted"),
+    )
 
-    assert generation_calls == []
+    assert len(generation_calls) == 1
+    assert report["preflight"]["queue_size"] == 130
+    assert report["result"] == "stopped_retryable_topics"
     assert not (tmp_path / "calendar.json").exists()
 
 
@@ -737,7 +738,7 @@ def test_progress_accounting_reports_cumulative_attempts_failures_and_unused_ide
 
 
 
-def test_queue_exhaustion_automatically_continues_when_failed_topics_have_attempts_left(
+def test_failed_topics_are_skipped_without_automatic_retry_when_queue_exhausted(
     monkeypatch, tmp_path
 ):
     jobs = [_job(0), _job(1)]
@@ -773,9 +774,9 @@ def test_queue_exhaustion_automatically_continues_when_failed_topics_have_attemp
     )
 
     assert calls == [job["topic_id"] for job in jobs]
-    assert report["result"] == "stopped_retryable_topics"
-    assert report["stop_reason"] == "retryable_topics_remain"
-    assert report["continuation_requested"] is True
+    assert report["result"] == "stopped_queue_exhausted"
+    assert report["stop_reason"] == "no_eligible_ideas_remaining"
+    assert report["continuation_requested"] is False
     assert report["ideas_unattempted_total"] == 0
     assert report["ideas_retryable_failed_total"] == 2
     assert report["articles_passing_review"] == 0
