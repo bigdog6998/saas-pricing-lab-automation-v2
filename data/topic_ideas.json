@@ -19770,6 +19770,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "outages-downtime-and-cost-new-relic-521c02d07db9",
+      "title": "Outages, downtime, and cost - New Relic",
+      "primary_keyword": "outages downtime and cost new relic",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-29T18:01:08.985052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newrelic.com/resources/report/observability-forecast/2024/state-of-observability/outages-downtime-cost"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
