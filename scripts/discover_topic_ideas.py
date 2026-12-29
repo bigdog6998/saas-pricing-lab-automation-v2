@@ -5,9 +5,8 @@ import re
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlparse
 
-from src.topic_idea_audit import append_audit_events
+from src.topic_idea_audit import append_audit_event
 from src.topic_idea_catalog import load_catalog, merge_ideas, save_catalog
 from src.topic_idea_discovery import (
     _safe_candidate_url,
@@ -57,20 +56,6 @@ def _atomic_json(path, value):
             os.unlink(temporary)
 
 
-def _matches_site_seed_domain(candidate_url, query):
-    """Keep site-scoped search results on the vendor host named by the seed."""
-    match = re.search(r"(?:^|\s)site:([^\s]+)", query, flags=re.IGNORECASE)
-    if not match:
-        return True
-    expected_host = match.group(1).split("/", 1)[0].casefold().rstrip(".")
-    if expected_host.startswith("www."):
-        expected_host = expected_host[4:]
-    actual_host = (urlparse(candidate_url).hostname or "").casefold().rstrip(".")
-    if actual_host.startswith("www."):
-        actual_host = actual_host[4:]
-    return actual_host == expected_host or actual_host.endswith("." + expected_host)
-
-
 def _usable_result_url(result):
     """Prefer an absolute safe publisher URL; never accept search redirect tokens."""
     for candidate in (result.get("href"), result.get("url")):
@@ -103,7 +88,6 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     curated_seed_url_fallbacks = 0
     curated_fallback_domains = set()
     curated_fallback_events = []
-    site_domain_rejections = 0
     curated_seed_index = _curated_pricing_seed_index(seeds)
 
     for item in batch["queries"]:
@@ -133,16 +117,10 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
         usable = []
         for result in normalized:
             try:
-                candidate_url = _safe_candidate_url(result.get("url"))
+                _safe_candidate_url(result.get("url"))
+                usable.append(result)
             except (TypeError, ValueError):
                 continue
-            if not _matches_site_seed_domain(candidate_url, item["query"]):
-                site_domain_rejections += 1
-                continue
-            usable.append(result)
-        # Third-party directories and review sites are not vendor evidence.
-        # For a site-scoped seed, only keep results hosted by that vendor.
-        normalized = usable
 
         conversion_category = item["category"]
         used_curated_fallback = False
@@ -208,32 +186,29 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     updated, added = merge_ideas(current, all_ideas)
     save_catalog(updated, catalog_path)
 
-    audit_events = []
     for idea_id in added:
-        audit_events.append({
+        append_audit_event({
             "event_type": "idea_discovered",
             "idea_id": idea_id,
             "discovered_at": stamp,
             "source_status": "unverified_candidate",
-        })
+        }, audit_path)
     for fallback in curated_fallback_events:
-        audit_events.append({
+        append_audit_event({
             "event_type": "curated_seed_url_fallback",
             "query": fallback["query"],
             "url": fallback["url"],
             "domain": fallback["domain"],
             "checked_at": stamp,
             "source_status": "unverified_candidate",
-        })
+        }, audit_path)
     for failure in failures:
-        audit_events.append({
+        append_audit_event({
             "event_type": "discovery_query_failed",
             "query": failure["query"],
             "reason": failure["reason"],
             "checked_at": stamp,
-        })
-    if audit_events:
-        append_audit_events(audit_events, audit_path)
+        }, audit_path)
 
     _atomic_json(state_path, {"version": 1, "cursor": next_cursor})
     return {
@@ -244,7 +219,6 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
         "no_usable_discovery_leads": no_usable_discovery_leads,
         "search_results_seen": len(query_results),
         "search_results_usable": usable_result_count,
-        "site_domain_rejections": site_domain_rejections,
         "ideas_proposed": len(all_ideas),
         "candidate_conversion_rejections": candidate_conversion_rejections,
         "pricing_intent_rejections": pricing_intent_rejections,
