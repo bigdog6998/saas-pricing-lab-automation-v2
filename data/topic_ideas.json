@@ -19005,6 +19005,86 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "help-with-plans-and-pricing-zendesk-50861cdce2fc",
+      "title": "Help with plans and pricing - Zendesk",
+      "primary_keyword": "help with plans and pricing zendesk",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T07:44:24.387870+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.zendesk.com/hc/en-us/sections/4405298881178-Subscriptions-and-licenses"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ultimate-guide-to-intercom-pricing-plans-2026-freshworks-6a6e68801da2",
+      "title": "Ultimate guide to Intercom pricing plans 2026 – Freshworks",
+      "primary_keyword": "ultimate guide to intercom pricing plans 2026 freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T07:44:24.387870+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/explore-cx/intercom-pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.freshworks.com/explore-cx/intercom-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "asana-delivers-new-product-tiers-asana-a2bb8f6ffbe2",
+      "title": "Asana delivers new product tiers • Asana",
+      "primary_keyword": "asana delivers new product tiers asana",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T07:44:24.387870+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://asana.com/inside-asana/asana-delivers-enterprise-offerings-with-new-product-tiers"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "asana-seating-pricing-ask-the-community-asana-community-9daf9442f9a0",
+      "title": "Asana Seating Pricing - Ask the Community - Asana Community",
+      "primary_keyword": "asana seating pricing ask the community asana community",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T07:44:24.387870+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.asana.com/t/asana-seating-pricing/929796"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "please-please-make-it-clear-on-the-pricing-page-there-is-a-825a3492e109",
+      "title": "Please please make it clear on the pricing page there is a ...",
+      "primary_keyword": "please please make it clear on the pricing page there is a",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T07:44:24.387870+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.asana.com/t/please-please-make-it-clear-on-the-pricing-page-there-is-a-minimum-of-2-seats/256171"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "contracts-and-pricing-sop-template-template-by-clickup-5549726ebeab",
+      "title": "Contracts and Pricing SOP Template | Template by ClickUp™",
+      "primary_keyword": "contracts and pricing sop template template by clickup",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T07:44:24.387870+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://clickup.com/templates/sop/contracts-and-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
