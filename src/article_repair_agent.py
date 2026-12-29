@@ -368,14 +368,21 @@ def _apply_repair_patches(
             target_normalized = _normalise_repair_target(targets[matched_number])
             if normalized_original != target_normalized:
                 raise ValueError("Repair patch must replace the complete exact sentence.")
+            # Prefer the model's exact span when it is present (needed for
+            # URL-placeholder normalization). If the model changed only
+            # presentation details such as case or whitespace, resolve the
+            # span from the fact-checker's canonical sentence instead. Never
+            # use model-rephrased text as the source of truth for article offsets.
+            canonical_target = targets[matched_number]
+            span_text = original if original in article else canonical_target
             positions = []
             cursor = 0
             while True:
-                position = article.find(original, cursor)
+                position = article.find(span_text, cursor)
                 if position < 0:
                     break
                 positions.append(position)
-                cursor = position + len(original)
+                cursor = position + len(span_text)
             if supplied_sentence_id:
                 article_items = article_sentences(article)
                 if finding_number > len(article_items):
@@ -399,7 +406,7 @@ def _apply_repair_patches(
                     "Repair patch does not identify one unique exact span in the original article."
                 )
             first = positions[occurrence]
-            end = first + len(original)
+            end = first + len(span_text)
             # When a sentence is removed, consume one adjacent horizontal
             # space so the surviving sentences do not acquire a doubled gap.
             # Preserve paragraph and line boundaries exactly.
