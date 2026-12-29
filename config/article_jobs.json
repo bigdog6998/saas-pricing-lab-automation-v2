@@ -3958,5 +3958,36 @@
     "additional_source_urls": [],
     "primary_keyword": "ai credits linear app",
     "word_target": 2200
+  },
+  {
+    "topic_id": "intuit-enterprise-suite-pricing-platform-plans-02a93e849dd3",
+    "title": "Intuit Enterprise Suite Pricing & Platform Plans",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Intuit Enterprise Suite Pricing & Platform Plans. Category: industry-specific. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://erp.intuit.com/pricing/",
+    "approved_domains": [
+      "erp.intuit.com",
+      "intuit.com"
+    ],
+    "vendor_domains": [
+      "intuit.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "intuit enterprise suite pricing platform plans",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "workers-pages-pricing-cloudflare-5ff7a78c8d71",
+    "title": "Cloudflare Developer Platform Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Cloudflare Developer Platform Pricing: Plans, Costs, and Limits. Category: buyer-guides. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.cloudflare.com/plans/developer-platform-pricing/",
+    "approved_domains": [
+      "cloudflare.com"
+    ],
+    "vendor_domains": [
+      "cloudflare.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "workers pages pricing cloudflare",
+    "word_target": 2200
   }
 ]

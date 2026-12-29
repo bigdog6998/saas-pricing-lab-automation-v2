@@ -15946,6 +15946,118 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "zuora-products-billing-payments-revenue-and-more-zuora-c0f707e9ad46",
+      "title": "Zuora Products: Billing, Payments, Revenue and More | Zuora",
+      "primary_keyword": "zuora products billing payments revenue and more zuora",
+      "category": "commerce",
+      "discovered_at": "2026-12-29T00:40:19.943065+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zuora.com/products/"
+      ],
+      "official_source_urls": [
+        "https://www.zuora.com/products/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "adobe-acrobat-solutions-for-business-plans-and-pricing-375383ee21df",
+      "title": "Adobe Acrobat Solutions for Business Plans and Pricing",
+      "primary_keyword": "adobe acrobat solutions for business plans and pricing",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T00:40:19.943065+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://business.adobe.com/products/acrobat-business/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "quickbooks-online-pricing-free-trial-official-site-dd2c8dc01bb0",
+      "title": "QuickBooks® Online Pricing & Free Trial | Official Site",
+      "primary_keyword": "quickbooks online pricing free trial official site",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T00:40:19.943065+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "intuit-enterprise-suite-pricing-platform-plans-02a93e849dd3",
+      "title": "Intuit Enterprise Suite Pricing & Platform Plans",
+      "primary_keyword": "intuit enterprise suite pricing platform plans",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T00:40:19.943065+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://erp.intuit.com/pricing/"
+      ],
+      "official_source_urls": [
+        "https://erp.intuit.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "proseries-packages-and-pricing-intuit-accountants-ccd0853373dc",
+      "title": "ProSeries Packages and Pricing | Intuit Accountants",
+      "primary_keyword": "proseries packages and pricing intuit accountants",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T00:40:19.943065+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://accountants.intuit.com/tax-software/proseries/pricing/"
+      ],
+      "official_source_urls": [
+        "https://accountants.intuit.com/tax-software/proseries/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "turbotax-desktop-pricing-2026-2027-a3b4f936d9bd",
+      "title": "TurboTax Desktop Pricing 2026-2027",
+      "primary_keyword": "turbotax desktop pricing 2026 2027",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T00:40:19.943065+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://turbotax.intuit.com/desktop-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "workers-pages-pricing-cloudflare-5ff7a78c8d71",
+      "title": "Workers & Pages Pricing | Cloudflare",
+      "primary_keyword": "workers pages pricing cloudflare",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-29T00:40:39.386677+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.cloudflare.com/plans/developer-platform-pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.cloudflare.com/plans/developer-platform-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "zero-trust-sase-plans-pricing-cloudflare-e7af57e43459",
+      "title": "Zero Trust & SASE Plans & Pricing | Cloudflare",
+      "primary_keyword": "zero trust sase plans pricing cloudflare",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-29T00:40:39.386677+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.cloudflare.com/plans/zero-trust-services/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
