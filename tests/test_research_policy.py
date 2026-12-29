@@ -23,6 +23,7 @@ def test_pricing_policy_requires_two_first_party_article_urls():
     )
     assert policy["topic_class"] == "first_party_product_facts"
     assert policy["minimum_sources"] == 1
+    assert policy["recommended_sources"] == 3
     assert policy["minimum_domains"] == 1
     assert policy["minimum_independent_domains"] == 0
     assert policy["target_sources"] > policy["minimum_sources"]

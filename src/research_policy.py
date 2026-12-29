@@ -7,7 +7,7 @@ recommendation and the independent claim-level audits remain mandatory.
 import re
 
 
-POLICY_VERSION = 9
+POLICY_VERSION = 10
 MAX_RESEARCH_SOURCES = 10
 
 _CUSTOMER_SENTIMENT = re.compile(
@@ -96,6 +96,7 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         "version": POLICY_VERSION,
         "topic_class": topic_class,
         "minimum_sources": minimum_sources,
+        "recommended_sources": 3,
         "minimum_domains": minimum_domains,
         "minimum_independent_domains": minimum_independent_domains,
         "target_sources": target_sources,
@@ -104,11 +105,11 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         "maximum_sources": MAX_RESEARCH_SOURCES,
         "rationale": rationale,
         "decision_rule": (
-            "Targets guide discovery; minimums are floors, not proof of sufficiency. "
+            "One successfully fetched, URL-validated, high-quality source is acceptable as the minimum; three sources are recommended for stronger coverage and corroboration. Three is recommended, not mandatory. "
             "At least one successfully fetched, URL-validated, high-quality page is "
             "the minimum evidence floor before drafting. Discovery targets remain "
-            "higher goals, not gates. One page can support only the claims it directly "
-            "establishes; broader claims must be narrowed or independently corroborated. "
+            "higher goals, not gates. One source can support only the claims it directly "
+            "establishes; broader claims must be narrowed or independently corroborated. Additional sources do not replace source-quality or claim-level verification. "
             "Never count failed fetches or duplicate URLs. Claim-level "
             "evidence and Research Readiness still decide READY or HOLD."
         ),
