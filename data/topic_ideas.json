@@ -19507,6 +19507,77 @@
         "https://www.xero.com/us/pricing-plans/partner-update/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "licensing-for-microsoft-entra-tenant-governance-0883635d7c8a",
+      "title": "Licensing for Microsoft Entra Tenant Governance",
+      "primary_keyword": "licensing for microsoft entra tenant governance",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T16:41:40.843761+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/entra/id-governance/tenant-governance/licensing"
+      ],
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/entra/id-governance/tenant-governance/licensing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "security-operations-pricing-servicenow-ae9b191ab6e7",
+      "title": "Security Operations Pricing - ServiceNow",
+      "primary_keyword": "security operations pricing servicenow",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T16:41:40.843761+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/lpgp/pricing-secops.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-cloudflare-stream-docs-3cd2604aa2ea",
+      "title": "Pricing · Cloudflare Stream docs",
+      "primary_keyword": "pricing cloudflare stream docs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T16:41:40.843761+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/stream/pricing/"
+      ],
+      "official_source_urls": [
+        "https://developers.cloudflare.com/stream/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "limits-pricing-cloudflare-ai-search-docs-6bb98272e71e",
+      "title": "Limits & pricing · Cloudflare AI Search docs",
+      "primary_keyword": "limits pricing cloudflare ai search docs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T16:41:40.843761+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/ai-search/platform/limits-pricing/"
+      ],
+      "official_source_urls": [
+        "https://developers.cloudflare.com/ai-search/platform/limits-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "what-is-the-overage-pricing-for-the-two-plans-stream-52f5ed2bd375",
+      "title": "What is the overage pricing for the two plans - Stream ...",
+      "primary_keyword": "what is the overage pricing for the two plans stream",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T16:41:40.843761+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.cloudflare.com/t/what-is-the-overage-pricing-for-the-two-plans/583305"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
