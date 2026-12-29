@@ -19966,6 +19966,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "we-understand-that-microsoft-365-enforces-a-license-cap-of-6779d502753f",
+      "title": "We understand that Microsoft 365 enforces a license cap of ...",
+      "primary_keyword": "we understand that microsoft 365 enforces a license cap of",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T19:56:39.486008+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/answers/questions/5439529/we-understand-that-microsoft-365-enforces-a-licens"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
