@@ -16084,6 +16084,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "mysql-pricing-explained-costs-plans-options-d0e6490c0abe",
+      "title": "MySQL Pricing Explained: Costs, Plans & Options",
+      "primary_keyword": "mysql pricing explained costs plans options",
+      "category": "data-integration",
+      "discovered_at": "2026-12-29T00:58:14.010649+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://airbyte.com/learn/mysql-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
