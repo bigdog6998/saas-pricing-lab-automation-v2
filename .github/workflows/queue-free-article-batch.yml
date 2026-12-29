@@ -26,9 +26,11 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
+# Share the exact repository-wide Gemini ledger with every Gemini-enabled workflow.
 concurrency:
-  group: queue-free-evidence-led-article-batch
+  group: gemini-global-usage-ledger-v2
   cancel-in-progress: false
 
 jobs:
@@ -42,6 +44,7 @@ jobs:
       QUEUE_FREE_MAX_ATTEMPTS: ${{ inputs.max_attempts }}
       QUEUE_FREE_OUTPUT_PATH: artifacts/queue_free_articles.jsonl
       QUEUE_FREE_PROGRESS_PATH: data/progress.json
+      GEMINI_SITE_ID: saas-pricing-lab
       AUTOMATION_ENABLED: "false"
       ALLOW_WORDPRESS_DRAFTS: "false"
       ALLOW_AUTOPUBLISH: "false"
@@ -99,6 +102,76 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Restore shared Gemini usage ledger
+        if: inputs.preflight_only == false && inputs.approve_paid_generation == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          RESTORE_DIR=$(mktemp -d)
+          # Restore only the shared ledger artifact produced from main.
+          # Never replace missing history with zeroed counters automatically.
+          RUN_IDS=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=gemini-usage-state&per_page=100" \
+            --jq '.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main") | .workflow_run.id' \
+            | awk '!seen[$0]++')
+          RESTORED_LEDGER=false
+          if [ -n "$RUN_IDS" ]; then
+            while IFS= read -r RUN_ID; do
+              [ -n "$RUN_ID" ] || continue
+              rm -rf "$RESTORE_DIR"
+              mkdir -p "$RESTORE_DIR"
+              if gh run download "$RUN_ID" --name gemini-usage-state --dir "$RESTORE_DIR"; then
+                if [ -f "$RESTORE_DIR/gemini_usage.json" ] && \
+                  python - "$RESTORE_DIR/gemini_usage.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger, _reject_json_constant
+
+          try:
+              raw = json.loads(
+                  Path(sys.argv[1]).read_text(encoding="utf-8"),
+                  parse_constant=_reject_json_constant,
+              )
+              _normalize_ledger(raw)
+          except (OSError, UnicodeDecodeError, ValueError, RecursionError, GeminiBudgetExceeded) as error:
+              print(f"Candidate Gemini ledger is invalid: {type(error).__name__}")
+              raise SystemExit(1)
+          PY
+                then
+                  cp "$RESTORE_DIR/gemini_usage.json" data/gemini_usage.json
+                  echo "Restored strictly validated Gemini usage counters from main run $RUN_ID."
+                  RESTORED_LEDGER=true
+                  break
+                fi
+                echo "::warning::Run $RUN_ID contained an invalid Gemini ledger; trying an older completed run."
+              fi
+            done <<< "$RUN_IDS"
+          fi
+          rm -rf "$RESTORE_DIR"
+          if [ "$RESTORED_LEDGER" != "true" ]; then
+            echo "::error::No valid main-branch Gemini usage ledger artifact found. Refusing to initialize or make API calls."
+            exit 1
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger, _reject_json_constant
+
+          try:
+              ledger = json.loads(
+                  Path("data/gemini_usage.json").read_text(encoding="utf-8"),
+                  parse_constant=_reject_json_constant,
+              )
+              _normalize_ledger(ledger)
+          except (OSError, UnicodeDecodeError, ValueError, RecursionError, GeminiBudgetExceeded) as error:
+              raise SystemExit(
+                  f"Gemini usage ledger is invalid; refusing to run: {type(error).__name__}"
+              ) from error
+          PY
+
       - name: Run full evidence-led queue-free batch
         if: inputs.preflight_only == false && inputs.approve_paid_generation == true
         run: |
@@ -125,6 +198,15 @@ jobs:
             data/research/**
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Save shared Gemini usage ledger
+        if: always() && inputs.preflight_only == false && inputs.approve_paid_generation == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-usage-state
+          path: data/gemini_usage.json
+          retention-days: 90
+          if-no-files-found: ignore
 
       - name: Confirm no WordPress publishing or scheduling
         if: always()
