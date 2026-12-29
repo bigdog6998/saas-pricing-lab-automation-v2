@@ -178,9 +178,10 @@ def _validated_policy(record):
     if not isinstance(policy, dict):
         return None
     required = {
-        "version", "topic_class", "minimum_sources", "minimum_domains",
-        "minimum_independent_domains", "target_sources", "target_domains",
-        "target_independent_domains", "maximum_sources", "rationale", "decision_rule",
+        "version", "topic_class", "minimum_sources", "recommended_sources",
+        "minimum_domains", "minimum_independent_domains", "target_sources",
+        "target_domains", "target_independent_domains", "maximum_sources",
+        "rationale", "decision_rule",
     }
     if set(policy) != required:
         raise ValueError("Source review research policy schema is invalid.")
