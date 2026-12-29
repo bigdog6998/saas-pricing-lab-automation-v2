@@ -18,4 +18,8 @@ def test_cleanup_preflight_is_read_only_and_never_authorizes_deletion(tmp_path):
     assert report["deletions"] == 0
     assert all(item["deletion_authorized"] is False for item in report["records"])
     assert path.read_bytes() == before
-    assert report["classification_counts"]["needs_source_discovery"] == 1
+    # Both records have no URLs, so both need source discovery. The
+    # non-pricing keyword is an additional review reason, not a deletion.
+    assert report["classification_counts"]["needs_source_discovery"] == 2
+    bad_topic = next(item for item in report["records"] if item["idea_id"] == "bad-topic")
+    assert "primary_keyword_does_not_meet_pricing_intent_policy" in bad_topic["reasons"]
