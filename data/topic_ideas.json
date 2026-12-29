@@ -13650,12 +13650,14 @@
       "primary_keyword": "enterprise miu pricing vercel documentation",
       "category": "developer-tools",
       "discovered_at": "2026-12-28T21:07:35.309699+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://vercel.com/docs/pricing/miu"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://vercel.com/docs/pricing/miu"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "enterprise-flexible-commitment-pricing-vercel-documentation-3e81badcc90f",
@@ -13663,12 +13665,14 @@
       "primary_keyword": "enterprise flexible commitment pricing vercel documentation",
       "category": "developer-tools",
       "discovered_at": "2026-12-28T21:07:35.309699+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://vercel.com/docs/pricing/flex-commit"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://vercel.com/docs/pricing/flex-commit"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "billing-faq-for-enterprise-plan-vercel-documentation-947546017629",
@@ -14783,12 +14787,14 @@
       "primary_keyword": "act now lock in current pricing on microsoft 365 copilot",
       "category": "industry-specific",
       "discovered_at": "2026-12-28T21:19:34.545644+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/act-now-lock-in-current-pricing-on-microsoft-365-copilot-business-bundles/4502628"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/act-now-lock-in-current-pricing-on-microsoft-365-copilot-business-bundles/4502628"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "how-much-does-it-cost-to-purchase-additional-envelopes-4f979384d342",
@@ -15122,12 +15128,14 @@
       "primary_keyword": "loom pricing free and paid plans atlassian",
       "category": "work-management",
       "discovered_at": "2026-12-28T21:28:01.315508+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.atlassian.com/software/loom/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.atlassian.com/software/loom/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "jira-pricing-licensing-atlassian-b7df49b17484",
@@ -15135,12 +15143,14 @@
       "primary_keyword": "jira pricing licensing atlassian",
       "category": "work-management",
       "discovered_at": "2026-12-28T21:28:01.315508+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.atlassian.com/licensing/jira"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.atlassian.com/licensing/jira"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "understanding-the-free-plan-supportmonday-service-pricing-find-the-pla-932b305986b3",
@@ -15806,12 +15816,14 @@
       "primary_keyword": "top 10 pricing tools to optimize your strategy in 2026 clickup",
       "category": "work-management",
       "discovered_at": "2026-12-29T00:17:01.422896+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://clickup.com/blog/pricing-tools/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://clickup.com/blog/pricing-tools/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "discord-pricing-plans-features-and-alternatives-clickup-cfafd0c43df3",
@@ -15819,12 +15831,14 @@
       "primary_keyword": "discord pricing plans features and alternatives clickup",
       "category": "work-management",
       "discovered_at": "2026-12-29T00:17:01.422896+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://clickup.com/blog/discord-pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://clickup.com/blog/discord-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "chatgpt-review-2026-features-pricing-and-verdict-clickup-27105b81ba41",
@@ -16387,12 +16401,14 @@
       "primary_keyword": "data center licensing atlassian",
       "category": "work-management",
       "discovered_at": "2026-12-29T01:04:50.569428+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.atlassian.com/licensing/data-center"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.atlassian.com/licensing/data-center"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "billing-trello-atlassian-support-9ab34b046d86",
@@ -16415,12 +16431,14 @@
       "primary_keyword": "jira product discovery pricing plans to fuel innovation",
       "category": "work-management",
       "discovered_at": "2026-12-29T01:04:50.569428+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.atlassian.com/software/jira/product-discovery/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.atlassian.com/software/jira/product-discovery/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "subscriptions-payments-and-billing-apps-framework-d977f1b96638",
@@ -16672,12 +16690,14 @@
       "primary_keyword": "about 1password subscription billing 1password support",
       "category": "security-compliance",
       "discovered_at": "2026-12-29T01:05:09.337564+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://support.1password.com/membership-billing-policy/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://support.1password.com/membership-billing-policy/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "billing-faq-for-pro-plan-vercel-documentation-d67aec336469",
@@ -20192,6 +20212,34 @@
       ],
       "official_source_urls": [
         "https://www.docusign.com/blog/guide-to-your-docusign-esignature-free-trial"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-who-needs-to-have-pro-and-enterprise-help-hub-cc6996dbd4ef",
+      "title": "Pricing - Who needs to have Pro and Enterprise - Help Hub ...",
+      "primary_keyword": "pricing who needs to have pro and enterprise help hub",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T22:07:52.008333+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.postman.com/t/pricing-who-needs-to-have-pro-and-enterprise/6508"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "auth0-pricing-update-what-you-need-to-know-auth0comparing-different-pl-a47809875581",
+      "title": "Auth0 Pricing Update: What You Need to Know | Auth0Comparing Different Plans from Auth0Regarding free plan, MAU vs users? - Auth0 CommunityWhat Happens when the Auth0 Free Trial ExpiresAuth0Pricing Changes for Auth0 by OktaSign Up for Auth0 | Start Your Free Trial Today",
+      "primary_keyword": "auth0 pricing update what you need to know auth0comparing different plans from",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T22:07:52.008333+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://auth0.com/blog/auth0-plans-got-an-upgrade/"
+      ],
+      "official_source_urls": [
+        "https://auth0.com/blog/auth0-plans-got-an-upgrade/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
