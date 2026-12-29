@@ -17031,6 +17031,60 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "auth0-mau-explained-how-to-calculate-and-optimize-your-costs-085dbeb73333",
+      "title": "Auth0 MAU Explained: How to Calculate and Optimize Your Costs",
+      "primary_keyword": "auth0 mau explained how to calculate and optimize your costs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T01:12:21.423076+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://auth0.com/blog/auth0-monthly-active-user-mau-explained/"
+      ],
+      "official_source_urls": [
+        "https://auth0.com/blog/auth0-monthly-active-user-mau-explained/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "understanding-pricing-auth0-community-6bc6fc215501",
+      "title": "Understanding Pricing - Auth0 Community",
+      "primary_keyword": "understanding pricing auth0 community",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T01:12:21.423076+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.auth0.com/t/understanding-pricing/58905"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "questions-about-billing-model-in-cursor-business-plan-4a87d9ce81d6",
+      "title": "Questions about billing model in Cursor Business Plan",
+      "primary_keyword": "questions about billing model in cursor business plan",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T01:12:21.423076+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.cursor.com/t/questions-about-billing-model-in-cursor-business-plan/82810"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "current-monthly-reset-billing-model-is-a-productivity-killer-0b97013756ed",
+      "title": "Current \"monthly reset\" billing model is a productivity killer",
+      "primary_keyword": "current monthly reset billing model is a productivity killer",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T01:12:21.423076+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.cursor.com/t/current-monthly-reset-billing-model-is-a-productivity-killer/25381"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
