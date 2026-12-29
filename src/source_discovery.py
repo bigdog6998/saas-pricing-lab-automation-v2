@@ -8,6 +8,8 @@ import hashlib
 import ipaddress
 import os
 import re
+import ssl
+from html.parser import HTMLParser
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlencode, urlparse
 
@@ -54,7 +56,7 @@ class DiscoveryResult(list):
         self.report = report
 
 
-class _SearchResultParser(__import__("html.parser", fromlist=["HTMLParser"]).HTMLParser):
+class _SearchResultParser(HTMLParser):
     """Extract direct publisher links from a search engine results page."""
 
     def __init__(self):
@@ -96,7 +98,7 @@ def _search_engine_urls(query, limit=12):
     )
     opener = build_opener(
         ProxyHandler({}),
-        PinnedHTTPSHandler(),
+        PinnedHTTPSHandler(context=ssl.create_default_context()),
         ApprovedRedirectHandler({"html.duckduckgo.com", "duckduckgo.com"}),
     )
     with opener.open(request, timeout=remaining_timeout_seconds(12)) as response:
