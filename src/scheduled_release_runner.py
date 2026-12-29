@@ -359,6 +359,13 @@ def run_scheduled_release(
         progress_path, include_content=False, recover_invalid_topics=True
     )
     topic_registry = load_topics()
+    manifest = load_release_calendar(schedule_path)
+    if manifest is not None:
+        validate_release_calendar(manifest)
+        if manifest["slot_count"] > target_articles:
+            raise RuntimeError(
+                "The saved release calendar already exceeds this run's target; refusing to alter it."
+            )
     skipped_topics = {
         topic_id: "quarantined_progress_record"
         for topic_id in preflight.get("quarantined_topic_ids", [])
@@ -386,23 +393,38 @@ def run_scheduled_release(
             skipped_topics[topic_id] = "previous_article_failure_skipped"
 
     execution_jobs = jobs
+    resuming_one_article_test = False
     if test_one_unused_idea:
-        registry_ids = set(topic_registry.get("topics", {}))
-        progress_ids = set(progress_snapshot.get("topics", {}))
-        invalid_ids = set(progress_snapshot.get("invalid_topics", {}))
-        execution_jobs = [
-            job for job in jobs
-            if job["topic_id"] not in registry_ids
-            and job["topic_id"] not in progress_ids
-            and job["topic_id"] not in invalid_ids
-        ]
-        if not execution_jobs:
-            raise RuntimeError("No unused validated idea is available for the one-article test.")
-        raw_jobs = json.dumps(execution_jobs, ensure_ascii=False)
-
-    if test_one_unused_idea:
-        already_reviewed_ids = set()
-        passing_count = 0
+        if manifest is not None and manifest["slot_count"] > 0:
+            if manifest["slot_count"] != 1:
+                raise RuntimeError("The one-article test can resume only a single saved release slot.")
+            existing_topic_id = manifest["slots"][0]["topic_id"]
+            existing_job = next(
+                (job for job in jobs if job["topic_id"] == existing_topic_id),
+                None,
+            )
+            if existing_job is None:
+                raise RuntimeError("The saved one-article test slot is not in the current approved queue.")
+            execution_jobs = [existing_job]
+            raw_jobs = json.dumps(execution_jobs, ensure_ascii=False)
+            already_reviewed_ids = {existing_topic_id}
+            passing_count = 1
+            resuming_one_article_test = True
+        else:
+            registry_ids = set(topic_registry.get("topics", {}))
+            progress_ids = set(progress_snapshot.get("topics", {}))
+            invalid_ids = set(progress_snapshot.get("invalid_topics", {}))
+            execution_jobs = [
+                job for job in jobs
+                if job["topic_id"] not in registry_ids
+                and job["topic_id"] not in progress_ids
+                and job["topic_id"] not in invalid_ids
+            ]
+            if not execution_jobs:
+                raise RuntimeError("No unused validated idea is available for the one-article test.")
+            raw_jobs = json.dumps(execution_jobs, ensure_ascii=False)
+            already_reviewed_ids = set()
+            passing_count = 0
     else:
         reviewed_set = set(preflight.get("already_reviewed_topic_ids", []))
         already_reviewed_ids = set()
@@ -415,13 +437,6 @@ def run_scheduled_release(
     generation_started = time.monotonic()
     scheduled_now = 0
     recovered = 0
-    manifest = load_release_calendar(schedule_path)
-    if manifest is not None:
-        validate_release_calendar(manifest)
-        if manifest["slot_count"] > target_articles:
-            raise RuntimeError(
-                "The saved release calendar already exceeds this run's target; refusing to alter it."
-            )
 
     client = None
 
