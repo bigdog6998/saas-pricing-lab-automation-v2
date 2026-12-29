@@ -116,6 +116,38 @@ class ResearchSourceQualityError(ValueError):
 
 
 
+def _pricing_only_review_can_continue(audit):
+    """Allow Gemini to adjudicate pricing-only review findings, never other gate failures.
+
+    The complete deterministic audit is passed to the research model. This does
+    not resolve or suppress a contradiction: the writer must reconcile it from
+    the fetched evidence or omit the disputed claim.
+    """
+    if not isinstance(audit, dict) or audit.get("status") != "review":
+        return False
+    injection = audit.get("prompt_injection", {})
+    if not isinstance(injection, dict) or injection.get("detected"):
+        return False
+    if audit.get("distinct_domain_count", 0) < audit.get("minimum_domain_count", 1):
+        return False
+    if audit.get("independent_domain_count", 0) < audit.get("minimum_independent_domain_count", 0):
+        return False
+    pricing = audit.get("pricing_verification", {})
+    if not isinstance(pricing, dict) or any(pricing.get(key) for key in (
+        "stale_retrieval_sources",
+        "stale_publisher_date_signal_sources",
+        "future_publisher_date_signal_sources",
+    )):
+        return False
+    version = audit.get("product_version_verification", {})
+    if not isinstance(version, dict) or version.get("conflict_detected"):
+        return False
+    return bool(
+        audit.get("contradictions")
+        or audit.get("same_source_price_variants")
+    )
+
+
 def _exclude_stale_publisher_date_sources(source_records, audit):
     """Exclude individually stale pricing pages; caller must re-audit all survivors."""
     pricing = audit.get("pricing_verification", {}) if isinstance(audit, dict) else {}
@@ -1633,7 +1665,8 @@ def research_official_source(
             "prompt": prompt,
             "vendor_domains": normalized_vendor_domains,
         })
-    if source_quality_audit["status"] != "pass":
+    pricing_review_for_writer = _pricing_only_review_can_continue(source_quality_audit)
+    if source_quality_audit["status"] != "pass" and not pricing_review_for_writer:
         diagnostic_summary = _summarize_source_quality_audit(source_quality_audit)
         excluded_reasons = []
         if excluded_stale_sources:
@@ -1647,6 +1680,12 @@ def research_official_source(
             )
         print(f"[RESEARCH SOURCE QUALITY GATE] {diagnostic_summary}")
         raise ResearchSourceQualityError(source_quality_audit, diagnostic_summary)
+    if pricing_review_for_writer:
+        print(
+            "[RESEARCH SOURCE QUALITY GATE] status=review; continuing to Gemini "
+            "for claim-level pricing adjudication. The contradiction remains "
+            "unresolved until the writer reconciles it or omits the disputed claim."
+        )
 
     source_content = "\n\n".join(
         f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
@@ -1717,8 +1756,15 @@ def research_official_source(
         "fetched pages. A passing pre-research audit is a prerequisite, not "
         "proof that every claim is true. Retrieval timestamps do not establish "
         "publisher update dates. Do not waive, weaken, or reinterpret source-quality, "
-        "claim-evidence, or safety gates. Discovery targets are search goals, not "
-        "minimum gates. If minimum source-quality requirements pass but the sources "
+        "claim-evidence, or safety gates. A pricing-only review is the sole limited "
+        "exception to the pre-synthesis hold: use the contradiction details in this "
+        "report to compare the same product, plan, billing period, seat type, and "
+        "pricing basis. Separate base plan tiers from add-ons, project fees, usage "
+        "charges, and budget examples. Do not choose a price merely because it is "
+        "lower or more common. If the source context does not resolve the discrepancy, "
+        "omit the disputed price claim and state the limitation; do not claim that the "
+        "contradiction has been cleared. All non-pricing review conditions remain hard "
+        "holds. Discovery targets are search goals, not minimum gates. If minimum source-quality requirements pass but the sources "
         "cover only part of a broad prompt, narrow the article to a useful supported "
         "scope and list remaining questions as limitations; do not HOLD solely because "
         "an unanswered subtopic falls outside that scope. The independent claim ledger "
