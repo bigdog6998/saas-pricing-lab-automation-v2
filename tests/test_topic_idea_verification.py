@@ -247,3 +247,28 @@ def test_fetch_allows_candidate_subdomain_and_curated_vendor_root_redirects():
 
     assert received["approved_domains"] == ["acme.example", "docs.acme.example"]
     assert result["source_url"] == "https://acme.example/pricing"
+
+
+
+def test_accepts_idea_when_at_least_one_official_candidate_page_passes():
+    def mixed_fetch(url, approved_domains):
+        if url.endswith("/broken"):
+            raise OSError("Temporary upstream connection reset")
+        return fake_fetch(url, approved_domains)
+
+    idea = {
+        "title": "Acme Pricing Plans and Billing",
+        "primary_keyword": "acme pricing per user",
+        "candidate_source_urls": [
+            "https://acme.example/broken",
+            "https://acme.example/pricing",
+        ],
+    }
+    result = verify_idea_vendor_sources(
+        idea, {"Acme": "acme.example"}, mixed_fetch
+    )
+
+    assert result["passed"] is True
+    assert result["official_source_urls"] == ["https://acme.example/pricing"]
+    assert len(result["results"]) == 1
+    assert len(result["failures"]) == 1
