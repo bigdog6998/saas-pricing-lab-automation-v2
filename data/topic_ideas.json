@@ -19591,6 +19591,21 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "setting-up-advanced-usage-based-billing-chargebee-docs-5d783b85404c",
+      "title": "Setting up Advanced Usage-Based Billing - Chargebee Docs",
+      "primary_keyword": "setting up advanced usage based billing chargebee docs",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-29T16:56:25.266696+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/usage-based-billing/setting-up-usage-based-billing"
+      ],
+      "official_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/usage-based-billing/setting-up-usage-based-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
