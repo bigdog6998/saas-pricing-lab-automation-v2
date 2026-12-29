@@ -1,0 +1,35 @@
+name: Read-only topic catalogue cleanup preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topic-catalogue-cleanup-preflight
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Run read-only preflight
+        run: python -m scripts.audit_topic_idea_cleanup
+      - name: Upload preflight report
+        uses: actions/upload-artifact@v4
+        with:
+          name: topic-idea-cleanup-preflight
+          path: artifacts/topic_idea_cleanup_preflight.json
+          if-no-files-found: error
