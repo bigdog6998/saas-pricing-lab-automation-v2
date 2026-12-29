@@ -159,6 +159,39 @@ def verify_official_vendor_page(candidate_url, vendor_domain, fetcher=None):
     }
 
 
+def _is_retryable_source_error(error):
+    """Treat network/unknown fetch failures as retryable, never as proof of invalidity."""
+    if isinstance(error, OSError):
+        return True
+    message = str(error or "").casefold()
+    retryable_markers = (
+        "timed out", "timeout", "connection reset", "connection refused",
+        "connection aborted", "temporary", "temporarily", "try again",
+        "hostname could not be resolved", "name or service not known",
+        "temporary failure in name resolution", "too many requests",
+        "rate limit", "http error 429", "http error 500", "http error 502",
+        "http error 503", "http error 504", "service unavailable",
+        "bad gateway", "gateway timeout", "captcha", "cloudflare",
+        "bot protection", "access denied",
+    )
+    permanent_markers = (
+        "does not explicitly identify a pricing topic",
+        "no_unique_trusted_vendor_domain",
+        "candidate does not map to one curated vendor root",
+        "candidate page does not match the trusted vendor domain",
+        "community, marketplace, tool, job, and user-generated pages are not authoritative",
+        "candidate must be an https publisher page",
+        "must not target a local host",
+        "ip addresses cannot be approved",
+    )
+    if any(marker in message for marker in retryable_markers):
+        return True
+    if any(marker in message for marker in permanent_markers):
+        return False
+    # An unrecognized failure is safer to retry than to use as a rejection signal.
+    return True
+
+
 def verify_idea_vendor_sources(idea, vendor_domains, fetcher=None):
     """Return a source-validation report; never mutates the supplied idea."""
     if not isinstance(idea, dict):
@@ -176,9 +209,24 @@ def verify_idea_vendor_sources(idea, vendor_domains, fetcher=None):
             "failures": [{
                 "url": "",
                 "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+                "failure_type": "PolicyError",
+                "retryable": False,
             }],
         }
-    for url in idea.get("candidate_source_urls", []):
+    source_urls = list(dict.fromkeys(
+        list(idea.get("candidate_source_urls", []))
+        + list(idea.get("official_source_urls", []))
+    ))
+    if not source_urls:
+        failures.append({
+            "url": "",
+            "reason": "No candidate or saved official source URL is available; source discovery is required.",
+            "failure_type": "MissingSource",
+            # Missing evidence calls for source discovery; it does not prove
+            # that a previously validated idea is invalid.
+            "retryable": True,
+        })
+    for url in source_urls:
         host = urlparse(url).hostname or ""
         matches = [
             root for root in vendor_domains.values()
@@ -188,12 +236,22 @@ def verify_idea_vendor_sources(idea, vendor_domains, fetcher=None):
             )
         ]
         if len(matches) != 1:
-            failures.append({"url": url, "reason": "no_unique_trusted_vendor_domain"})
+            failures.append({
+                "url": url,
+                "reason": "no_unique_trusted_vendor_domain",
+                "failure_type": "PolicyError",
+                "retryable": False,
+            })
             continue
         try:
             results.append(verify_official_vendor_page(url, matches[0], fetcher))
         except (TypeError, ValueError, OSError) as error:
-            failures.append({"url": url, "reason": str(error)[:240]})
+            failures.append({
+                "url": url,
+                "reason": str(error)[:240],
+                "failure_type": type(error).__name__,
+                "retryable": _is_retryable_source_error(error),
+            })
     return {
         "passed": bool(results),
         "official_source_urls": [item["source_url"] for item in results],

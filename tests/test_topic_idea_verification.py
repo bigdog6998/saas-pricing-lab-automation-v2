@@ -274,3 +274,54 @@ def test_accepts_idea_when_at_least_one_official_candidate_page_passes():
     assert len(result["failures"]) == 1
     assert result["failures"][0]["url"] == "https://acme.example/broken"
     assert "Temporary upstream connection reset" in result["failures"][0]["reason"]
+
+
+
+def test_saved_official_source_urls_are_rechecked_when_candidate_list_is_empty():
+    idea = {
+        "title": "Acme Pricing Plans and Billing",
+        "primary_keyword": "acme pricing per user",
+        "candidate_source_urls": [],
+        "official_source_urls": ["https://acme.example/pricing"],
+    }
+    result = verify_idea_vendor_sources(idea, {"Acme": "acme.example"}, fake_fetch)
+    assert result["passed"] is True
+    assert result["official_source_urls"] == ["https://acme.example/pricing"]
+
+
+def test_source_verification_marks_network_failures_retryable():
+    def broken_fetch(url, approved_domains):
+        raise OSError("Temporary upstream connection reset")
+
+    idea = {
+        "title": "Acme Pricing Plans and Billing",
+        "primary_keyword": "acme pricing per user",
+        "candidate_source_urls": ["https://acme.example/pricing"],
+    }
+    result = verify_idea_vendor_sources(idea, {"Acme": "acme.example"}, broken_fetch)
+    assert result["passed"] is False
+    assert result["failures"][0]["failure_type"] == "OSError"
+    assert result["failures"][0]["retryable"] is True
+
+
+def test_unknown_value_error_is_retryable_but_known_policy_failure_is_not():
+    from src.topic_idea_verification import _is_retryable_source_error
+
+    assert _is_retryable_source_error(ValueError("Unexpected upstream response")) is True
+    assert _is_retryable_source_error(
+        ValueError("Community, marketplace, tool, job, and user-generated pages are not authoritative pricing sources.")
+    ) is False
+
+
+def test_missing_source_is_retryable_and_requires_source_discovery():
+    idea = {
+        "title": "Acme Pricing Plans and Billing",
+        "primary_keyword": "acme pricing per user",
+        "candidate_source_urls": [],
+        "official_source_urls": [],
+    }
+    result = verify_idea_vendor_sources(idea, {"Acme": "acme.example"}, fake_fetch)
+    assert result["passed"] is False
+    assert result["failures"][0]["failure_type"] == "MissingSource"
+    assert result["failures"][0]["retryable"] is True
+    assert "source discovery is required" in result["failures"][0]["reason"]
