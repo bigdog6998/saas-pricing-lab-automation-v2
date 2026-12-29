@@ -20246,6 +20246,62 @@
         "https://auth0.com/blog/auth0-plans-got-an-upgrade/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "aligning-our-prices-and-packaging-with-the-problems-we-help-75f2357252cb",
+      "title": "Aligning our prices and packaging with the problems we help ...",
+      "primary_keyword": "aligning our prices and packaging with the problems we help",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T22:27:44.071440+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://blog.cloudflare.com/aligning-our-prices-and-packaging-with-the-problems-we-help-customers-solve/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "new-workers-pricing-never-pay-to-wait-on-i-o-again-dabc6e068b64",
+      "title": "New Workers pricing — never pay to wait on I/O again",
+      "primary_keyword": "new workers pricing never pay to wait on i o again",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T22:27:44.071440+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://blog.cloudflare.com/workers-pricing-scale-to-zero/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "aws-pricing-calculator-faqs-amazon-web-services-4c31d3419419",
+      "title": "AWS Pricing Calculator FAQs - Amazon Web Services",
+      "primary_keyword": "aws pricing calculator faqs amazon web services",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T22:29:04.553775+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/aws-cost-management/aws-pricing-calculator/faqs/"
+      ],
+      "official_source_urls": [
+        "https://aws.amazon.com/aws-cost-management/aws-pricing-calculator/faqs/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "create-your-personalized-cost-estimate-with-the-enhanced-aws-8a69f6fb5990",
+      "title": "Create your personalized cost estimate with the enhanced AWS ...",
+      "primary_keyword": "create your personalized cost estimate with the enhanced aws",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T22:29:04.553775+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/blogs/aws-cloud-financial-management/create-your-personalized-cost-estimate-with-aws-pricing-calculator/"
+      ],
+      "official_source_urls": [
+        "https://aws.amazon.com/blogs/aws-cloud-financial-management/create-your-personalized-cost-estimate-with-aws-pricing-calculator/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
