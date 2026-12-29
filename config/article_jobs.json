@@ -4420,5 +4420,101 @@
     "additional_source_urls": [],
     "primary_keyword": "github copilot seats and billing cycles for organizations and",
     "word_target": 2200
+  },
+  {
+    "topic_id": "understand-rovo-billing-and-managing-costs-in-atlassian-cloud-eec0da2f182d",
+    "title": "Understand Rovo Billing and Managing Costs in Atlassian Cloud",
+    "primary_keyword": "understand rovo billing and managing costs in atlassian cloud",
+    "source_url": "https://support.atlassian.com/rovo/kb/understand-rovo-billing-and-managing-costs-in-atlassian-cloud/",
+    "approved_domains": [
+      "support.atlassian.com",
+      "atlassian.com"
+    ],
+    "vendor_domains": [
+      "atlassian.com"
+    ],
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and billing guide for Understand Rovo Billing and Managing Costs in Atlassian Cloud. Category: SaaS software pricing. Use the supplied official vendor page as primary evidence. Extract publicly documented plan names, USD prices or credit rates, billing frequency, per-user or usage basis, minimum commitments, included usage and limits, add-ons, overage charges, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain the billing model and practical cost drivers using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "additional_source_urls": [],
+    "word_target": 2200
+  },
+  {
+    "topic_id": "aws-waf-pricing-web-application-firewall-cost-aws-a806d9c15a7f",
+    "title": "AWS WAF Pricing: Web Application Firewall Costs",
+    "primary_keyword": "aws waf pricing web application firewall cost aws",
+    "source_url": "https://aws.amazon.com/waf/pricing/",
+    "approved_domains": [
+      "aws.amazon.com",
+      "amazon.com"
+    ],
+    "vendor_domains": [
+      "amazon.com"
+    ],
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and billing guide for AWS WAF Pricing: Web Application Firewall Costs. Category: SaaS software pricing. Use the supplied official vendor page as primary evidence. Extract publicly documented plan names, USD prices or credit rates, billing frequency, per-user or usage basis, minimum commitments, included usage and limits, add-ons, overage charges, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain the billing model and practical cost drivers using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "additional_source_urls": [],
+    "word_target": 2200
+  },
+  {
+    "topic_id": "setting-up-and-managing-prepaid-api-billing-openai-help-center-7f453c6650a3",
+    "title": "OpenAI API Prepaid Billing: Setup, Credits, and Management",
+    "primary_keyword": "setting up and managing prepaid api billing openai help center",
+    "source_url": "https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing",
+    "approved_domains": [
+      "help.openai.com",
+      "openai.com"
+    ],
+    "vendor_domains": [
+      "openai.com"
+    ],
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and billing guide for OpenAI API Prepaid Billing: Setup, Credits, and Management. Category: SaaS software pricing. Use the supplied official vendor page as primary evidence. Extract publicly documented plan names, USD prices or credit rates, billing frequency, per-user or usage basis, minimum commitments, included usage and limits, add-ons, overage charges, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain the billing model and practical cost drivers using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "additional_source_urls": [],
+    "word_target": 2200
+  },
+  {
+    "topic_id": "field-service-and-operations-pricing-salesforce-0d6486f389a4",
+    "title": "Salesforce Field Service Pricing",
+    "primary_keyword": "field service and operations pricing salesforce",
+    "source_url": "https://www.salesforce.com/service/field-service-management/pricing/?bc=OTH",
+    "approved_domains": [
+      "www.salesforce.com",
+      "salesforce.com"
+    ],
+    "vendor_domains": [
+      "salesforce.com"
+    ],
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and billing guide for Salesforce Field Service Pricing. Category: SaaS software pricing. Use the supplied official vendor page as primary evidence. Extract publicly documented plan names, USD prices or credit rates, billing frequency, per-user or usage basis, minimum commitments, included usage and limits, add-ons, overage charges, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain the billing model and practical cost drivers using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "additional_source_urls": [],
+    "word_target": 2200
+  },
+  {
+    "topic_id": "enterprise-pricing-teachable-com-d036dce4b25b",
+    "title": "Teachable Enterprise Pricing",
+    "primary_keyword": "enterprise pricing teachable com",
+    "source_url": "https://www.teachable.com/enterprise-pricing",
+    "approved_domains": [
+      "www.teachable.com",
+      "teachable.com"
+    ],
+    "vendor_domains": [
+      "teachable.com"
+    ],
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and billing guide for Teachable Enterprise Pricing. Category: SaaS software pricing. Use the supplied official vendor page as primary evidence. Extract publicly documented plan names, USD prices or credit rates, billing frequency, per-user or usage basis, minimum commitments, included usage and limits, add-ons, overage charges, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain the billing model and practical cost drivers using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "additional_source_urls": [],
+    "word_target": 2200
+  },
+  {
+    "topic_id": "cost-and-credit-usage-for-snowflake-app-runtime-snowflake-a50423b0e420",
+    "title": "Snowflake App Runtime Cost and Credit Usage",
+    "primary_keyword": "cost and credit usage for snowflake app runtime snowflake",
+    "source_url": "https://docs.snowflake.com/en/developer-guide/snowflake-app-runtime/cost",
+    "approved_domains": [
+      "docs.snowflake.com",
+      "snowflake.com"
+    ],
+    "vendor_domains": [
+      "snowflake.com"
+    ],
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and billing guide for Snowflake App Runtime Cost and Credit Usage. Category: SaaS software pricing. Use the supplied official vendor page as primary evidence. Extract publicly documented plan names, USD prices or credit rates, billing frequency, per-user or usage basis, minimum commitments, included usage and limits, add-ons, overage charges, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain the billing model and practical cost drivers using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "additional_source_urls": [],
+    "word_target": 2200
   }
 ]
