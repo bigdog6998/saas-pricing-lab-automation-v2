@@ -33,7 +33,11 @@ def _failure(audit_path, idea_id, checked_at):
         "event_type": "idea_source_verification_failed",
         "idea_id": idea_id,
         "checked_at": checked_at,
-        "failures": [{"url": "https://www.g2.com/categories/crm/pricing", "reason": "not official"}],
+        "failures": [{
+            "url": "https://www.g2.com/categories/crm/pricing",
+            "reason": "not official",
+            "retryable": False,
+        }],
     }, audit_path)
 
 
@@ -145,3 +149,35 @@ def test_validated_idea_becomes_eligible_for_recheck_after_thirty_days(tmp_path)
     assert result["ideas_checked"] == 1
     assert result["ideas_validated"] == 1
     assert result["ideas_skipped_recent_reverifications"] == 0
+
+
+def test_transient_failure_is_eligible_after_six_hour_cooldown(tmp_path):
+    catalog_path = tmp_path / "catalog.json"
+    audit_path = tmp_path / "audit.json"
+    idea = _idea("hubspot-transient-needs-sources-123456", "needs_sources")
+    save_catalog({"version": 1, "ideas": [idea]}, catalog_path)
+    append_audit_event({
+        "event_type": "idea_source_verification_failed",
+        "idea_id": idea["idea_id"],
+        "checked_at": "2026-12-25T00:00:00Z",
+        "failures": [{
+            "url": "https://www.hubspot.com/pricing",
+            "reason": "connection timed out",
+            "retryable": True,
+        }],
+        "retryable_failures": 1,
+    }, audit_path)
+
+    result = run_verification_pass(
+        catalog_path, audit_path, fetcher=_fetch,
+        checked_at="2026-12-25T07:00:00Z",
+    )
+
+    assert result["ideas_checked"] == 1
+    assert result["ideas_validated"] == 1
+
+
+def test_verification_batch_limit_is_fifty():
+    from scripts.verify_topic_ideas import MAX_IDEAS_PER_PASS
+
+    assert MAX_IDEAS_PER_PASS == 50
