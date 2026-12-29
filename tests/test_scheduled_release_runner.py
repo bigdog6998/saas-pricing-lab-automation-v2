@@ -65,6 +65,10 @@ def _set_live_environment(monkeypatch):
     monkeypatch.setenv("WP_PRODUCTION_URL", "https://saaspricinglab.com")
     monkeypatch.setenv("WP_PRODUCTION_USERNAME", "saas_publisher")
     monkeypatch.setenv("WP_PRODUCTION_APP_PASSWORD", "test-only-not-a-real-password")
+    # CI enables approved continuation at job scope; ordinary scheduler tests
+    # must opt out unless they explicitly test the continuation path.
+    monkeypatch.setenv("SPL_CONTINUATION_APPROVED", "false")
+    monkeypatch.setenv("SPL_CONTINUATION_DEPTH", "0")
     for name in (
         "ALLOW_WORDPRESS_DRAFTS",
         "ALLOW_AUTOPUBLISH",
