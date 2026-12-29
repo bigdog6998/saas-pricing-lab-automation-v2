@@ -67,7 +67,7 @@ COMMUNITY_PATH_SEGMENTS = {
 }
 NON_PRICING_SUBDOMAINS = {
     "community", "forums", "forum", "jobs", "job-boards", "apply",
-    "careers", "marketplace",
+    "careers", "marketplace", "discuss", "talk",
 }
 
 
@@ -91,7 +91,9 @@ def idea_has_pricing_intent(idea):
     administrative = re.compile(
         r"\b(?:cost management|cost optimization|cost optimisation|"
         r"billing settings|billing updates|billing support|"
-        r"manage billing|account billing|billing and subscriptions)\b",
+        r"manage billing|account billing|billing and subscriptions|"
+        r"manage (?:your )?.*subscription.*billing|"
+        r"turn recurring billing on or off)\b",
         re.IGNORECASE,
     )
     if has_pricing_intent(keyword):
