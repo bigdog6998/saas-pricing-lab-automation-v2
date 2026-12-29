@@ -18920,6 +18920,19 @@
         "https://azure.microsoft.com/en-us/pricing/details/cost-management/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-to-price-your-online-course-complete-guide-thinkific-0b70ab0b41e9",
+      "title": "How to Price Your Online Course (Complete Guide ... - Thinkific",
+      "primary_keyword": "how to price your online course complete guide thinkific",
+      "category": "learning-management",
+      "discovered_at": "2026-12-29T06:47:31.405275+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.thinkific.com/blog/pricing-online-courses/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
