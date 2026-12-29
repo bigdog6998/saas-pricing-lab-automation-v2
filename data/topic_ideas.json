@@ -19647,6 +19647,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "tier-pricing-table-component-for-framer-e1a1ddfa6a78",
+      "title": "Tier - Pricing table — Component for Framer",
+      "primary_keyword": "tier pricing table component for framer",
+      "category": "design-content",
+      "discovered_at": "2026-12-29T17:39:24.027061+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.framer.com/marketplace/components/tier-pricing-table/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
