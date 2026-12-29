@@ -19434,6 +19434,34 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "add-dap-usage-credits-to-paid-tiers-on-group-billings-for-019dc99eb9e0",
+      "title": "Add DAP usage credits to paid tiers on group /billings for ...",
+      "primary_keyword": "add dap usage credits to paid tiers on group billings for",
+      "category": "security-devops",
+      "discovered_at": "2026-12-29T16:26:12.552339+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gitlab.com/gitlab-org/gitlab/-/work_items/587206"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-zoho-commerce-bf7f909382c4",
+      "title": "Pricing | Zoho Commerce",
+      "primary_keyword": "pricing zoho commerce",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T16:27:31.175108+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/commerce/pricing.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/commerce/pricing.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
