@@ -27,6 +27,16 @@ def test_load_seed_context_reads_broad_categories_without_building_a_queue():
     assert len(context) <= lean.MAX_TOPIC_SEED_CONTEXT
 
 
+def test_extract_seed_domains_limits_sources_to_known_vendor_domains():
+    assert lean.extract_seed_domains("crm-sales: site:acme.com/pricing; site:docs.acme.com") == ["acme.com", "docs.acme.com"]
+    try:
+        lean.extract_seed_domains("generic SaaS topic without vendor domains")
+    except ValueError as error:
+        assert "no official vendor domains" in str(error)
+    else:
+        raise AssertionError("Seed context without domains must be rejected.")
+
+
 def test_topic_prompt_uses_seeds_as_inspiration_not_approved_queue():
     prompt = lean.build_topic_prompt(
         "crm-sales: CRM pricing and billing\nanalytics: product analytics",
@@ -116,7 +126,7 @@ def test_generate_one_article_uses_two_model_calls_and_fetches_official_page(mon
         }
 
     result = lean.generate_one_article(
-        "crm-sales: CRM software pricing",
+        "crm-sales: site:acme.com official pricing",
         existing_titles=[],
         existing_articles=[],
         fetcher=fake_fetch,
