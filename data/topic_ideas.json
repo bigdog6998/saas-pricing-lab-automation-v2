@@ -18890,6 +18890,36 @@
         "https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "wistia-billing-overview-wistia-help-center-b4ed35b5764f",
+      "title": "Wistia Billing Overview | Wistia Help Center",
+      "primary_keyword": "wistia billing overview wistia help center",
+      "category": "design-content",
+      "discovered_at": "2026-12-29T06:38:22.482658+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.wistia.com/en/articles/12293714-wistia-billing-overview"
+      ],
+      "official_source_urls": [
+        "https://support.wistia.com/en/articles/12293714-wistia-billing-overview"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-microsoft-cost-management-microsoft-azure-a85ec72e304d",
+      "title": "Pricing – Microsoft Cost Management | Microsoft Azure",
+      "primary_keyword": "pricing microsoft cost management microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-29T06:42:16.205897+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/cost-management/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/cost-management/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
