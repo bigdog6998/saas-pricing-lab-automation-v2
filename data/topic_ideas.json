@@ -17532,6 +17532,21 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "livechat-pricing-model-update-livechat-help-center-8dd968fee4d3",
+      "title": "LiveChat: Pricing model update | LiveChat Help Center ...",
+      "primary_keyword": "livechat pricing model update livechat help center",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T01:59:13.023426+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.livechat.com/help/pricing-model-update/"
+      ],
+      "official_source_urls": [
+        "https://www.livechat.com/help/pricing-model-update/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
