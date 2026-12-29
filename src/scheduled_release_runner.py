@@ -285,7 +285,7 @@ def _collect_reviewed_article(job, progress_path=PROGRESS_PATH):
     )
     digest = hashlib.sha256(
         article_record["title"].encode("utf-8")
-        + b"\\0"
+        + b"\0"
         + article_record["article"].encode("utf-8")
     ).hexdigest()
     validate_quality_result(
