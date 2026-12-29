@@ -4297,5 +4297,20 @@
     "additional_source_urls": [],
     "primary_keyword": "rudderstack plans comparison guide rudderstack docs",
     "word_target": 2200
+  },
+  {
+    "topic_id": "shopify-plus-pricing-shopify-d48691918e47",
+    "title": "Shopify Plus pricing - Shopify",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Shopify Plus pricing - Shopify. Category: commerce. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.shopify.com/pricing",
+    "approved_domains": [
+      "shopify.com"
+    ],
+    "vendor_domains": [
+      "shopify.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "shopify plus pricing shopify",
+    "word_target": 2200
   }
 ]

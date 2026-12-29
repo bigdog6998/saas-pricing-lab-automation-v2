@@ -5908,12 +5908,14 @@
       "primary_keyword": "all new ai powered creative cloud release and pricing update",
       "category": "marketing",
       "discovered_at": "2026-12-28T05:18:12.227014+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://blog.adobe.com/en/publish/2023/09/13/ai-creative-cloud-release-pricing-update"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://blog.adobe.com/en/publish/2023/09/13/ai-creative-cloud-release-pricing-update"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "adobe-creative-cloud-free-download-free-trial-adobe-e5819171fad6",
@@ -18067,6 +18069,36 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "shopify-plus-pricing-shopify-d48691918e47",
+      "title": "Shopify Plus pricing - Shopify",
+      "primary_keyword": "shopify plus pricing shopify",
+      "category": "commerce",
+      "discovered_at": "2026-12-29T04:33:18.342531+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.shopify.com/plus/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.shopify.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "workday-adaptive-planning-pricing-packaging-workday-uk-2e6afa53afe7",
+      "title": "Workday Adaptive Planning Pricing & Packaging | Workday UK",
+      "primary_keyword": "workday adaptive planning pricing packaging workday uk",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T04:33:18.342531+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.workday.com/en-gb/products/adaptive-planning/pricing.html"
+      ],
+      "official_source_urls": [
+        "https://www.workday.com/en-gb/products/adaptive-planning/pricing.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
