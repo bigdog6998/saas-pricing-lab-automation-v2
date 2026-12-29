@@ -65,11 +65,14 @@ def main() -> int:
         return 0
 
     target = _positive_int("QUEUE_FREE_TARGET_ARTICLES", 1, 120)
-    max_attempts = _positive_int(
-        "QUEUE_FREE_MAX_ATTEMPTS",
-        target * 3,
-        360,
+    raw_attempts = os.getenv("QUEUE_FREE_MAX_ATTEMPTS", "0").strip()
+    max_attempts = (
+        target * 3
+        if raw_attempts in {"", "0"}
+        else _positive_int("QUEUE_FREE_MAX_ATTEMPTS", target * 3, 360)
     )
+    if max_attempts < target:
+        raise ValueError("QUEUE_FREE_MAX_ATTEMPTS cannot be lower than the article target.")
     progress_path = Path(os.getenv("QUEUE_FREE_PROGRESS_PATH", "data/progress.json"))
     output_path = Path(os.getenv("QUEUE_FREE_OUTPUT_PATH", "artifacts/queue_free_articles.jsonl"))
     existing_titles, existing_articles = load_existing_corpus(progress_path)
