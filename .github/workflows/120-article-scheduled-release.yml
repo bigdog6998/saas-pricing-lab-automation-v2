@@ -282,7 +282,7 @@ jobs:
 
       - name: Save verified progress and article checkpoints
         if: always() && steps.verify_state.outputs.state_ready == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: progress-state
           path: |
@@ -294,7 +294,7 @@ jobs:
 
       - name: Save shared Gemini usage ledger
         if: always() && steps.verify_state.outputs.state_ready == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gemini-usage-state
           path: data/gemini_usage.json
@@ -303,7 +303,7 @@ jobs:
 
       - name: Save scheduled release calendar and report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: scheduled-release-state
           path: |

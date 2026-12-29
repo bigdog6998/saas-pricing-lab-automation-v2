@@ -67,7 +67,7 @@ jobs:
           fi
 
       - name: Upload source-repair report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: free-vendor-source-repair
           path: artifacts/free_vendor_pricing_repair.json

@@ -152,7 +152,7 @@ jobs:
       # run can exercise its normal artifact restore path.
       - name: Save isolated research cache for restore testing
         if: always() && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: research-cache
           path: data/research/
@@ -161,7 +161,7 @@ jobs:
 
       - name: Save Gemini usage ledger
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gemini-usage-state
           path: data/gemini_usage.json
