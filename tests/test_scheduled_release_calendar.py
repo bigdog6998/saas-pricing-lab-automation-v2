@@ -10,6 +10,7 @@ from src.scheduled_release_calendar import (
     build_release_calendar,
     confirm_slot_published,
     confirm_slot_scheduled,
+    move_pending_slots_forward,
     validate_release_calendar,
 )
 
@@ -233,3 +234,23 @@ def test_incremental_calendar_rejects_duplicate_and_moves_late_append_forward():
     assert resumed_time == late_now + timedelta(hours=6)
     assert resumed_time - first_start > timedelta(hours=6)
     assert validate_release_calendar(resumed) is True
+
+
+def test_expired_pending_slot_is_moved_forward_before_scheduling():
+    items = articles()
+    start = start_time()
+    manifest = build_release_calendar(items[:2], start)
+    late_now = start + timedelta(hours=1)
+
+    updated = move_pending_slots_forward(manifest, items[0]["topic_id"], now=late_now)
+
+    moved = datetime.fromisoformat(
+        updated["slots"][0]["release_at"].replace("Z", "+00:00")
+    )
+    next_slot = datetime.fromisoformat(
+        updated["slots"][1]["release_at"].replace("Z", "+00:00")
+    )
+    assert moved == late_now + timedelta(hours=6)
+    assert next_slot == start + timedelta(hours=7)
+    assert next_slot - moved == timedelta(hours=6)
+    assert validate_release_calendar(updated) is True
