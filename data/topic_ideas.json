@@ -18714,12 +18714,14 @@
       "primary_keyword": "update mailchimp subscribers on zoho billing subscription zapier",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-29T05:06:13.162529+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://zapier.com/es/apps/mailchimp/integrations/zoho-billing/255664015/update-mailchimp-subscribers-on-zoho-billing-subscription-renewals"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://zapier.com/apps/mailchimp/integrations/zoho-billing/255664015/update-mailchimp-subscribers-on-zoho-billing-subscription-renewals"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "subscription-business-models-types-pricing-and-the-shift-monthly-recur-f8cf74af2463",
@@ -19014,12 +19016,14 @@
       "primary_keyword": "pricing for web analytics vercel documentation",
       "category": "developer-tools",
       "discovered_at": "2026-12-29T06:32:04.252713+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://vercel.com/docs/analytics/limits-and-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://vercel.com/docs/analytics/limits-and-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "billing-for-legacy-plans-netlify-docs-1ee9fb7ffbd5",
