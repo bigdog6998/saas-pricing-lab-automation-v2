@@ -272,3 +272,5 @@ def test_accepts_idea_when_at_least_one_official_candidate_page_passes():
     assert result["official_source_urls"] == ["https://acme.example/pricing"]
     assert len(result["results"]) == 1
     assert len(result["failures"]) == 1
+    assert result["failures"][0]["url"] == "https://acme.example/broken"
+    assert "Temporary upstream connection reset" in result["failures"][0]["reason"]
