@@ -694,13 +694,47 @@ def run_scheduled_release(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Prepare or run the 120-article six-hour scheduled release.")
-    parser.add_argument("--preflight-only", action="store_true", help="Validate restored state and the 120-job queue without paid calls or WordPress requests.")
-    parser.add_argument("--run", action="store_true", help="Generate/recover 120 approved articles and schedule them as future WordPress posts.")
+    parser = argparse.ArgumentParser(
+        description="Prepare or run the incremental six-hour scheduled release."
+    )
+    parser.add_argument(
+        "--preflight-only",
+        action="store_true",
+        help="Validate restored state and the article queue without paid calls or WordPress requests.",
+    )
+    parser.add_argument(
+        "--run",
+        action="store_true",
+        help="Generate, review, and schedule each passing article as a future WordPress post.",
+    )
+    parser.add_argument(
+        "--target-articles",
+        type=int,
+        default=TARGET_ARTICLES,
+        help="Target between 1 and 120 passing articles (default: 120).",
+    )
+    parser.add_argument(
+        "--test-one-unused-idea",
+        action="store_true",
+        help="For a one-article live test, select an idea with no saved progress or topic-registry entry.",
+    )
     args = parser.parse_args()
     if args.preflight_only == args.run:
         parser.error("Choose exactly one of --preflight-only or --run.")
-    result = prepare_scheduled_release() if args.preflight_only else run_scheduled_release()
+    if not 1 <= args.target_articles <= TARGET_ARTICLES:
+        parser.error("--target-articles must be between 1 and 120.")
+    if args.test_one_unused_idea and (
+        not args.run or args.target_articles != 1
+    ):
+        parser.error("--test-one-unused-idea requires --run and --target-articles 1.")
+
+    if args.preflight_only:
+        result = prepare_scheduled_release(args.target_articles)
+    else:
+        result = run_scheduled_release(
+            target_articles=args.target_articles,
+            test_one_unused_idea=args.test_one_unused_idea,
+        )
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
 
 
