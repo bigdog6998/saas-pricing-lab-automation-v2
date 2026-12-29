@@ -16545,12 +16545,14 @@
       "primary_keyword": "aws billing amazon web services",
       "category": "security-compliance",
       "discovered_at": "2026-12-29T01:05:09.337564+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://aws.amazon.com/aws-cost-management/aws-billing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://aws.amazon.com/aws-cost-management/aws-billing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "about-1password-subscription-billing-1password-support-009d7eea76c8",
@@ -16813,12 +16815,14 @@
       "primary_keyword": "manage your slack subscription and billing details slack",
       "category": "documents-collaboration",
       "discovered_at": "2026-12-29T01:05:16.034611+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://slack.com/intl/en-gb/help/articles/218915087-Manage-your-Slack-subscription-and-billing-details"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://slack.com/intl/en-gb/help/articles/218915087-Manage-your-Slack-subscription-and-billing-details"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "manage-your-slack-plan-and-billing-detailsslack-s-fair-billing-policyc-7177486645dd",
@@ -16826,12 +16830,14 @@
       "primary_keyword": "manage your slack plan and billing detailsslack s fair billing policychange or",
       "category": "documents-collaboration",
       "discovered_at": "2026-12-29T01:05:16.034611+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://slack.com/help/articles/218915087-Manage-your-Slack-plan-and-billing-details"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://slack.com/help/articles/218915087-Manage-your-Slack-plan-and-billing-details"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "the-difference-between-inactive-and-deactivated-billing-93947cf20aac",
@@ -17040,12 +17046,14 @@
       "primary_keyword": "turn recurring billing on or off for a microsoft subscription",
       "category": "industry-specific",
       "discovered_at": "2026-12-29T01:05:22.618193+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://support.microsoft.com/en-us/accounts-billing/subscriptions/turn-recurring-billing-on-or-off-for-a-microsoft-subscription"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://support.microsoft.com/en-us/accounts-billing/subscriptions/turn-recurring-billing-on-or-off-for-a-microsoft-subscription"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "annual-monthly-price-increase-per-1st-of-april-2025-5b4a0f57edc1",
