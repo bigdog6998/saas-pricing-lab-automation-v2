@@ -1057,9 +1057,9 @@ def test_stable_sentence_id_uses_article_position_not_actionable_finding_number(
     from src.evidence_assistant import article_sentences, sentence_identity
 
     article = (
-        "# Draft\\n\\n"
-        "A supported introduction.\\n\\n"
-        "Another supported detail.\\n\\n"
+        "# Draft\n\n"
+        "A supported introduction.\n\n"
+        "Another supported detail.\n\n"
         "The unsupported price claim is $200 monthly."
     )
     items = article_sentences(article)
@@ -1092,7 +1092,7 @@ def test_stable_sentence_id_uses_article_position_not_actionable_finding_number(
 def test_stable_sentence_id_rejects_digest_mismatch():
     from src.article_repair_agent import _apply_repair_patches
 
-    article = "# Draft\\n\\nThe unsupported claim."
+    article = "# Draft\n\nThe unsupported claim."
     with pytest.raises(ValueError, match="does not match the original article"):
         _apply_repair_patches(
             article,
