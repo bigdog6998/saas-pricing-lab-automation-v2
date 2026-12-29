@@ -17452,6 +17452,86 @@
         "https://learn.microsoft.com/en-us/ai-builder/administer-licensing"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "zuora-billing-entitlements-zuora-product-documentation-f9e6c30fa058",
+      "title": "Zuora Billing Entitlements | Zuora Product Documentation",
+      "primary_keyword": "zuora billing entitlements zuora product documentation",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-29T01:37:30.474525+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.zuora.com/en-us/entitlements/current-entitlements/zuora-billing-entitlements"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "updates-to-ai-credits-in-figma-d5f72d181124",
+      "title": "Updates to AI credits in Figma",
+      "primary_keyword": "updates to ai credits in figma",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T01:37:30.474525+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.figma.com/blog/updates-to-ai-credits-in-figma/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "figma-make-ai-credits-tracked-beyond-zero-balance-with-no-9291ced73030",
+      "title": "Figma Make – AI credits tracked beyond zero balance with no ...",
+      "primary_keyword": "figma make ai credits tracked beyond zero balance with no",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T01:37:30.474525+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.figma.com/report-a-problem-6/figma-make-ai-credits-tracked-beyond-zero-balance-with-no-enforcement-resulting-in-2x-overage-after-renewal-52425"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "microsoft-365-business-pricing-additional-services-af87903d77b2",
+      "title": "Microsoft 365 Business Pricing: Additional Services",
+      "primary_keyword": "microsoft 365 business pricing additional services",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T01:37:40.133134+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.microsoft.com/en-us/microsoft-365/business/additional-services-plans-and-pricing"
+      ],
+      "official_source_urls": [
+        "https://www.microsoft.com/en-us/microsoft-365/business/additional-services-plans-and-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "microsoft-teams-pricing-for-business-plans-features-00177b2a4124",
+      "title": "Microsoft Teams Pricing for Business: Plans & Features",
+      "primary_keyword": "microsoft teams pricing for business plans features",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T01:37:40.133134+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.microsoft.com/en-us/microsoft-teams/compare-microsoft-teams-business-options"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "plan-and-billing-information-710fdee0b11a",
+      "title": "Plan and Billing Information",
+      "primary_keyword": "plan and billing information",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-29T01:37:56.289911+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.docusign.com/s/document-item?language=en_US&rsc_301&bundleId=pik1583277475390&topicId=sko1583277326930.html&_LANG=enus"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
