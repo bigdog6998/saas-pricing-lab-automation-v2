@@ -23,6 +23,16 @@ on:
         required: true
         type: boolean
         default: false
+      target_articles:
+        description: "Number of quality-passing articles to schedule in this run (1-120). A one-article test can later be continued toward 120."
+        required: true
+        type: number
+        default: 120
+      test_one_unused_idea:
+        description: "For the one-article test only, choose an idea with no saved progress or topic-registry entry."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -64,8 +74,18 @@ jobs:
           PREFLIGHT_ONLY: ${{ inputs.run_preflight_only }}
           CONFIRM_PAID: ${{ inputs.confirm_paid_live_generation }}
           CONFIRM_SCHEDULING: ${{ inputs.confirm_live_scheduling }}
+          TARGET_ARTICLES: ${{ inputs.target_articles }}
+          TEST_ONE_UNUSED_IDEA: ${{ inputs.test_one_unused_idea }}
         run: |
           set -euo pipefail
+          if ! [[ "$TARGET_ARTICLES" =~ ^[0-9]+$ ]] || [ "$TARGET_ARTICLES" -lt 1 ] || [ "$TARGET_ARTICLES" -gt 120 ]; then
+            echo "::error::Target articles must be between 1 and 120."
+            exit 1
+          fi
+          if [ "$TEST_ONE_UNUSED_IDEA" = "true" ] && [ "$TARGET_ARTICLES" != "1" ]; then
+            echo "::error::The unused-idea test requires a target of exactly one article."
+            exit 1
+          fi
           if [ "$PREFLIGHT_ONLY" = "true" ]; then
             if [ "$CONFIRM_PAID" = "true" ] || [ "$CONFIRM_SCHEDULING" = "true" ]; then
               echo "::error::Preflight-only cannot be combined with paid generation or live scheduling approvals."
@@ -274,11 +294,22 @@ jobs:
 
       - name: Run no-cost scheduler preflight
         if: inputs.run_preflight_only == true
-        run: python -m src.scheduled_release_runner --preflight-only
+        env:
+          TARGET_ARTICLES: ${{ inputs.target_articles }}
+        run: python -m src.scheduled_release_runner --preflight-only --target-articles "$TARGET_ARTICLES"
 
-      - name: Use up to 1000 ideas to generate 120 reviewed articles and schedule future posts
+      - name: Generate and schedule each passing article immediately
         if: inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true
-        run: python -m src.scheduled_release_runner --run
+        env:
+          TARGET_ARTICLES: ${{ inputs.target_articles }}
+          TEST_ONE_UNUSED_IDEA: ${{ inputs.test_one_unused_idea }}
+        run: |
+          set -euo pipefail
+          args=(--run --target-articles "$TARGET_ARTICLES")
+          if [ "$TEST_ONE_UNUSED_IDEA" = "true" ]; then
+            args+=(--test-one-unused-idea)
+          fi
+          python -m src.scheduled_release_runner "${args[@]}"
 
       - name: Save verified progress and article checkpoints
         if: always() && steps.verify_state.outputs.state_ready == 'true'
@@ -320,6 +351,6 @@ jobs:
             echo "- Preflight-only default: no paid model calls and no WordPress requests."
             echo "- Live execution requires separate paid-generation and live-scheduling confirmations."
             echo "- Future WordPress posts only; immediate publishing remains disabled."
-            echo "- Idea pool: up to 1000 unique validated topics; release target: up to 120 reviewed articles, six-hour intervals, 30-day window."
+            echo "- Each passing article is scheduled as a future post immediately after quality review; release spacing is six hours."
             echo "- Automatic updates and outreach: disabled."
           } >> "$GITHUB_STEP_SUMMARY"
