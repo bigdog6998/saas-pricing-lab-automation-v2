@@ -114,8 +114,12 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
         # executor.map preserves query order, while all catalogue/audit/cursor
         # mutations remain in this single writer thread.
         def search_with_isolated_client(item):
-            isolated_searcher = searcher_factory()
-            return isolated_searcher(item["query"])
+            try:
+                isolated_searcher = searcher_factory()
+                return isolated_searcher(item["query"])
+            except Exception as error:
+                # Preserve per-query failure handling in the single-writer loop.
+                return error
 
         with ThreadPoolExecutor(max_workers=MAX_PARALLEL_SEARCH_WORKERS) as executor:
             prefetched_results = list(executor.map(search_with_isolated_client, batch["queries"]))
@@ -132,6 +136,8 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                 if prefetched_results is not None
                 else searcher(item["query"])
             )
+            if isinstance(raw_results, Exception):
+                raise raw_results
             if not isinstance(raw_results, list):
                 raise ValueError("Search provider returned a non-list result.")
         except Exception as error:
