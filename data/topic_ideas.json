@@ -19783,6 +19783,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "danlyns-medical-billing-overview-news-similar-companies-cd743d8c25c4",
+      "title": "Danlyns Medical Billing - Overview, News & Similar companies ...",
+      "primary_keyword": "danlyns medical billing overview news similar companies",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-29T18:11:40.596765+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoominfo.com/c/danlyns-medical-billing-llc/528861901"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
