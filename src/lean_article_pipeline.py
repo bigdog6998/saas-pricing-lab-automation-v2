@@ -18,7 +18,7 @@ from google.genai import types as genai_types
 from .article_writer import validate_no_direct_quotations
 from .fact_checker import find_unsupported_numeric_claims
 from .gemini_retry import generate_content_with_fallback, gemini_http_options
-from .official_sources import fetch_official_page, normalize_hostname
+from .official_sources import fetch_official_page, normalize_hostname, validate_source_url
 from .source_discovery import validate_discovered_source_url
 from .quality_checks import find_duplicate_articles
 
@@ -72,6 +72,17 @@ def load_seed_context(path=DEFAULT_SEEDS_PATH) -> str:
     if not result or len(result) > MAX_TOPIC_SEED_CONTEXT:
         raise ValueError("Broad SaaS topic seed context is empty or too large.")
     return result
+
+
+def extract_seed_domains(seed_context: str) -> list[str]:
+    """Return the vendor domains explicitly present in the broad seed prompts."""
+    if not isinstance(seed_context, str):
+        raise ValueError("Topic seed context must be text.")
+    raw_domains = re.findall(r"(?i)\\bsite:([a-z0-9.-]+)", seed_context)
+    domains = sorted({normalize_hostname(domain) for domain in raw_domains if domain and "." in domain})
+    if not domains:
+        raise ValueError("Topic seed context contains no official vendor domains.")
+    return domains
 
 
 def build_topic_prompt(seed_context: str, existing_titles: list[str]) -> str:
@@ -272,11 +283,13 @@ def generate_one_article(
         if len(topic["title"]) > 240 or len(topic["research_prompt"]) > 4000:
             raise ValueError("Generated topic fields exceed their allowed size.")
         parsed = validate_discovered_source_url(topic["source_url"])
+        seed_domains = extract_seed_domains(seed_context)
+        validate_source_url(topic["source_url"], set(seed_domains))
         domain = normalize_hostname(parsed.hostname)
         if not re.search(r"^[a-z0-9][a-z0-9 .&'()+-]{1,100}$", topic["vendor_name"], re.I):
             raise ValueError("Generated vendor name is invalid.")
         page_fetcher = fetcher or fetch_official_page
-        source = page_fetcher(topic["source_url"], [domain])
+        source = page_fetcher(topic["source_url"], seed_domains)
         if (
             not isinstance(source, dict)
             or not isinstance(source.get("content"), str)
