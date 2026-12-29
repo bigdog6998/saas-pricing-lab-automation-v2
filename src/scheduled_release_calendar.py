@@ -1,9 +1,9 @@
-"""Deterministic 30-day release calendar for verified article payloads.
+"""Incremental six-hour release calendar for verified article payloads.
 
-Planning only: this module makes no model or WordPress requests. A caller must
-supply 120 distinct articles that have already passed the complete article
-quality/evidence contract. Scheduling and publication confirmations are separate
-state transitions; a failed slot is never silently treated as published.
+Planning only: this module makes no model or WordPress requests. Articles must
+pass the complete quality/evidence contract before they can be appended.
+Slots are never less than six hours apart; a resumed run may extend the nominal
+30-day window rather than backdate a post.
 """
 import hashlib
 import re
