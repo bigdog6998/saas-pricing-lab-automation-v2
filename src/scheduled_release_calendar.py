@@ -108,6 +108,51 @@ def build_release_calendar(articles, start_at):
     return manifest
 
 
+
+def append_release_article(manifest, article, now=None):
+    """Append one newly reviewed article at the next six-hour future slot."""
+    current = now or datetime.now(timezone.utc)
+    current = _utc_datetime(current, "Scheduler clock")
+
+    if manifest is None:
+        return build_release_calendar(
+            [article],
+            current.replace(microsecond=0) + timedelta(hours=RELEASE_INTERVAL_HOURS),
+        )
+
+    validate_release_calendar(manifest)
+    if manifest["slot_count"] >= RELEASE_SLOT_COUNT:
+        raise ValueError("The 120-slot release calendar is already full.")
+
+    topic_id = article.get("topic_id") if isinstance(article, dict) else None
+    if any(slot["topic_id"] == topic_id for slot in manifest["slots"]):
+        raise ValueError("The article is already present in the release calendar.")
+
+    start = _utc_datetime(
+        datetime.fromisoformat(manifest["starts_at"].replace("Z", "+00:00")),
+        "Release start",
+    )
+    next_release = start + timedelta(
+        hours=RELEASE_INTERVAL_HOURS * manifest["slot_count"]
+    )
+    if next_release <= current:
+        raise ValueError(
+            "The next six-hour release slot is no longer in the future; "
+            "refusing to backdate or compress the release cadence."
+        )
+
+    one_slot = build_release_calendar([article], next_release)
+    slot = one_slot["slots"][0]
+    slot_number = manifest["slot_count"] + 1
+    slot["slot_number"] = slot_number
+    slot["slot_id"] = f"{slot_number:03d}-{topic_id}"
+
+    updated = dict(manifest)
+    updated["slots"] = list(manifest["slots"]) + [slot]
+    updated["slot_count"] = slot_number
+    validate_release_calendar(updated)
+    return updated
+
 def validate_release_calendar(manifest):
     """Validate the immutable plan and its sequential six-hour cadence."""
     if not isinstance(manifest, dict):
