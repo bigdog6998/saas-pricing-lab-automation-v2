@@ -597,8 +597,8 @@ def write_article(
             raise ValueError("Writer completeness floor does not match the pipeline contract.")
 
     # Article drafting is a high-value editorial task: use Google's current
-    # frontier analytical model with its strongest supported reasoning level.
-    # Keep the faster Flash model as a transient-error fallback only.
+    # Use Flash-Lite by default for the lower-cost drafting path.
+    # The fallback is also Flash-Lite unless an explicit environment override is supplied.
     model = os.getenv("GEMINI_WRITER_MODEL", "gemini-3.5-flash-lite").strip()
     fallback_model = os.getenv(
         "GEMINI_WRITER_FALLBACK_MODEL",
