@@ -995,3 +995,57 @@ def test_stable_sentence_id_targets_second_identical_sentence():
         "# Draft\n\nRepeated sentence.\n\nCorrected second occurrence."
     )
     assert count == 1
+
+
+def test_repair_patch_resolves_article_span_from_canonical_sentence_when_model_formatting_differs():
+    article = "# Draft\n\nThe Basic plan costs $10 monthly."
+    revised, count = _apply_repair_patches(
+        article,
+        {"patches": [{
+            "finding_number": 1,
+            "original_text": "the   basic plan costs $10 monthly.",
+            "replacement_text": "The Basic plan costs $12 monthly.",
+            "reason": "The official pricing source verifies the corrected amount.",
+        }]},
+        actionable_findings=[{
+            "finding_number": 1,
+            "verdict": "unsupported",
+            "sentence": "The Basic plan costs $10 monthly.",
+        }],
+    )
+    assert revised == "# Draft\n\nThe Basic plan costs $12 monthly."
+    assert count == 1
+
+
+def test_stable_sentence_id_resolves_second_canonical_span_when_model_formatting_differs():
+    from src.evidence_assistant import article_sentences, sentence_identity
+
+    article = "# Draft\n\nRepeated sentence.\n\nRepeated sentence."
+    items = article_sentences(article)
+    second_id = sentence_identity(2, items[1])
+    revised, count = _apply_repair_patches(
+        article,
+        {"patches": [{
+            "finding_number": 2,
+            "sentence_id": second_id,
+            "original_text": "REPEATED   SENTENCE.",
+            "replacement_text": "Corrected second occurrence.",
+            "reason": "The second occurrence is specifically identified by its stable ID.",
+        }]},
+        actionable_findings=[
+            {
+                "finding_number": 1,
+                "sentence_id": sentence_identity(1, items[0]),
+                "verdict": "unsupported",
+                "sentence": "Repeated sentence.",
+            },
+            {
+                "finding_number": 2,
+                "sentence_id": second_id,
+                "verdict": "unsupported",
+                "sentence": "Repeated sentence.",
+            },
+        ],
+    )
+    assert revised == "# Draft\n\nRepeated sentence.\n\nCorrected second occurrence."
+    assert count == 1
