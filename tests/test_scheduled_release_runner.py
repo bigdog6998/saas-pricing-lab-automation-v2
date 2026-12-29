@@ -119,9 +119,9 @@ def test_preflight_reports_queue_without_paid_calls_or_wordpress_actions(monkeyp
     result = runner.prepare_scheduled_release()
     assert result["queue_size"] == 120
     assert result["queue_capacity"] == 1000
-    assert result["minimum_live_queue_ideas"] == 1000
-    assert result["live_queue_capacity_ready"] is False
-    assert result["live_queue_capacity_shortfall"] == 880
+    assert result["minimum_live_queue_ideas"] == 1
+    assert result["live_queue_capacity_ready"] is True
+    assert result["live_queue_capacity_shortfall"] == 0
     assert result["buffer_ideas"] == 0
     assert result["remaining_to_generate"] == 120
     assert result["paid_model_calls"] == 0
@@ -129,7 +129,7 @@ def test_preflight_reports_queue_without_paid_calls_or_wordpress_actions(monkeyp
     assert calls == []
 
 
-def test_live_scheduler_generates_all_articles_before_scheduling_future_posts(monkeypatch, tmp_path):
+def test_live_scheduler_schedules_each_article_before_generating_the_next(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(120)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
@@ -190,7 +190,7 @@ def test_live_scheduler_generates_all_articles_before_scheduling_future_posts(mo
     assert report_path.is_file()
 
 
-def test_quality_failure_is_skipped_but_119_articles_are_not_scheduled(monkeypatch, tmp_path):
+def test_quality_failure_is_skipped_and_119_passing_articles_are_scheduled(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(120)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
@@ -237,17 +237,18 @@ def test_quality_failure_is_skipped_but_119_articles_are_not_scheduled(monkeypat
     )
 
     assert len(calls_to_generate) == 120
-    assert client.calls == []
+    assert len(client.calls) == 119
     assert report["result"] == "stopped_retryable_topics"
     assert report["articles_passing_review"] == 119
-    assert report["wordpress_posts_scheduled_this_run"] == 0
-    assert report["total_posts_scheduled"] == 0
+    assert report["articles_shortfall"] == 1
+    assert report["wordpress_posts_scheduled_this_run"] == 119
+    assert report["total_posts_scheduled"] == 119
     assert report["continuation_requested"] is False
     assert report_path.is_file()
 
 
 
-def test_exhausted_queue_with_119_passing_articles_never_creates_partial_calendar(monkeypatch, tmp_path):
+def test_exhausted_queue_schedules_119_passing_articles_then_stops(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(1000)]
     progress_path, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
@@ -284,6 +285,27 @@ def test_exhausted_queue_with_119_passing_articles_never_creates_partial_calenda
         "load_progress",
         lambda *args, **kwargs: {"version": 1, "topics": records},
     )
+    payloads = {job["topic_id"]: _article(job) for job in jobs[:119]}
+    monkeypatch.setattr(runner, "load_topics", lambda: {"version": 1, "topics": {}})
+    monkeypatch.setattr(runner.job_runner, "_job_inputs_match", lambda job, checkpoint: True)
+    monkeypatch.setattr(
+        runner,
+        "get_topic_progress",
+        lambda topic_id, path: {
+            "status": "completed",
+            "checkpoint_data": {
+                "article": payloads[topic_id]["article"],
+                "quality": payloads[topic_id]["quality"],
+            },
+        },
+    )
+    class FakeClient:
+        def __init__(self):
+            self.calls = []
+        def create_scheduled_post(self, topic_id, title, content, scheduled_at):
+            self.calls.append((topic_id, title, content, scheduled_at))
+            return {"post_id": 7000 + len(self.calls), "recovered": False}
+    client = FakeClient()
     monkeypatch.setattr(
         runner.job_runner,
         "run_configured_job",
@@ -296,7 +318,7 @@ def test_exhausted_queue_with_119_passing_articles_never_creates_partial_calenda
     report = runner.run_scheduled_release(
         progress_path=progress_path,
         schedule_path=schedule_path,
-        client_factory=lambda: pytest.fail("WordPress must not be contacted for a partial release"),
+        client_factory=lambda: client,
     )
 
     assert report["result"] == "stopped_queue_exhausted"
@@ -307,14 +329,15 @@ def test_exhausted_queue_with_119_passing_articles_never_creates_partial_calenda
     assert report["ideas_remaining_unattempted_ids"] == []
     assert report["ideas_retryable_failed_total"] == 0
     assert report["continuation_requested"] is False
-    assert report["wordpress_posts_scheduled_this_run"] == 0
-    assert not schedule_path.exists()
+    assert report["wordpress_posts_scheduled_this_run"] == 119
+    assert report["total_posts_scheduled"] == 119
+    assert schedule_path.is_file()
     assert report_path.is_file()
 
 
 
 
-def test_incomplete_reviewed_article_handoff_fails_before_calendar_or_wordpress(monkeypatch, tmp_path):
+def test_incomplete_reviewed_article_checkpoint_fails_before_calendar_or_wordpress(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(1000)]
     progress_path, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
@@ -332,14 +355,11 @@ def test_incomplete_reviewed_article_handoff_fails_before_calendar_or_wordpress(
             "quarantined_topic_ids": [],
         },
     )
-    monkeypatch.setattr(
-        runner,
-        "_collect_reviewed_articles",
-        lambda *args, **kwargs: [{"topic_id": topic_id} for topic_id in completed_ids[:119]],
-    )
+    monkeypatch.setattr(runner, "load_topics", lambda: {"version": 1, "topics": {}})
+    monkeypatch.setattr(runner, "get_topic_progress", lambda topic_id, path: None)
     schedule_path = tmp_path / "calendar.json"
 
-    with pytest.raises(RuntimeError, match="exactly 120 approved articles"):
+    with pytest.raises(RuntimeError, match="has not completed the article quality pipeline"):
         runner.run_scheduled_release(
             progress_path=progress_path,
             schedule_path=schedule_path,
@@ -407,7 +427,7 @@ def test_130_ideas_allow_ten_failures_and_still_schedule_120_passes(monkeypatch,
     assert report["total_posts_scheduled"] == 120
 
 
-def test_short_queue_with_fewer_than_120_articles_never_schedules_partial_release(monkeypatch, tmp_path):
+def test_short_queue_schedules_each_passing_article_then_reports_shortfall(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(118)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
@@ -452,13 +472,14 @@ def test_short_queue_with_fewer_than_120_articles_never_schedules_partial_releas
         now=datetime.now(timezone.utc).replace(microsecond=0),
     )
     assert len(calls) == 118
-    assert len(client.calls) == 0
+    assert len(client.calls) == 118
     assert report["articles_passing_review"] == 118
     assert report["articles_shortfall"] == 2
-    assert report["wordpress_posts_scheduled_this_run"] == 0
+    assert report["wordpress_posts_scheduled_this_run"] == 118
+    assert report["total_posts_scheduled"] == 118
     assert report["continuation_requested"] is False
     assert report["result"] == "stopped_queue_exhausted"
-    assert not (tmp_path / "calendar.json").exists()
+    assert (tmp_path / "calendar.json").is_file()
 
 
 def test_live_run_requires_exact_approval_and_separate_scheduling_gate(monkeypatch):
@@ -496,6 +517,9 @@ def test_130_idea_queue_stops_after_120_passes_and_leaves_ten_backups_unattempte
     def generate(**kwargs):
         calls.append(kwargs)
         job = jobs[len(calls) - 1]
+        saved = json.loads(progress.read_text(encoding="utf-8"))
+        saved["topics"][job["topic_id"]] = {"status": "completed", "completed_steps": []}
+        progress.write_text(json.dumps(saved), encoding="utf-8")
         return {
             "topic_id": job["topic_id"],
             "status": "review_passed",
@@ -634,7 +658,7 @@ def test_preflight_accepts_up_to_1000_ideas_without_paid_calls_or_wordpress(monk
     result = runner.prepare_scheduled_release()
     assert result["queue_size"] == 1000
     assert result["queue_capacity"] == 1000
-    assert result["minimum_live_queue_ideas"] == 1000
+    assert result["minimum_live_queue_ideas"] == 1
     assert result["live_queue_capacity_ready"] is True
     assert result["live_queue_capacity_shortfall"] == 0
     assert result["idea_shortfall"] == 0
@@ -651,25 +675,26 @@ def test_preflight_rejects_idea_queue_over_1000(monkeypatch, tmp_path):
         runner.prepare_scheduled_release()
 
 
-def test_live_generation_is_blocked_before_paid_calls_until_1000_ideas_exist(monkeypatch, tmp_path):
+def test_live_generation_can_start_with_a_queue_smaller_than_1000(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(130)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
-    monkeypatch.setattr(runner, "MINIMUM_LIVE_QUEUE_IDEAS", 1000)
     generation_calls = []
     monkeypatch.setattr(
-        runner.job_runner, "run_configured_job",
-        lambda **kwargs: generation_calls.append(kwargs),
+        runner.job_runner,
+        "run_configured_job",
+        lambda **kwargs: generation_calls.append(kwargs) or {"status": "queue_empty"},
     )
 
-    with pytest.raises(RuntimeError, match="at least 1000 distinct, validated ideas"):
-        runner.run_scheduled_release(
-            progress_path=progress,
-            schedule_path=tmp_path / "calendar.json",
-            client_factory=lambda: pytest.fail("WordPress must not be contacted"),
-        )
+    report = runner.run_scheduled_release(
+        progress_path=progress,
+        schedule_path=tmp_path / "calendar.json",
+        client_factory=lambda: pytest.fail("No article passed; WordPress must not be contacted"),
+    )
 
-    assert generation_calls == []
+    assert len(generation_calls) == 1
+    assert report["preflight"]["queue_size"] == 130
+    assert report["result"] == "stopped_retryable_topics"
     assert not (tmp_path / "calendar.json").exists()
 
 
@@ -716,7 +741,7 @@ def test_progress_accounting_reports_cumulative_attempts_failures_and_unused_ide
 
 
 
-def test_queue_exhaustion_automatically_continues_when_failed_topics_have_attempts_left(
+def test_failed_topics_are_skipped_without_automatic_retry_when_queue_exhausted(
     monkeypatch, tmp_path
 ):
     jobs = [_job(0), _job(1)]
@@ -752,10 +777,102 @@ def test_queue_exhaustion_automatically_continues_when_failed_topics_have_attemp
     )
 
     assert calls == [job["topic_id"] for job in jobs]
-    assert report["result"] == "stopped_retryable_topics"
-    assert report["stop_reason"] == "retryable_topics_remain"
-    assert report["continuation_requested"] is True
+    assert report["result"] == "stopped_queue_exhausted"
+    assert report["stop_reason"] == "no_eligible_ideas_remaining"
+    assert report["continuation_requested"] is False
     assert report["ideas_unattempted_total"] == 0
     assert report["ideas_retryable_failed_total"] == 2
     assert report["articles_passing_review"] == 0
     assert report["wordpress_posts_scheduled_this_run"] == 0
+
+
+def test_one_article_test_selects_an_unused_idea_and_schedules_it_immediately(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(3)]
+    progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
+    _set_live_environment(monkeypatch)
+    progress.write_text(json.dumps({
+        "version": 1,
+        "topics": {jobs[0]["topic_id"]: {"status": "in_progress", "completed_steps": []}},
+    }), encoding="utf-8")
+    monkeypatch.setattr(
+        runner,
+        "_prepare_state",
+        lambda target: {
+            "queue_size": 3,
+            "already_reviewed": 0,
+            "already_reviewed_topic_ids": [],
+            "manual_review_topic_ids": [],
+            "invalid_completed_topic_ids": [],
+            "already_published_topic_ids": [],
+            "quarantined_topic_ids": [],
+        },
+    )
+    monkeypatch.setattr(
+        runner,
+        "load_topics",
+        lambda: {"version": 1, "topics": {jobs[1]["topic_id"]: {"title": jobs[1]["title"], "status": "new"}}},
+    )
+    payload = _article(jobs[2])
+    monkeypatch.setattr(runner.job_runner, "_job_inputs_match", lambda job, checkpoint: True)
+    monkeypatch.setattr(
+        runner,
+        "get_topic_progress",
+        lambda topic_id, path: {
+            "status": "completed",
+            "checkpoint_data": {
+                "article": payload["article"],
+                "quality": payload["quality"],
+            },
+        } if topic_id == jobs[2]["topic_id"] else None,
+    )
+
+    selected_raw_jobs = []
+    def generate(**kwargs):
+        selected = json.loads(kwargs["raw_job"])
+        selected_raw_jobs.extend(selected)
+        saved = json.loads(progress.read_text(encoding="utf-8"))
+        saved["topics"][jobs[2]["topic_id"]] = {"status": "completed", "completed_steps": []}
+        progress.write_text(json.dumps(saved), encoding="utf-8")
+        return {
+            "topic_id": jobs[2]["topic_id"],
+            "status": "review_passed",
+            "article_result": payload,
+        }
+    monkeypatch.setattr(runner.job_runner, "run_configured_job", generate)
+
+    class FakeClient:
+        def __init__(self):
+            self.calls = []
+        def create_scheduled_post(self, topic_id, title, content, scheduled_at):
+            self.calls.append((topic_id, title, content, scheduled_at))
+            return {"post_id": 8001, "recovered": False}
+    client = FakeClient()
+    monkeypatch.setattr(runner, "REPORT_PATH", tmp_path / "artifacts" / "report.json")
+
+    report = runner.run_scheduled_release(
+        progress_path=progress,
+        schedule_path=tmp_path / "calendar.json",
+        client_factory=lambda: client,
+        now=datetime.now(timezone.utc).replace(microsecond=0),
+        target_articles=1,
+        test_one_unused_idea=True,
+    )
+
+    assert [job["topic_id"] for job in selected_raw_jobs] == [jobs[2]["topic_id"]]
+    assert len(client.calls) == 1
+    assert client.calls[0][0] == jobs[2]["topic_id"]
+    assert report["result"] == "scheduled"
+    assert report["target_articles"] == 1
+    assert report["total_posts_scheduled"] == 1
+
+    resumed = runner.run_scheduled_release(
+        progress_path=progress,
+        schedule_path=tmp_path / "calendar.json",
+        client_factory=lambda: client,
+        now=datetime.now(timezone.utc).replace(microsecond=0),
+        target_articles=1,
+        test_one_unused_idea=True,
+    )
+    assert resumed["result"] == "scheduled"
+    assert resumed["total_posts_scheduled"] == 1
+    assert len(client.calls) == 1

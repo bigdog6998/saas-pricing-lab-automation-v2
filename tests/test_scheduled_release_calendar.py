@@ -6,9 +6,11 @@ import pytest
 
 from src.pipeline_contract import REQUIRED_GATES, aggregate_gate_results, make_gate_result
 from src.scheduled_release_calendar import (
+    append_release_article,
     build_release_calendar,
     confirm_slot_published,
     confirm_slot_scheduled,
+    move_pending_slots_forward,
     validate_release_calendar,
 )
 
@@ -191,7 +193,64 @@ def test_calendar_validation_detects_a_changed_release_interval():
     corrupted = deepcopy(calendar)
     corrupted["slots"][10]["release_at"] = (
         datetime.fromisoformat(corrupted["slots"][10]["release_at"].replace("Z", "+00:00"))
-        + timedelta(minutes=1)
+        - timedelta(minutes=1)
     ).isoformat().replace("+00:00", "Z")
-    with pytest.raises(ValueError, match="six-hour UTC cadence"):
+    with pytest.raises(ValueError, match="at least six hours"):
         validate_release_calendar(corrupted)
+
+
+def test_incremental_calendar_appends_one_article_at_next_six_hour_slot():
+    items = articles()
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    first_start = now + timedelta(hours=6)
+    manifest = build_release_calendar([items[0]], first_start)
+
+    updated = append_release_article(manifest, items[1], now=now)
+
+    assert updated["slot_count"] == 2
+    assert updated["starts_at"] == manifest["starts_at"]
+    assert updated["slots"][1]["slot_number"] == 2
+    assert updated["slots"][1]["slot_id"] == "002-topic-001"
+    assert updated["slots"][1]["release_at"] == (
+        first_start + timedelta(hours=6)
+    ).isoformat().replace("+00:00", "Z")
+    assert validate_release_calendar(updated) is True
+
+
+def test_incremental_calendar_rejects_duplicate_and_moves_late_append_forward():
+    items = articles()
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    first_start = now + timedelta(hours=6)
+    manifest = build_release_calendar([items[0]], first_start)
+
+    with pytest.raises(ValueError, match="already present"):
+        append_release_article(manifest, items[0], now=now)
+
+    late_now = first_start + timedelta(hours=1)
+    resumed = append_release_article(manifest, items[1], now=late_now)
+    resumed_time = datetime.fromisoformat(
+        resumed["slots"][1]["release_at"].replace("Z", "+00:00")
+    )
+    assert resumed_time == late_now + timedelta(hours=6)
+    assert resumed_time - first_start > timedelta(hours=6)
+    assert validate_release_calendar(resumed) is True
+
+
+def test_expired_pending_slot_is_moved_forward_before_scheduling():
+    items = articles()
+    start = start_time()
+    manifest = build_release_calendar(items[:2], start)
+    late_now = start + timedelta(hours=1)
+
+    updated = move_pending_slots_forward(manifest, items[0]["topic_id"], now=late_now)
+
+    moved = datetime.fromisoformat(
+        updated["slots"][0]["release_at"].replace("Z", "+00:00")
+    )
+    next_slot = datetime.fromisoformat(
+        updated["slots"][1]["release_at"].replace("Z", "+00:00")
+    )
+    assert moved == late_now + timedelta(hours=6)
+    assert next_slot == start + timedelta(hours=13)
+    assert next_slot - moved == timedelta(hours=6)
+    assert validate_release_calendar(updated) is True

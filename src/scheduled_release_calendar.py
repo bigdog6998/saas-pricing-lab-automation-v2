@@ -1,9 +1,9 @@
-"""Deterministic 30-day release calendar for verified article payloads.
+"""Incremental six-hour release calendar for verified article payloads.
 
-Planning only: this module makes no model or WordPress requests. A caller must
-supply 120 distinct articles that have already passed the complete article
-quality/evidence contract. Scheduling and publication confirmations are separate
-state transitions; a failed slot is never silently treated as published.
+Planning only: this module makes no model or WordPress requests. Articles must
+pass the complete quality/evidence contract before they can be appended.
+Slots are never less than six hours apart; a resumed run may extend the nominal
+30-day window rather than backdate a post.
 """
 import hashlib
 import re
@@ -108,8 +108,127 @@ def build_release_calendar(articles, start_at):
     return manifest
 
 
+
+def append_release_article(manifest, article, now=None):
+    """Append one newly reviewed article at the next six-hour future slot."""
+    current = now or datetime.now(timezone.utc)
+    current = _utc_datetime(current, "Scheduler clock")
+
+    if manifest is None:
+        return build_release_calendar(
+            [article],
+            current.replace(microsecond=0) + timedelta(hours=RELEASE_INTERVAL_HOURS),
+        )
+
+    validate_release_calendar(manifest)
+    if manifest["slot_count"] >= RELEASE_SLOT_COUNT:
+        raise ValueError("The 120-slot release calendar is already full.")
+
+    topic_id = article.get("topic_id") if isinstance(article, dict) else None
+    if any(slot["topic_id"] == topic_id for slot in manifest["slots"]):
+        raise ValueError("The article is already present in the release calendar.")
+
+    start = _utc_datetime(
+        datetime.fromisoformat(manifest["starts_at"].replace("Z", "+00:00")),
+        "Release start",
+    )
+    planned_next_release = start + timedelta(
+        hours=RELEASE_INTERVAL_HOURS * manifest["slot_count"]
+    )
+    next_release = max(
+        planned_next_release,
+        current + timedelta(hours=RELEASE_INTERVAL_HOURS),
+    )
+
+    one_slot = build_release_calendar([article], next_release)
+    slot = one_slot["slots"][0]
+    slot_number = manifest["slot_count"] + 1
+    slot["slot_number"] = slot_number
+    slot["slot_id"] = f"{slot_number:03d}-{topic_id}"
+
+    updated = dict(manifest)
+    updated["slots"] = list(manifest["slots"]) + [slot]
+    updated["slot_count"] = slot_number
+    # If a run resumes after a long pause, preserve the six-hour minimum
+    # spacing and extend the outer window rather than backdating a post.
+    capacity_end = next_release + timedelta(
+        hours=RELEASE_INTERVAL_HOURS * (RELEASE_SLOT_COUNT - slot_number + 1)
+    )
+    existing_end = _utc_datetime(
+        datetime.fromisoformat(manifest["ends_at"].replace("Z", "+00:00")),
+        "Release end",
+    )
+    updated["ends_at"] = max(existing_end, capacity_end).isoformat().replace("+00:00", "Z")
+    validate_release_calendar(updated)
+    return updated
+
+
+def move_pending_slots_forward(manifest, topic_id, now=None):
+    """Move an expired pending slot and later pending slots forward safely."""
+    validate_release_calendar(manifest)
+    current = _utc_datetime(now or datetime.now(timezone.utc), "Scheduler clock")
+    slots = [dict(slot) for slot in manifest["slots"]]
+    index = next(
+        (position for position, slot in enumerate(slots) if slot["topic_id"] == topic_id),
+        None,
+    )
+    if index is None:
+        raise ValueError("The topic is not present in the saved release calendar.")
+    if slots[index]["status"] != "pending":
+        return manifest
+
+    start = _utc_datetime(
+        datetime.fromisoformat(manifest["starts_at"].replace("Z", "+00:00")),
+        "Release start",
+    )
+    slot_time = _utc_datetime(
+        datetime.fromisoformat(slots[index]["release_at"].replace("Z", "+00:00")),
+        "Pending slot release",
+    )
+    if slot_time > current:
+        return manifest
+
+    previous_release = (
+        start if index == 0
+        else _utc_datetime(
+            datetime.fromisoformat(slots[index - 1]["release_at"].replace("Z", "+00:00")),
+            "Previous slot release",
+        )
+    )
+    new_release = max(
+        current + timedelta(hours=RELEASE_INTERVAL_HOURS),
+        previous_release + timedelta(hours=RELEASE_INTERVAL_HOURS),
+    )
+    shift = new_release - slot_time
+
+    for pending_slot in slots[index:]:
+        if pending_slot["status"] != "pending":
+            raise ValueError("Cannot move a pending slot past a later confirmed WordPress post.")
+        old_time = _utc_datetime(
+            datetime.fromisoformat(pending_slot["release_at"].replace("Z", "+00:00")),
+            "Pending slot release",
+        )
+        pending_slot["release_at"] = (old_time + shift).isoformat().replace("+00:00", "Z")
+
+    updated = dict(manifest)
+    updated["slots"] = slots
+    last_release = _utc_datetime(
+        datetime.fromisoformat(slots[-1]["release_at"].replace("Z", "+00:00")),
+        "Last slot release",
+    )
+    capacity_end = last_release + timedelta(
+        hours=RELEASE_INTERVAL_HOURS * (RELEASE_SLOT_COUNT - manifest["slot_count"] + 1)
+    )
+    existing_end = _utc_datetime(
+        datetime.fromisoformat(manifest["ends_at"].replace("Z", "+00:00")),
+        "Release end",
+    )
+    updated["ends_at"] = max(existing_end, capacity_end).isoformat().replace("+00:00", "Z")
+    validate_release_calendar(updated)
+    return updated
+
 def validate_release_calendar(manifest):
-    """Validate the immutable plan and its sequential six-hour cadence."""
+    """Validate the immutable plan and its minimum six-hour spacing."""
     if not isinstance(manifest, dict):
         raise ValueError("Release calendar must be an object.")
     if (
@@ -132,11 +251,12 @@ def validate_release_calendar(manifest):
         datetime.fromisoformat(manifest["ends_at"].replace("Z", "+00:00")),
         "Release end",
     )
-    if end != expected_end:
-        raise ValueError("Release calendar end does not match its 30-day window.")
+    if end < expected_end:
+        raise ValueError("Release calendar end cannot be shorter than its 30-day window.")
 
     topics = set()
     post_ids = set()
+    previous_release = None
     for index, slot in enumerate(manifest["slots"]):
         if not isinstance(slot, dict) or slot.get("slot_number") != index + 1:
             raise ValueError("Release slots must be ordered and numbered without gaps.")
@@ -159,13 +279,17 @@ def validate_release_calendar(manifest):
         ):
             raise ValueError("Release slot article identity or content hash is invalid.")
         topics.add(topic_id)
-        expected_time = start + timedelta(hours=RELEASE_INTERVAL_HOURS * index)
         actual_time = _utc_datetime(
             datetime.fromisoformat(slot["release_at"].replace("Z", "+00:00")),
             "Slot release",
         )
-        if actual_time != expected_time:
-            raise ValueError("Release slot is not on the required six-hour UTC cadence.")
+        minimum_time = (
+            start if previous_release is None
+            else previous_release + timedelta(hours=RELEASE_INTERVAL_HOURS)
+        )
+        if actual_time < minimum_time or actual_time >= end:
+            raise ValueError("Release slots must remain future-ordered with at least six hours between posts and inside the release window.")
+        previous_release = actual_time
         if slot.get("status") not in {"pending", "scheduled", "published"}:
             raise ValueError("Release slot has an unsupported state.")
         post_id = slot.get("wordpress_post_id")
