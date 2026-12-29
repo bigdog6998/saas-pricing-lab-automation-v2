@@ -578,27 +578,30 @@ def evaluate_research_sources(record):
             continue
         grouped.setdefault((plan, currency, period, product_scope), []).append((amount, url, role))
     add_on_price_statements = []
-    for add_on_match in ADD_ON_PRICE_PATTERN.finditer(content):
-        add_on_money = MONEY_PATTERN.search(add_on_match.group("price"))
-        if not add_on_money:
-            continue
-        try:
-            add_on_amount = round(float(add_on_money.group("amount").replace(",", "")), 2)
-        except ValueError:
-            continue
-        add_on_context = add_on_match.group(0).lower()
-        add_on_price_statements.append({
-            "label": add_on_match.group("label").strip(),
-            "currency": add_on_money.group("currency"),
-            "amount": add_on_amount,
-            "billing_period": _billing_period_for_amount(add_on_context, add_on_money),
-            "pricing_unit": (
-                "per_project" if re.search(r"(?i)/\s*project\b", add_on_context)
-                else "unspecified"
-            ),
-            "source_url": url,
-            "assessment": "add-on price; excluded from base plan-tier contradiction comparisons",
-        })
+    for source_item in rows:
+        source_content = source_item["content"]
+        source_url = source_item["source_url"]
+        for add_on_match in ADD_ON_PRICE_PATTERN.finditer(source_content):
+            add_on_money = MONEY_PATTERN.search(add_on_match.group("price"))
+            if not add_on_money:
+                continue
+            try:
+                add_on_amount = round(float(add_on_money.group("amount").replace(",", "")), 2)
+            except ValueError:
+                continue
+            add_on_context = add_on_match.group(0).lower()
+            add_on_price_statements.append({
+                "label": add_on_match.group("label").strip(),
+                "currency": add_on_money.group("currency"),
+                "amount": add_on_amount,
+                "billing_period": _billing_period_for_amount(add_on_context, add_on_money),
+                "pricing_unit": (
+                    "per_project" if re.search(r"(?i)/\s*project\b", add_on_context)
+                    else "unspecified"
+                ),
+                "source_url": source_url,
+                "assessment": "add-on price; excluded from base plan-tier contradiction comparisons",
+            })
 
     contradictions = []
     same_source_price_variants = []
