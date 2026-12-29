@@ -226,5 +226,10 @@ def test_incremental_calendar_rejects_duplicate_or_late_append():
         append_release_article(manifest, items[0], now=now)
 
     late_now = first_start + timedelta(hours=1)
-    with pytest.raises(ValueError, match="no longer in the future"):
-        append_release_article(manifest, items[1], now=late_now)
+    resumed = append_release_article(manifest, items[1], now=late_now)
+    resumed_time = datetime.fromisoformat(
+        resumed["slots"][1]["release_at"].replace("Z", "+00:00")
+    )
+    assert resumed_time == late_now + timedelta(hours=6)
+    assert resumed_time - first_start > timedelta(hours=6)
+    assert validate_release_calendar(resumed) is True
