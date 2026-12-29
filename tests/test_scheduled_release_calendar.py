@@ -251,6 +251,6 @@ def test_expired_pending_slot_is_moved_forward_before_scheduling():
         updated["slots"][1]["release_at"].replace("Z", "+00:00")
     )
     assert moved == late_now + timedelta(hours=6)
-    assert next_slot == start + timedelta(hours=7)
+    assert next_slot == start + timedelta(hours=13)
     assert next_slot - moved == timedelta(hours=6)
     assert validate_release_calendar(updated) is True
