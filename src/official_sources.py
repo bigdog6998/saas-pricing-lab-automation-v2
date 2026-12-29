@@ -205,7 +205,10 @@ def validate_source_url(url, approved_domains):
 
     hostname = normalize_hostname(parsed.hostname)
 
-    if hostname not in approved_domains:
+    if not any(
+        hostname == domain or hostname.endswith("." + domain)
+        for domain in approved_domains
+    ):
         raise ValueError("This website is not on the approved source list.")
 
     return parsed
