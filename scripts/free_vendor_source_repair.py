@@ -73,7 +73,11 @@ def _recent_searches(audit_log, now):
             continue
         if stamp.tzinfo is None:
             stamp = stamp.replace(tzinfo=timezone.utc)
-        recent[idea_id] = max(recent.get(idea_id, stamp), stamp.astimezone(timezone.utc))
+        stamp = stamp.astimezone(timezone.utc)
+        retryable = event.get("retryable") is True
+        previous = recent.get(idea_id)
+        if previous is None or stamp >= previous[0]:
+            recent[idea_id] = (stamp, retryable)
     return recent
 
 
@@ -96,10 +100,12 @@ def _candidate_urls(searcher, idea, vendor_root):
     for search_query in attempts:
         for backend in SEARCH_BACKENDS:
             try:
-                results = searcher.text(
+                # DDGS may return a generator; consume it inside the try block so
+                # iteration errors are recorded as backend failures, not lost.
+                results = list(searcher.text(
                     search_query, region="us-en", safesearch="moderate",
                     max_results=8, backend=backend,
-                )
+                ) or [])
                 diagnostics.append({"backend": backend, "query": search_query, "status": "ok"})
             except Exception as error:
                 diagnostics.append({
@@ -107,7 +113,7 @@ def _candidate_urls(searcher, idea, vendor_root):
                     "status": "error", "reason": f"{type(error).__name__}: {str(error)[:160]}",
                 })
                 continue
-            for item in results if isinstance(results, list) else []:
+            for item in results:
                 if not isinstance(item, dict):
                     continue
                 raw_url = item.get("href") or item.get("url")
@@ -130,7 +136,7 @@ def _candidate_urls(searcher, idea, vendor_root):
     return selected, diagnostics
 
 
-def run_repair_batch(batch_size=20, catalog_path=CATALOG_PATH,
+def run_repair_batch(batch_size=50, catalog_path=CATALOG_PATH,
                      audit_path=AUDIT_PATH, output_path=OUTPUT_PATH,
                      searcher=None, fetcher=None, checked_at=None):
     if not isinstance(batch_size, int) or isinstance(batch_size, bool) or not 1 <= batch_size <= MAX_BATCH_SIZE:
@@ -163,8 +169,9 @@ def run_repair_batch(batch_size=20, catalog_path=CATALOG_PATH,
             continue
         last = recent.get(idea["idea_id"])
         if last:
-            cooldown = ERROR_RETRY_COOLDOWN
-            if now - last < SEARCH_COOLDOWN:
+            last_checked, was_retryable = last
+            cooldown = ERROR_RETRY_COOLDOWN if was_retryable else SEARCH_COOLDOWN
+            if now - last_checked < cooldown:
                 skipped["recent_search"] += 1
                 continue
         eligible.append((idea, roots[0]))
@@ -235,6 +242,8 @@ def run_repair_batch(batch_size=20, catalog_path=CATALOG_PATH,
             "vendor_root": root,
             "candidate_urls": urls,
             "outcome": outcome,
+            # Any unsuccessful lookup can be retried; the shorter six-hour
+            # cooldown prevents transient provider failures blocking a full week.
             "retryable": outcome != "validated",
             "failure_reasons": failures[:5],
             "search_diagnostics": diagnostics[:9],
@@ -269,7 +278,7 @@ def run_repair_batch(batch_size=20, catalog_path=CATALOG_PATH,
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--batch-size", type=int, default=20)
+    parser.add_argument("--batch-size", type=int, default=50)
     parser.add_argument("--output", default=str(OUTPUT_PATH))
     args = parser.parse_args()
     print(json.dumps(run_repair_batch(args.batch_size, output_path=args.output), indent=2))
