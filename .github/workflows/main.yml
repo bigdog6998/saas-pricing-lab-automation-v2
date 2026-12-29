@@ -496,7 +496,7 @@ jobs:
       # reusable cache for only two days and keep it out of the 90-day state artifact.
       - name: Save short-lived research cache
         if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: research-cache
           path: data/research/
@@ -505,7 +505,7 @@ jobs:
 
       - name: Save progress even when article processing fails
         if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: progress-state
           path: |
@@ -518,7 +518,7 @@ jobs:
 
       - name: Save shared Gemini usage ledger
         if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gemini-usage-state
           path: data/gemini_usage.json

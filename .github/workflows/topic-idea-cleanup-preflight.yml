@@ -28,7 +28,7 @@ jobs:
       - name: Run read-only preflight
         run: python -m scripts.audit_topic_idea_cleanup
       - name: Upload preflight report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: topic-idea-cleanup-preflight
           path: artifacts/topic_idea_cleanup_preflight.json

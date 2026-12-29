@@ -119,7 +119,7 @@ jobs:
 
       - name: Upload grounded candidate leads
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: paid-vendor-pricing-candidates
           path: artifacts/paid_vendor_pricing_candidates.json
@@ -128,7 +128,7 @@ jobs:
 
       - name: Save shared Gemini usage ledger
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gemini-usage-state
           path: data/gemini_usage.json
