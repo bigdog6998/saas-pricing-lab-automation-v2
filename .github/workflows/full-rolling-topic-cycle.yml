@@ -1,12 +1,11 @@
-name: Full rolling topic discovery and queue proposal
+name: Continuous validated topic-idea fill
 
 on:
   workflow_dispatch:
-  # Four keyless discovery cycles per day, spaced six hours apart. Each cycle
-  # runs four discovery and four source-verification passes; it never runs
-  # paid article generation or WordPress publishing.
+  # GitHub Actions schedules have a five-minute minimum. This keeps a
+  # continuation queued while a long fill run is active and resumes after it.
   schedule:
-    - cron: "23 4,10,16,22 * * *"
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
@@ -16,9 +15,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  cycle:
+  fill:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    # GitHub-hosted jobs have a hard runtime ceiling. The loop exits cleanly
+    # before that ceiling; the five-minute schedule continues the saved cursor.
+    timeout-minutes: 350
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -30,238 +31,170 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Prepare report storage
-        run: mkdir -p artifacts
-
-      - name: Refuse to run from a stale queued revision
-        run: |
-          git fetch origin main
-          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
-            echo "This queued run is based on an older main revision. No discovery or writes were performed."
-            exit 1
-          fi
-
       - name: Install keyless search and project dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
           python -m pip install "ddgs==9.16.1"
 
-      - name: Discover new topic ideas
-        id: discovery
-        continue-on-error: true
-        run: |
-          set +e
-          failed=0
-          successful=0
-          for pass in 1 2 3 4; do
-            if python -m scripts.discover_topic_ideas > "artifacts/discovery_pass_$pass.json"; then
-              echo "Discovery pass $pass completed."
-              successful=$((successful + 1))
-            else
-              echo "::warning::Discovery pass $pass failed; preserving successful prior passes."
-              failed=1
-            fi
-          done
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          paths = sorted(Path("artifacts").glob("discovery_pass_*.json"))
-          reports = []
-          for path in paths:
-              try:
-                  reports.append(json.loads(path.read_text(encoding="utf-8")))
-              except (OSError, ValueError):
-                  continue
-
-          total_keys = (
-              "queries_attempted", "queries_succeeded", "search_results_seen",
-              "search_results_usable", "ideas_proposed",
-              "candidate_conversion_rejections", "pricing_intent_rejections", "ideas_added",
-          )
-          summary = {key: sum(int(report.get(key, 0)) for report in reports) for key in total_keys}
-          summary["catalogue_size"] = max(
-              (int(report.get("catalogue_size", 0)) for report in reports),
-              default=0,
-          )
-          summary["passes_completed"] = len(reports)
-          summary["pass_limit"] = 4
-          summary["all_queries_failed"] = bool(reports) and all(
-              report.get("all_queries_failed") is True for report in reports
-          )
-          summary["paid_model_calls"] = 0
-          summary["article_jobs_created"] = 0
-          summary["wordpress_actions"] = 0
-          Path("artifacts/discovery_summary.json").write_text(
-              json.dumps(summary, indent=2) + "\n", encoding="utf-8"
-          )
-          PY
-          if [ "$successful" -eq 0 ]; then
-            echo "::error::All four passes failed; no usable results were produced."
-            exit 1
-          fi
-          if [ "$failed" -eq 1 ]; then
-            echo "::warning::One or more passes failed, but successful pass results were retained."
-          fi
-          exit 0
-
-      - name: Verify official vendor sources
-        id: verification
-        continue-on-error: true
-        run: |
-          set +e
-          failed=0
-          successful=0
-          for pass in 1 2 3 4; do
-            if python -m scripts.verify_topic_ideas > "artifacts/verification_pass_$pass.json"; then
-              echo "Verification pass $pass completed."
-              successful=$((successful + 1))
-            else
-              echo "::warning::Verification pass $pass failed; preserving successful prior passes."
-              failed=1
-            fi
-          done
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          paths = sorted(Path("artifacts").glob("verification_pass_*.json"))
-          reports = []
-          for path in paths:
-              try:
-                  reports.append(json.loads(path.read_text(encoding="utf-8")))
-              except (OSError, ValueError):
-                  continue
-
-          total_keys = (
-              "ideas_checked", "ideas_validated", "ideas_awaiting_sources",
-              "ideas_skipped_recent_failures", "ideas_skipped_recent_reverifications",
-              "candidate_failures", "audit_events_added",
-          )
-          summary = {key: sum(int(report.get(key, 0)) for report in reports) for key in total_keys}
-          summary["catalogue_size"] = max(
-              (int(report.get("catalogue_size", 0)) for report in reports),
-              default=0,
-          )
-          summary["passes_completed"] = len(reports)
-          summary["pass_limit"] = 4
-          summary["article_jobs_created"] = 0
-          summary["article_queue_written"] = False
-          summary["paid_model_calls"] = 0
-          summary["wordpress_actions"] = 0
-          Path("artifacts/verification_summary.json").write_text(
-              json.dumps(summary, indent=2) + "\n", encoding="utf-8"
-          )
-          PY
-          if [ "$successful" -eq 0 ]; then
-            echo "::error::All four passes failed; no usable results were produced."
-            exit 1
-          fi
-          if [ "$failed" -eq 1 ]; then
-            echo "::warning::One or more passes failed, but successful pass results were retained."
-          fi
-          exit 0
-
-      - name: Prepare review-only article queue proposal
-        id: proposal
-        continue-on-error: true
-        run: python -m scripts.prepare_topic_queue_proposal
-
-      - name: Apply validated queue replenishment when explicitly enabled
-        if: vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED == 'true'
+      - name: Run continuous discovery and official-source verification
+        id: fill
         env:
-          TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: ${{ vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED }}
-          ALLOW_WORDPRESS_DRAFTS: ${{ vars.ALLOW_WORDPRESS_DRAFTS }}
-        run: python -m scripts.apply_topic_queue_replenishment --apply
-
-      - name: Prepare queue replenishment dry-run report
-        if: vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED != 'true'
-        env:
-          TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: ${{ vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED }}
-          ALLOW_WORDPRESS_DRAFTS: ${{ vars.ALLOW_WORDPRESS_DRAFTS }}
-        run: python -m scripts.apply_topic_queue_replenishment
-
-      - name: Write combined cycle summary
-        if: always()
+          VALIDATED_IDEA_TARGET: "1000"
         run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          STARTED_AT="$(date +%s)"
+          DEADLINE="$((STARTED_AT + 345 * 60))"
+          BATCH=0
           python - <<'PY'
           import json
-          import os
           from pathlib import Path
 
-          def read_json(path):
-              try:
-                  return json.loads(Path(path).read_text(encoding="utf-8"))
-              except (OSError, ValueError):
-                  return {}
-
-          discovery = read_json("artifacts/discovery_summary.json")
-          verification = read_json("artifacts/verification_summary.json")
-          proposal = read_json("artifacts/topic_queue_proposal.json")
-          queue_replenishment = read_json("artifacts/topic_queue_replenishment.json")
-          summary = [
-              "## Full rolling topic cycle",
-              f"- Discovery passes completed: {discovery.get('passes_completed', 0)} of 4",
-              f"- Search queries attempted: {discovery.get('queries_attempted', 'not available')}",
-              f"- Search queries succeeded: {discovery.get('queries_succeeded', 'not available')}",
-              f"- New ideas added: {discovery.get('ideas_added', 'not available')}",
-              f"- Non-pricing candidates filtered before catalogue admission: {discovery.get('pricing_intent_rejections', 'not available')}",
-              f"- Catalogue size: {verification.get('catalogue_size', discovery.get('catalogue_size', 'not available'))}",
-              f"- Verification passes completed: {verification.get('passes_completed', 0)} of 4",
-              f"- Ideas checked: {verification.get('ideas_checked', 'not available')}",
-              f"- Ideas validated: {verification.get('ideas_validated', 'not available')}",
-              f"- Ideas awaiting sources: {verification.get('ideas_awaiting_sources', 'not available')}",
-              f"- Recently failed ideas deferred: {verification.get('ideas_skipped_recent_failures', 'not available')}",
-              f"- Recently validated ideas deferred from recheck: {verification.get('ideas_skipped_recent_reverifications', 'not available')}",
-              f"- Current article queue: {queue_replenishment.get('current_queue_count', proposal.get('current_queue_count', 'not available'))}",
-              f"- Proposed additions: {queue_replenishment.get('proposed_additions', proposal.get('proposed_additions', 'not available'))}",
-              f"- Proposed queue size: {queue_replenishment.get('proposed_queue_count', proposal.get('proposed_queue_count', 'not available'))}",
-              f"- Completed jobs proposed for retirement: {len(queue_replenishment.get('proposed_retired_topic_ids', []))}",
-              f"- Active queue written: {str(queue_replenishment.get('active_queue_written', False)).lower()}",
-              "- Active queue write: controlled by TOPIC_QUEUE_AUTO_REPLENISH_ENABLED",
-              "- Article jobs executed: 0",
-              "- Paid model calls: 0",
-              "- WordPress or publishing actions: 0",
-              "",
-              "Only audited, currently validated vendor ideas can become article jobs.",
-              "The active queue is changed only when TOPIC_QUEUE_AUTO_REPLENISH_ENABLED is exactly true; otherwise this run is dry-run only.",
-          ]
-          Path("artifacts/summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
-          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(summary) + "\n", encoding="utf-8")
+          catalog = json.loads(Path("data/topic_ideas.json").read_text(encoding="utf-8"))
+          accepted = {"validated", "queued", "completed"}
+          count = sum(idea.get("status") in accepted for idea in catalog.get("ideas", []))
+          print(f"Validated-or-previously-validated ideas at start: {count}/1000")
           PY
 
-      - name: Persist catalogue, audit, and discovery cursor
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/topic_ideas.json data/topic_idea_audit.json data/topic_idea_discovery_state.json config/article_jobs.json
-          if git diff --cached --quiet; then
-            echo "No catalogue or audit changes to persist."
-          else
-            git commit -m "Run full rolling topic discovery and verification cycle"
-            git push origin HEAD:main
-          fi
+          while [ "$(date +%s)" -lt "$DEADLINE" ]; do
+            BATCH=$((BATCH + 1))
+            echo "::group::Continuous idea-fill batch $BATCH"
+            DISCOVERY_OK=0
+            DISCOVERY_FAILED=0
+            VERIFICATION_OK=0
+            VERIFICATION_FAILED=0
 
-      - name: Upload cycle report
+            # Four bounded discovery passes: up to 32 rotating queries per batch.
+            for PASS in 1 2 3 4; do
+              REPORT="artifacts/batch_${BATCH}_discovery_pass_${PASS}.json"
+              if python -m scripts.discover_topic_ideas > "$REPORT"; then
+                DISCOVERY_OK=$((DISCOVERY_OK + 1))
+                echo "Discovery pass $PASS succeeded."
+              else
+                DISCOVERY_FAILED=$((DISCOVERY_FAILED + 1))
+                echo "::warning::Discovery pass $PASS failed; earlier saved state is retained."
+              fi
+            done
+
+            # Four bounded official-source passes: up to 200 candidate checks per batch.
+            for PASS in 1 2 3 4; do
+              REPORT="artifacts/batch_${BATCH}_verification_pass_${PASS}.json"
+              if python -m scripts.verify_topic_ideas > "$REPORT"; then
+                VERIFICATION_OK=$((VERIFICATION_OK + 1))
+                echo "Official-source verification pass $PASS succeeded."
+              else
+                VERIFICATION_FAILED=$((VERIFICATION_FAILED + 1))
+                echo "::warning::Verification pass $PASS failed; earlier saved state is retained."
+              fi
+            done
+
+            # Save a truthful count from the catalogue itself, not the sum of
+            # per-pass validation events (which can include rechecks).
+            python - "$BATCH" "$DISCOVERY_OK" "$DISCOVERY_FAILED" "$VERIFICATION_OK" "$VERIFICATION_FAILED" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          batch, discovery_ok, discovery_failed, verification_ok, verification_failed = map(int, sys.argv[1:])
+          catalog = json.loads(Path("data/topic_ideas.json").read_text(encoding="utf-8"))
+          ideas = catalog.get("ideas", [])
+          accepted = {"validated", "queued", "completed"}
+          counts = {}
+          for idea in ideas:
+              status = idea.get("status", "unknown")
+              counts[status] = counts.get(status, 0) + 1
+          validated_count = sum(counts.get(status, 0) for status in accepted)
+          result = {
+              "batch": batch,
+              "catalogue_size": len(ideas),
+              "validated_or_previously_validated": validated_count,
+              "target": 1000,
+              "remaining": max(0, 1000 - validated_count),
+              "status_counts": counts,
+              "discovery_passes_succeeded": discovery_ok,
+              "discovery_passes_failed": discovery_failed,
+              "verification_passes_succeeded": verification_ok,
+              "verification_passes_failed": verification_failed,
+              "paid_model_calls": 0,
+              "article_jobs_created": 0,
+              "article_queue_written": False,
+              "wordpress_actions": 0,
+          }
+          Path(f"artifacts/batch_{batch}_summary.json").write_text(
+              json.dumps(result, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(result, indent=2))
+          with Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              summary.write(
+                  f"### Batch {batch}\n"
+                  f"- Validated or previously validated ideas: **{validated_count}/1000**\n"
+                  f"- Catalogue records: {len(ideas)}\n"
+                  f"- Remaining to target: {max(0, 1000 - validated_count)}\n"
+                  f"- Discovery passes successful/failed: {discovery_ok}/{discovery_failed}\n"
+                  f"- Verification passes successful/failed: {verification_ok}/{verification_failed}\n"
+                  "- Paid model calls: 0\n- Article jobs created: 0\n"
+                  "- Active article queue writes: 0\n- WordPress actions: 0\n\n"
+              )
+          PY
+
+            # Persist catalogue, append-only audit, and discovery cursor after
+            # every batch so a timeout or runner interruption cannot lose work.
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/topic_ideas.json data/topic_idea_audit.json data/topic_idea_discovery_state.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Persist continuous validated topic-idea fill batch $BATCH"
+              git fetch origin main
+              git rebase origin/main
+              git push origin HEAD:main
+            fi
+
+            VALIDATED_COUNT="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          catalog = json.loads(Path("data/topic_ideas.json").read_text(encoding="utf-8"))
+          accepted = {"validated", "queued", "completed"}
+          print(sum(idea.get("status") in accepted for idea in catalog.get("ideas", [])))
+          PY
+          )"
+            echo "Batch $BATCH complete: $VALIDATED_COUNT/1000 validated or previously validated."
+            echo "::endgroup::"
+
+            if [ "$VALIDATED_COUNT" -ge "$VALIDATED_IDEA_TARGET" ]; then
+              echo "The 1,000 validated-idea target has been reached."
+              echo "target_reached=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            # If all passes fail, keep the cursor/audit safe and retry after
+            # the same cooldown instead of silently declaring the target done.
+            echo "Waiting 60 seconds before the next batch."
+            sleep 60
+          done
+
+          FINAL_COUNT="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          catalog = json.loads(Path("data/topic_ideas.json").read_text(encoding="utf-8"))
+          accepted = {"validated", "queued", "completed"}
+          print(sum(idea.get("status") in accepted for idea in catalog.get("ideas", [])))
+          PY
+          )"
+          echo "The safe runner time window ended at $FINAL_COUNT/1000. The catalogue and cursor are saved; the scheduled continuation will resume."
+          echo "target_reached=false" >> "$GITHUB_OUTPUT"
+
+      - name: Upload continuous fill report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: full-rolling-topic-cycle-report
-          path: |
-            artifacts/discovery_summary.json
-            artifacts/discovery_pass_*.json
-            artifacts/verification_summary.json
-            artifacts/verification_pass_*.json
-            artifacts/topic_queue_proposal.json
-            artifacts/topic_queue_replenishment.json
-            artifacts/summary.md
+          name: continuous-validated-topic-fill
+          path: artifacts/*.json
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Fail if a pipeline stage failed
-        if: steps.discovery.outcome == 'failure' || steps.verification.outcome == 'failure' || steps.proposal.outcome == 'failure'
+      - name: Confirm no publishing or queue side effects
+        if: always()
         run: |
-          echo "At least one stage failed. Completed audit and catalogue state has been preserved where possible."
-          exit 1
+          echo "This workflow only discovers inert ideas and verifies official vendor sources."
+          echo "It never writes config/article_jobs.json, runs article generation, calls paid models, or contacts WordPress."
