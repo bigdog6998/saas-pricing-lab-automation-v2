@@ -260,58 +260,62 @@ def _progress_accounting(jobs, progress_path, articles_passing_review):
     }
 
 
-def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH, skipped_topic_ids=None):
+def _collect_reviewed_article(job, progress_path=PROGRESS_PATH):
+    """Return one article only after its saved evidence and quality report revalidate."""
+    record = get_topic_progress(job["topic_id"], progress_path)
+    if not isinstance(record, dict) or record.get("status") != "completed":
+        raise RuntimeError(f"Topic {job['topic_id']} has not completed the article quality pipeline.")
+    checkpoint = record.get("checkpoint_data")
+    if not isinstance(checkpoint, dict) or not job_runner._job_inputs_match(job, checkpoint):
+        raise RuntimeError(f"Topic {job['topic_id']} does not match the current approved queue inputs.")
+    article_record = checkpoint.get("article")
+    quality = checkpoint.get("quality")
+    if (
+        not isinstance(article_record, dict)
+        or article_record.get("title") != job["title"]
+        or not isinstance(article_record.get("article"), str)
+        or not isinstance(quality, dict)
+        or quality.get("passed") is not True
+    ):
+        raise RuntimeError(f"Topic {job['topic_id']} is missing its approved article or passing quality report.")
+    contract = build_pipeline_contract(
+        job["title"],
+        job["research_prompt"],
+        job.get("word_target", DEFAULT_WORD_TARGET),
+    )
+    digest = hashlib.sha256(
+        article_record["title"].encode("utf-8")
+        + b"\\0"
+        + article_record["article"].encode("utf-8")
+    ).hexdigest()
+    validate_quality_result(
+        quality,
+        expected_contract_id=contract["contract_id"],
+        expected_article_sha256=digest,
+    )
+    return {
+        "topic_id": job["topic_id"],
+        "title": article_record["title"],
+        "article": article_record,
+        "quality": quality,
+        "pipeline_contract": contract,
+        "approved_for_review": True,
+        "article_sha256": digest,
+    }
+
+
+def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH, skipped_topic_ids=None, target=TARGET_ARTICLES):
     articles = []
     skipped = set(skipped_topic_ids or ())
     for job in jobs:
-        if len(articles) >= TARGET_ARTICLES:
+        if len(articles) >= target:
             break
         if job["topic_id"] in skipped:
             continue
-        record = get_topic_progress(job["topic_id"], progress_path)
-        if not isinstance(record, dict) or record.get("status") != "completed":
-            raise RuntimeError(f"Topic {job['topic_id']} has not completed the article quality pipeline.")
-        checkpoint = record.get("checkpoint_data")
-        if not isinstance(checkpoint, dict) or not job_runner._job_inputs_match(job, checkpoint):
-            raise RuntimeError(f"Topic {job['topic_id']} does not match the current approved queue inputs.")
-        article_record = checkpoint.get("article")
-        quality = checkpoint.get("quality")
-        if (
-            not isinstance(article_record, dict)
-            or article_record.get("title") != job["title"]
-            or not isinstance(article_record.get("article"), str)
-            or not isinstance(quality, dict)
-            or quality.get("passed") is not True
-        ):
-            raise RuntimeError(f"Topic {job['topic_id']} is missing its approved article or passing quality report.")
-        contract = build_pipeline_contract(
-            job["title"],
-            job["research_prompt"],
-            job.get("word_target", DEFAULT_WORD_TARGET),
-        )
-        digest = hashlib.sha256(
-            article_record["title"].encode("utf-8")
-            + b"\0"
-            + article_record["article"].encode("utf-8")
-        ).hexdigest()
-        validate_quality_result(
-            quality,
-            expected_contract_id=contract["contract_id"],
-            expected_article_sha256=digest,
-        )
-        articles.append({
-            "topic_id": job["topic_id"],
-            "title": article_record["title"],
-            "article": article_record,
-            "quality": quality,
-            "pipeline_contract": contract,
-            "approved_for_review": True,
-            "article_sha256": digest,
-        })
+        articles.append(_collect_reviewed_article(job, progress_path))
     if len({item["topic_id"] for item in articles}) != len(articles):
         raise RuntimeError("Reviewed articles contain duplicate topic IDs.")
-    # Keep the 120-article release cap even when the idea queue has 1000 entries.
-    return articles[:TARGET_ARTICLES]
+    return articles[:target]
 
 
 def _load_or_create_calendar(articles, schedule_path=DEFAULT_SCHEDULE_PATH, now=None):
