@@ -266,10 +266,8 @@ def generate_one_article(
         raise RuntimeError("The existing GEMINI_API_KEY repository secret is required.")
     # Keep both stages on Flash-Lite by default. Do not silently fall back
     # to a larger model: the low-cost path must remain predictable.
-    primary_model = os.getenv("GEMINI_LEAN_MODEL", "gemini-3.5-flash-lite").strip()
+    primary_model = "gemini-3.5-flash-lite"
     fallback_model = primary_model
-    if not primary_model:
-        raise ValueError("Gemini Flash-Lite model configuration is invalid.")
 
     client = genai.Client(api_key=key.strip(), http_options=gemini_http_options())
     try:
