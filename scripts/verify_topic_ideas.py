@@ -180,6 +180,15 @@ def _eligible_ideas(catalog, last_checked, now):
     return eligible, skipped_recent_failures, skipped_recent_reverifications
 
 
+def _report_has_retryable_failures(report):
+    """Unknown or explicitly transient failures must not demote validated ideas."""
+    failures = report.get("failures", [])
+    return any(
+        not isinstance(failure, dict) or failure.get("retryable", True) is True
+        for failure in failures
+    )
+
+
 def run_verification_pass(
     catalog_path=CATALOG_PATH,
     audit_path=AUDIT_PATH,
@@ -251,20 +260,32 @@ def run_verification_pass(
             validated += 1
         else:
             rejected_candidates += len(report["failures"])
+            retryable_failure = _report_has_retryable_failures(report)
             if idea["status"] in {"proposed", "held", "validated"}:
-                next_status = "held" if idea["status"] == "validated" else "needs_sources"
-                catalog, transition_event = transition_idea_status(
-                    catalog, idea["idea_id"], next_status,
-                    "Previous source check did not meet the current authoritative vendor-source policy.",
-                    stamp,
-                )
-                events.append(transition_event)
+                # A timeout, DNS failure, rate limit, or unknown fetch error is
+                # not evidence that a previously validated idea became invalid.
+                preserve_validated = idea["status"] == "validated" and retryable_failure
+                if not preserve_validated:
+                    next_status = "held" if idea["status"] == "validated" else "needs_sources"
+                    catalog, transition_event = transition_idea_status(
+                        catalog, idea["idea_id"], next_status,
+                        "Previous source check did not meet the current authoritative vendor-source policy.",
+                        stamp,
+                    )
+                    events.append(transition_event)
             awaiting_sources += 1
             events.append({
                 "event_type": "idea_source_verification_failed",
                 "idea_id": idea["idea_id"],
                 "checked_at": stamp,
                 "failures": report["failures"][:10],
+                "retryable_failures": sum(
+                    1 for failure in report["failures"]
+                    if isinstance(failure, dict) and failure.get("retryable", True)
+                ),
+                "status_preserved_after_retryable_failure": (
+                    idea["status"] == "validated" and retryable_failure
+                ),
             })
 
     save_catalog(catalog, catalog_path)
