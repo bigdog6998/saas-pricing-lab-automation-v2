@@ -107,9 +107,12 @@ def test_generate_one_article_uses_two_model_calls_and_fetches_official_page(mon
     }
     article = _article(topic["title"])
     calls = []
+    model_pairs = []
+    monkeypatch.setenv("GEMINI_LEAN_MODEL", "gemini-3.8-flash")
 
     def fake_generate(client, prompt, primary_model, fallback_model):
         calls.append(prompt)
+        model_pairs.append((primary_model, fallback_model))
         if len(calls) == 1:
             return json.dumps(topic), "test-flash"
         return article, "test-flash"
@@ -133,6 +136,10 @@ def test_generate_one_article_uses_two_model_calls_and_fetches_official_page(mon
         api_key="test-key",
     )
     assert len(calls) == 2
+    assert model_pairs == [
+        ("gemini-3.5-flash-lite", "gemini-3.5-flash-lite"),
+        ("gemini-3.5-flash-lite", "gemini-3.5-flash-lite"),
+    ]
     assert result["model_stages"] == 2
     assert result["maximum_api_attempts"] == 6
     assert result["quality"]["passed"] is True
