@@ -64,11 +64,11 @@ def test_topic_cycle_tolerates_partial_pass_failures_but_not_total_outage():
         ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml"
     ).read_text(encoding="utf-8")
 
-    # Each phase counts successful passes. Partial provider/search outages are
-    # warnings; zero successful passes remains a hard failure.
+    # Discovery counts successful search passes. Verification is one bounded
+    # batch and fails explicitly when it checks zero ideas.
     assert workflow.count("successful=0") == 1
     assert workflow.count('if [ "$successful" -eq 0 ]; then') == 1
-    assert workflow.count('echo "::warning::One or more passes failed') == 2
+    assert workflow.count('echo "::warning::One or more passes failed') == 1
     assert workflow.count('echo "::error::All four passes failed') == 0
     assert workflow.count('echo "::error::All eight passes failed') == 1
     assert "Verification checked zero ideas" in workflow
