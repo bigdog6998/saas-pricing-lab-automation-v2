@@ -259,3 +259,55 @@ def test_discovery_rejects_concatenated_titles_but_keeps_normal_brand_suffixes()
 
     assert len(ideas) == 1
     assert ideas[0]["title"] == "Gainsight Pricing | Customer Success Software | Gainsight"
+
+
+
+def test_parallel_search_uses_isolated_clients_and_preserves_query_order(tmp_path):
+    from scripts.discover_topic_ideas import (
+        MAX_PARALLEL_SEARCH_WORKERS,
+        run_discovery_batch,
+    )
+
+    created = []
+
+    def searcher_factory():
+        client_id = len(created)
+        created.append(client_id)
+
+        def search(query):
+            return [{
+                "title": f"Vendor {query} pricing",
+                "href": f"https://{client_id}.example/pricing",
+            }]
+
+        return search
+
+    seeds = {
+        "version": 1,
+        "categories": [{"id": "cloud", "queries": [
+            "first pricing", "second pricing", "third pricing", "fourth pricing",
+            "fifth pricing", "sixth pricing", "seventh pricing", "eighth pricing",
+        ]}],
+    }
+    result = run_discovery_batch(
+        searcher=None,
+        searcher_factory=searcher_factory,
+        seeds=seeds,
+        catalog_path=tmp_path / "ideas.json",
+        audit_path=tmp_path / "audit.json",
+        state_path=tmp_path / "state.json",
+        discovered_at="2026-12-28T00:00:00Z",
+    )
+
+    assert MAX_PARALLEL_SEARCH_WORKERS == 4
+    assert len(created) == 8
+    assert result["queries_attempted"] == 8
+    assert result["queries_succeeded"] == 8
+    assert result["search_results_seen"] == 8
+    assert result["ideas_proposed"] == 8
+    # The deterministic result order follows the original query order even
+    # though independent search tasks may complete in a different order.
+    saved = json.loads((tmp_path / "ideas.json").read_text())
+    assert [idea["title"] for idea in saved["ideas"]] == [
+        f"Vendor {query} pricing" for query in seeds["categories"][0]["queries"]
+    ]
