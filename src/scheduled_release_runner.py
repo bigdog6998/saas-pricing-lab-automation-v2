@@ -21,6 +21,7 @@ from .scheduled_release_calendar import (
     append_release_article,
     build_release_calendar,
     confirm_slot_scheduled,
+    move_pending_slots_forward,
     validate_release_calendar,
 )
 from .topic_manager import load_topics
@@ -530,6 +531,21 @@ def run_scheduled_release(
                     return
                 if slot["status"] != "pending":
                     raise RuntimeError("The saved release slot has an unsupported state.")
+                shifted_manifest = move_pending_slots_forward(
+                    manifest,
+                    job["topic_id"],
+                    now=now or datetime.now(timezone.utc),
+                )
+                if shifted_manifest is not manifest:
+                    manifest = save_release_calendar(
+                        shifted_manifest,
+                        schedule_path,
+                        expected_revision=manifest["revision"],
+                    )
+                    slot = next(
+                        item for item in manifest["slots"]
+                        if item["topic_id"] == job["topic_id"]
+                    )
             else:
                 if manifest["slot_count"] >= target_articles:
                     raise RuntimeError("The run target is already represented in the release calendar.")
