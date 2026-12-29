@@ -20102,6 +20102,21 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshdesk-pricing-free-vs-paid-detailed-comparison-22d9cbc5b7e9",
+      "title": "Freshdesk Pricing | Free vs Paid | Detailed Comparison",
+      "primary_keyword": "freshdesk pricing free vs paid detailed comparison",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T21:02:01.005279+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/freshdesk/free-vs-paid-full-comparison/"
+      ],
+      "official_source_urls": [
+        "https://www.freshworks.com/freshdesk/free-vs-paid-full-comparison/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
