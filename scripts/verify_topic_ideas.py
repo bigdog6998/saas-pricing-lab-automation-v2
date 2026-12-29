@@ -113,6 +113,13 @@ def _last_idea_check_times(audit_log):
             "idea_source_verification_failed",
             "idea_source_reverification_passed",
         }:
+            # A retryable failure that left a validated record unchanged must
+            # not start its 30-day successful-validation cooldown.
+            if (
+                event.get("event_type") == "idea_source_verification_failed"
+                and event.get("status_preserved_after_retryable_failure") is True
+            ):
+                continue
             timestamp = _parse_timestamp(event.get("checked_at"))
         elif (
             event.get("event_type") == "idea_status_transition"
