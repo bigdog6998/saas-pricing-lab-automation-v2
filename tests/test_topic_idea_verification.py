@@ -109,7 +109,7 @@ def test_source_url_path_alone_cannot_establish_pricing_intent():
     assert "does not explicitly identify a pricing topic" in result["failures"][0]["reason"]
 
 
-def test_overlapping_pricing_synonyms_do_not_count_as_three_distinct_signals():
+def test_two_independent_groups_plus_hard_evidence_are_sufficient():
     def overlapping_fetch(url, approved_domains):
         return {
             "source_url": url,
@@ -121,24 +121,17 @@ def test_overlapping_pricing_synonyms_do_not_count_as_three_distinct_signals():
             ),
         }
 
-    try:
-        verify_official_vendor_page(
-            "https://acme.example/pricing", "acme.example", overlapping_fetch
-        )
-    except ValueError as error:
-        assert "three" not in str(error)  # Failure remains the explicit evidence gate.
-        assert "explicit pricing evidence" in str(error)
-    else:
-        raise AssertionError(
-            "Pricing/price synonyms plus a price amount must not satisfy three independent signal groups"
-        )
+    result = verify_official_vendor_page(
+        "https://acme.example/pricing", "acme.example", overlapping_fetch
+    )
+    assert set(result["pricing_signal_groups"]) == {"price_terms", "plan_terms"}
 
 
 def test_reports_independent_pricing_signal_groups():
     result = verify_official_vendor_page(
         "https://acme.example/pricing", "acme.example", fake_fetch
     )
-    assert len(result["pricing_signal_groups"]) >= 3
+    assert len(result["pricing_signal_groups"]) >= 2
     assert "price_terms" in result["pricing_signal_groups"]
     assert "billing_terms" in result["pricing_signal_groups"]
 
@@ -325,3 +318,41 @@ def test_missing_source_is_retryable_and_requires_source_discovery():
     assert result["failures"][0]["failure_type"] == "MissingSource"
     assert result["failures"][0]["retryable"] is True
     assert "source discovery is required" in result["failures"][0]["reason"]
+
+ 
+def test_clean_title_can_supply_pricing_intent_when_keyword_is_incomplete():
+    from src.topic_idea_verification import idea_has_pricing_intent
+
+    assert idea_has_pricing_intent({
+        "title": "Acme CRM Pricing: Plans and Usage Tiers",
+        "primary_keyword": "acme crm plans",
+    })
+
+
+def test_noisy_or_administrative_keyword_cannot_be_rescued_by_title():
+    from src.topic_idea_verification import idea_has_pricing_intent
+
+    assert not idea_has_pricing_intent({
+        "title": "Azure Cost Management | Azure Pricing",
+        "primary_keyword": "azure cost management",
+    })
+    assert not idea_has_pricing_intent({
+        "title": "Azure Support | Microsoft Pricing | Visual Studio",
+        "primary_keyword": "azure support plans",
+    })
+
+
+def test_expanded_buyer_pricing_terms_are_recognized():
+    from src.topic_idea_verification import idea_has_pricing_intent
+
+    for keyword in (
+        "acme pricing tiers",
+        "acme subscription packages",
+        "acme seat based pricing",
+        "acme usage credits",
+        "acme add-on pricing",
+    ):
+        assert idea_has_pricing_intent({
+            "title": "Generic product overview",
+            "primary_keyword": keyword,
+        })

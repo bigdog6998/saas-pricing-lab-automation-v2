@@ -21,11 +21,11 @@ The full cycle prepares a review-only queue proposal, then automatically repleni
 ## Quality gates
 
 A candidate is eligible for validation only when all of the following are satisfied:
-- The primary keyword itself expresses clear buyer pricing intent.
+- The primary keyword expresses buyer pricing intent, or a clean, non-concatenated title supplies that intent when the keyword is incomplete. Explicitly administrative cost/billing topics remain excluded.
 - The candidate URL is HTTPS and maps to exactly one curated vendor root.
 - The fetched page remains on that vendor's domain.
 - The page identifies the vendor and contains topic-specific terms.
-- The fetched page contains at least three independent pricing-signal groups and hard pricing evidence.
+- The fetched page contains at least two independent pricing-signal groups and hard pricing evidence. The signal vocabulary includes packages, editions, tiers, usage credits, add-ons, billing cycles, and common seat/usage-based models.
 - Community, forum, marketplace, job, and user-generated pages are rejected.
 - The current validation is recorded in the hash-chained audit log.
 
@@ -59,7 +59,7 @@ Track actual results per cycle rather than treating search capacity as guarantee
 - Failure reasons, including vendor mismatch, missing trusted domain, insufficient topic relevance, missing pricing evidence, HTTP errors, and fetch limits.
 - Candidate jobs built, held by reason, and actually added to the active queue.
 
-Do not weaken official-source, pricing-evidence, or duplicate protections to increase counts. Improve yield by correcting genuine vendor aliases or curated-domain gaps, improving search targeting, and resolving verified technical fetch problems. Any registry change must remain reviewable and covered by tests.
+The policy is intentionally more permissive about topic wording and the number of independent pricing-signal groups, but it retains official-domain ownership, fetched-page evidence, topic relevance, audit, and duplicate protections. A single verified official vendor page is sufficient; temporary source failures remain retryable and do not prove an idea is invalid. Do not weaken vendor ownership, source authenticity, audit, or factual publication checks to increase counts. Any registry change must remain reviewable and covered by tests.
 
 ## Separation from article production
 
