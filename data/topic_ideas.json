@@ -4171,12 +4171,14 @@
       "primary_keyword": "how billing works in descript descript help center",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:48:03.638099+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.descript.com/billing-payments-plans/overview"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.descript.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "youtube-sponsorship-rates-how-to-price-brand-deals-descriptmarketing-s-7d3cad00a273",
@@ -4760,12 +4762,14 @@
       "primary_keyword": "is there free trial available digitalocean",
       "category": "cloud-infrastructure",
       "discovered_at": "2026-12-26T06:55:31.083612+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.digitalocean.com/community/questions/is-there-free-trial-available"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.digitalocean.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "container-registry-pricing-digitalocean-documentation-38436f51b91a",
@@ -4801,12 +4805,14 @@
       "primary_keyword": "bandwidth calculator digitaloceanbackups pricing digitalocean documentationbackups pricing digitaloceandroplet pricing d",
       "category": "cloud-infrastructure",
       "discovered_at": "2026-12-26T06:55:31.083612+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.digitalocean.com/community/tools/bandwidth"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.digitalocean.com/platform/billing/bandwidth/"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "backups-pricing-digitalocean-documentation-cac545b0f1d8",
@@ -6615,12 +6621,14 @@
       "primary_keyword": "cloudflare pages limits free plan",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://community.cloudflare.com/t/cloudflare-pages-limits-free-plan/431961"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://developers.cloudflare.com/pages/platform/limits/"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "pro-plan-overview-features-pricing-cloudflare-22f84eda047a",
@@ -7620,12 +7628,14 @@
       "primary_keyword": "hubspot credits pricing usage and spend limits",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-28T11:59:02.727860+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.hubspot.com/products/artificial-intelligence/credits"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://legal.hubspot.com/hubspot-product-and-services-catalog"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "zoho-expense-management-pricing-25b7edaacb63",
@@ -7676,12 +7686,14 @@
       "primary_keyword": "twilio sendgrid email pricing",
       "category": "marketing",
       "discovered_at": "2026-12-28T11:59:09.232928+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://twilio.com/en-us/sendgrid/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.twilio.com/en-us/products/email-api/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "adobe-acrobat-business-pricing-2177eefb7802",
@@ -7959,12 +7971,14 @@
       "primary_keyword": "model usage based pricing stripe documentation",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T12:00:14.144769+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.stripe.com/billing/subscriptions/usage-based-legacy/pricing-models"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.stripe.com/billing/subscriptions/usage-based"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "tiered-volume-and-stairstep-pricing-recurly-documentation-d41a3f304df0",
@@ -8084,12 +8098,14 @@
       "primary_keyword": "monthly tracked users mtus billing guide amplitude docsamplitudeproduct analyticsamplitude brings full power",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T12:00:14.144769+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.amplitude.com/docs/admin/billing-use/mtu-guide"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://amplitude.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "cost-billing-snowflake-documentation-bec84764da26",
@@ -8458,12 +8474,14 @@
       "primary_keyword": "aws pricing calculator pricing amazon web services",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T12:05:40.780109+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://aws.amazon.com/aws-cost-management/aws-pricing-calculator/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.aws.amazon.com/cost-management/latest/userguide/pricing-calculator.html"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "aws-pricing-calculator-documentation-066ff06bde08",
@@ -8641,12 +8659,14 @@
       "primary_keyword": "tokens and characters and pricing api openai developer",
       "category": "ai-software",
       "discovered_at": "2026-12-28T12:05:40.780109+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://community.openai.com/t/tokens-and-characters-and-pricing/742957"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://openai.com/business/pricing/#api"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "codex-now-offers-pay-as-you-go-pricing-for-teams-openai-7edb6706e625",
@@ -9073,12 +9093,14 @@
       "primary_keyword": "how to use the azure pricing calculator effectively a step",
       "category": "industry-specific",
       "discovered_at": "2026-12-28T12:05:55.116719+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://techcommunity.microsoft.com/discussions/azure/how-to-use-the-azure-pricing-calculator-effectively-–-a-step-by‐step-guide/4469351"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/calculator/"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "microsoft-365-enterprise-compare-plans-and-pricing-53e20338bd86",
@@ -9289,12 +9311,14 @@
       "primary_keyword": "introducing volume based pricing airbyteairbyte cost estimatorjsonldecoder airbyte docsnotion handbook airbyte commilvus",
       "category": "data-integration",
       "discovered_at": "2026-12-28T12:26:48.489799+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://airbyte.com/blog/introducing-volume-based-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://airbyte.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "airbyte-cost-estimator-642949e0f464",
@@ -9678,12 +9702,14 @@
       "primary_keyword": "billing and usage workato docs",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-28T19:17:50.415418+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.workato.com/en/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.workato.com/en/pricing/self-service/self-service.html"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "workato-capped-recipes-predictable-pricing-for-integration-b6ea9dda2ab3",
@@ -9719,12 +9745,14 @@
       "primary_keyword": "regarding free plan mau vs users auth0 community",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-28T19:17:50.415418+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://community.auth0.com/t/regarding-free-plan-mau-vs-users/152282"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://auth0.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "clarifying-our-pricing-cursor-84dad622dee2",
@@ -9786,12 +9814,14 @@
       "primary_keyword": "introducing effort based pricing for replit agent",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-28T19:17:50.415418+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://replit.com/blog/effort-based-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://replit.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "pricing-calculator-github-cd8e5d78ea49",
@@ -10144,12 +10174,14 @@
       "primary_keyword": "zoho pagesense free plan feature availability limits",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-28T19:18:14.154779+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.zoho.com/portal/en/kb/pagesense/get-started-with-zoho-pagesense/plans-pricing/articles/free-plan-feature-limits-capabilities"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.zoho.com/pagesense/pricing.html"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "pricing-plans-zoho-billing-7cfbd8f97ed1",
@@ -10185,12 +10217,14 @@
       "primary_keyword": "zendesk sales pricing plans starting from just 19 an agent",
       "category": "customer-support",
       "discovered_at": "2026-12-28T19:21:10.536820+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.zendesk.com/pricing/sales/?signup_source=landing-microsoft-crm-vs-microsoft-dynamics"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.zendesk.com/sell/"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "gusto-pricing-plans-fees-2026-how-much-does-gusto-cost-f8d10ae5c043",
@@ -10345,12 +10379,14 @@
       "primary_keyword": "microsoft entra licensing microsoft entra microsoft learn",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T19:21:42.543666+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/entra/fundamentals/licensing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.microsoft.com/en-us/security/microsoft-entra-pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "external-id-pricing-microsoft-entra-external-id-03904a5a6470",
@@ -10986,12 +11022,14 @@
       "primary_keyword": "understanding how twilio s pricing works twilio help center",
       "category": "marketing",
       "discovered_at": "2026-12-28T19:41:17.347134+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.twilio.com/articles/223183228-How-Does-Twilio-s-Pricing-Work"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.twilio.com/en-us/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "pro-plan-price-and-feature-updates-twilio-9d0cc783dc13",
@@ -11055,12 +11093,14 @@
       "primary_keyword": "klaviyo advanced pricing what s included and how it s priced",
       "category": "marketing",
       "discovered_at": "2026-12-28T19:41:17.347134+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.klaviyo.com/products/advanced-cdp/pricing-guide"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.klaviyo.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "zendesk-s-2023-pricing-update-what-you-need-to-know-8b6b2c28d17c",
@@ -11314,12 +11354,14 @@
       "primary_keyword": "upgrade from the free plan to a paid plan mural",
       "category": "work-management",
       "discovered_at": "2026-12-28T19:41:32.525052+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://support.mural.co/s/article/upgrade-from-the-free-plan-to-a-paid-plan"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.mural.co/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "luma-elevate-service-plan-program-terms-archive-mural-c68a842af03c",
@@ -11517,12 +11559,14 @@
       "primary_keyword": "new relic cost breakdown how to estimate your bill and pick",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T19:41:40.324789+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://newrelic.com/info/blog/decision-guide/new-relic-cost-breakdown-how-to-estimate-your-bill-and-pick-the-right-plan"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://newrelic.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "model-serving-pricing-databricks-c85c0c1c1e23",
@@ -11988,12 +12032,14 @@
       "primary_keyword": "enterprise capacity based pricing at airbyte",
       "category": "data-integration",
       "discovered_at": "2026-12-28T19:45:28.606253+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://airbyte.com/blog/introducing-capacity-based-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://airbyte.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "ibm-db2-pricing-2026-plans-tiers-costs-explained-6f6579510e51",
@@ -12042,12 +12088,14 @@
       "primary_keyword": "how talentlms subscription plans work",
       "category": "learning-management",
       "discovered_at": "2026-12-28T19:45:47.918741+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.talentlms.com/hc/en-us/articles/9652402239516-How-TalentLMS-subscription-plans-work"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.talentlms.com/prices"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "set-your-product-pricing-guide-thinkific-a43b3d604e56",
@@ -12202,12 +12250,14 @@
       "primary_keyword": "auth0 flexible pricing and feature add on auth0 community",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-28T19:48:04.323466+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://community.auth0.com/t/auth0-flexible-pricing-and-feature-add-on/182063"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://auth0.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "pricing-megathread-and-q-a-release-discussions-grok-bef24e6b0e47",
@@ -12241,12 +12291,14 @@
       "primary_keyword": "effort based pricing recap replit",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-28T19:48:04.323466+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://replit.com/blog/effort-based-pricing-recap"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://replit.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "richpanel-pricing-2026-plans-portal-fees-real-costs-06c1dc4ba51f",
@@ -12267,12 +12319,14 @@
       "primary_keyword": "help scout pricing how much does it really cost gorgias",
       "category": "support-tools",
       "discovered_at": "2026-12-28T19:48:04.323466+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.gorgias.com/blog/help-scout-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.helpscout.com/pricing/"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "how-much-does-zendesk-really-cost-in-2026-kustomer-ceafbedec0b9",
@@ -12334,12 +12388,14 @@
       "primary_keyword": "billing revenue management developer guide salesforce",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-28T19:48:25.728957+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://developer.salesforce.com/docs/revenue/revenue-management/guide/billing-overview.html"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.salesforce.com/sales/revenue-lifecycle-management/pricing/?bc=OTH"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "best-practices-for-managing-recurring-billing-bf3b0db75e44",
@@ -12442,12 +12498,14 @@
       "primary_keyword": "account billing upgrade activecampaign help center",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-28T19:48:34.432023+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.activecampaign.com/hc/en-us/sections/204120818-Account-Billing-Upgrade"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.activecampaign.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "monthly-billing-automation-zapier-4d0e3548bb43",
@@ -12481,12 +12539,14 @@
       "primary_keyword": "send renewal emails in gmail for updated zoho billing renewals",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-28T19:48:34.432023+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://zapier.com/apps/gmail/integrations/zoho-billing/1243569/send-renewal-emails-in-gmail-for-updated-zoho-billing-renewals"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.zoho.com/us/billing/pricing/"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "monthly-and-annual-billing-periods-and-when-to-use-what-4d83ffe0734b",
@@ -12654,12 +12714,14 @@
       "primary_keyword": "billing active profiles vs recipients a month klaviyo",
       "category": "marketing",
       "discovered_at": "2026-12-28T19:48:34.432023+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://community.klaviyo.com/marketing-30/billing-active-profiles-vs-recipients-a-month-1231"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.klaviyo.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "sample-article-monthly-vs-annual-billing-rigol-6bdf2e9a3b40",
@@ -12907,12 +12969,14 @@
       "primary_keyword": "new relic pricing free tier 100gb monthly data ingest",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T20:07:16.671128+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://newrelic.com/info/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://newrelic.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "apollo-sales-intelligence-pricing-da98df6d084a",
@@ -12963,12 +13027,14 @@
       "primary_keyword": "m2m tokens pricing auth0 community",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-28T20:43:38.352955+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://community.auth0.com/t/m2m-tokens-pricing/98636"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://auth0.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "what-happens-to-my-billing-when-i-add-a-user-in-pipedrive-9b86ca2d8ed0",
@@ -13285,12 +13351,14 @@
       "primary_keyword": "add xero payroll to your pricing plan xero central",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T21:07:17.925672+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://central.xero.com/0/article/Add-Xero-Payroll-to-your-pricing-plan"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.xero.com/us/pricing-plans/"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "how-much-does-a-401-k-cost-an-employer-gusto-6fd5d0ce39c9",
@@ -13395,12 +13463,14 @@
       "primary_keyword": "aws product and service pricing amazon web services",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T21:07:35.309699+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://aws.amazon.com/pricing/enterprise/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://aws.amazon.com/pricing/"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "contract-pricing-aws-marketplace-dcc3cef51daf",
@@ -13741,12 +13811,14 @@
       "primary_keyword": "price management with salesforce revenue cloud trailhead",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-28T21:15:42.515955+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://trailhead.salesforce.com/content/learn/modules/price-management-with-revenue-cloud"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.salesforce.com/sales/revenue-lifecycle-management/pricing/?bc=OTH"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "set-up-bundle-based-pricing-in-salesforce-pricing-trailhead-775e68dbb00d",
@@ -13767,12 +13839,14 @@
       "primary_keyword": "pricing plan comparison zoho campaigns",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-28T21:15:42.515955+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.zoho.com/campaigns/comparison.html"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.zoho.com/campaigns/pricing.html"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "zoho-salesiq-pricing-plan-comparison-e15b6a9c01d9",
@@ -14212,12 +14286,14 @@
       "primary_keyword": "the complete guide to customer acquisition cost amplitude comzoning insights amplitude changelogamplitude",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T21:18:55.454324+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://amplitude.com/explore/metrics/guide-to-customer-acquisition-cost"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://amplitude.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "switch-to-our-newer-usage-based-pricing-model-new-relic-786bc89ebd46",
@@ -14668,12 +14744,14 @@
       "primary_keyword": "law firm billing the lawyer s complete guide lawpay",
       "category": "legal-contracts",
       "discovered_at": "2026-12-28T21:24:09.190561+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.lawpay.com/about/blog/law-firm-billing-guide/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.lawpay.com/pricing/"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "how-to-price-an-order-bump-for-your-online-course-teachablehomepage-da-e3b0965d3d37",
@@ -15061,12 +15139,14 @@
       "primary_keyword": "okta free trial",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T21:28:23.550398+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.okta.com/oie/en-us/content/topics/miscellaneous/okta-free-trial.htm"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.okta.com/pricing/"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "updated-v0-pricing-vercel-188a42a908db",
@@ -15089,12 +15169,14 @@
       "primary_keyword": "introducing netlify s free plan",
       "category": "developer-tools",
       "discovered_at": "2026-12-28T21:28:23.550398+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.netlify.com/blog/introducing-netlify-free-plan/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.netlify.com/pricing/personal-vs-free/"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     },
     {
       "idea_id": "what-is-the-difference-between-paid-and-free-trial-apis-ff4086963ddb",
@@ -15238,12 +15320,14 @@
       "primary_keyword": "how long is shopify free trial and can i extend it if",
       "category": "commerce",
       "discovered_at": "2026-12-28T21:28:31.142287+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://community.shopify.com/t/how-long-is-shopify-free-trial-and-can-i-extend-it-if-i-need-more-time/390577"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.shopify.com/pricing"
+      ],
+      "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
     }
   ]
 }
