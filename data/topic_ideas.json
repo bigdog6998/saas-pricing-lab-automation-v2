@@ -18099,6 +18099,166 @@
         "https://www.workday.com/en-gb/products/adaptive-planning/pricing.html"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "konnect-account-pricing-and-organization-deactivation-2a309859f18d",
+      "title": "Konnect account, pricing, and organization deactivation",
+      "primary_keyword": "konnect account pricing and organization deactivation",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T04:38:03.686900+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.konghq.com/konnect-platform/account/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "liabilities-into-assets-konnect-metering-billing-powered-94cca557c585",
+      "title": "Liabilities into Assets: Konnect Metering & Billing, Powered ...",
+      "primary_keyword": "liabilities into assets konnect metering billing powered",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T04:38:03.686900+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://konghq.com/blog/product-releases/konnect-metering-and-billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "mulesoft-automation-pricing-mulesoft-16b40a6847b2",
+      "title": "MuleSoft Automation Pricing | MuleSoft",
+      "primary_keyword": "mulesoft automation pricing mulesoft",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T04:38:03.686900+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.mulesoft.com/automation-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "free-plan-gitlab-77ab7fd0a0cd",
+      "title": "free-plan · GitLab",
+      "primary_keyword": "free plan gitlab",
+      "category": "security-devops",
+      "discovered_at": "2026-12-29T04:38:17.038427+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gitlab.com/free-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "quotes-with-volume-based-pricing-sales-hub-tools-hubspot-0fb4a70d55c8",
+      "title": "Quotes with volume-based pricing - Sales Hub Tools - HubSpot",
+      "primary_keyword": "quotes with volume based pricing sales hub tools hubspot",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T04:38:17.038427+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.hubspot.com/t/quotes-with-volume-based-pricing/58594"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "tiered-pricing-how-it-works-types-examples-and-benefits-f6f3c153f431",
+      "title": "Tiered Pricing: How It Works, Types, Examples, and Benefits",
+      "primary_keyword": "tiered pricing how it works types examples and benefits",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T04:38:17.038427+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/sales/revenue-lifecycle-management/tiered-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "why-volume-pricing-is-essential-for-your-business-success-81509ef62316",
+      "title": "Why Volume Pricing is Essential for Your Business Success",
+      "primary_keyword": "why volume pricing is essential for your business success",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T04:38:17.038427+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://mailchimp.com/resources/volume-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "a-guide-to-pricing-methods-mailchimp-63948ef0b4a2",
+      "title": "A Guide to Pricing Methods - Mailchimp",
+      "primary_keyword": "a guide to pricing methods mailchimp",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T04:38:17.038427+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://mailchimp.com/resources/guide-to-pricing-methods/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "activecampaign-pricing-myths-debunked-f8ec2fcff4ab",
+      "title": "ActiveCampaign Pricing Myths Debunked",
+      "primary_keyword": "activecampaign pricing myths debunked",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T04:38:20.669757+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.activecampaign.com/blog/activecampaign-pricing-myths-debunked"
+      ],
+      "official_source_urls": [
+        "https://www.activecampaign.com/blog/activecampaign-pricing-myths-debunked"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-voice-resource-twilio-f5d86b69cd6c",
+      "title": "Pricing: Voice Resource - Twilio",
+      "primary_keyword": "pricing voice resource twilio",
+      "category": "marketing",
+      "discovered_at": "2026-12-29T04:38:20.669757+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.twilio.com/docs/voice/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "adobe-license-management-discounts-adobe-buying-programs-de5c94a76923",
+      "title": "Adobe license management, discounts | Adobe Buying Programs",
+      "primary_keyword": "adobe license management discounts adobe buying programs",
+      "category": "marketing",
+      "discovered_at": "2026-12-29T04:38:20.669757+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.adobe.com/howtobuy/buying-programs.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "adobe-pdf-services-api-pricing-pdf-embed-api-pricing-1c7ee8c2ec43",
+      "title": "Adobe PDF Services API Pricing | PDF Embed API Pricing ...",
+      "primary_keyword": "adobe pdf services api pricing pdf embed api pricing",
+      "category": "marketing",
+      "discovered_at": "2026-12-29T04:38:20.669757+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://developer.adobe.com/document-services/pricing/main/"
+      ],
+      "official_source_urls": [
+        "https://developer.adobe.com/document-services/pricing/main/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
