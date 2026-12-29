@@ -59,12 +59,14 @@
       "primary_keyword": "text live chat pricing plans from 19 user livechat complans and pricing",
       "category": "customer-support",
       "discovered_at": "2026-12-25T22:20:41.875325+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.livechat.com/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Search lead is not yet verified against a trusted official vendor pricing page."
+      "official_source_urls": [
+        "https://www.livechat.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "customer-success-software-pricing-2026-per-seat-vs-usage-based-0b4a728b669b",
@@ -1055,12 +1057,14 @@
       "primary_keyword": "pricing calculator intercom",
       "category": "customer-support",
       "discovered_at": "2026-12-26T00:11:43.097772+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.intercom.com/pricing/calculator"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.intercom.com/pricing/calculator"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "freshdesk-customer-support-software-pricing-plans-freshdesk-d30d71439384",
@@ -1068,12 +1072,14 @@
       "primary_keyword": "freshdesk customer support software pricing plans freshdesk",
       "category": "customer-support",
       "discovered_at": "2026-12-26T00:11:43.097772+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.freshworks.com/freshdesk/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.freshworks.com/freshdesk/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "freshdesk-free-vs-paid-plans-overview-freshworks-c0e780a9e386",
@@ -1670,12 +1676,14 @@
       "primary_keyword": "text live chat pricing plans from 19 user livechat com",
       "category": "customer-support",
       "discovered_at": "2026-12-26T01:01:22.768226+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.livechat.com/pricing/?a=TeV6VODDJ9"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.livechat.com/pricing/?a=TeV6VODDJ9"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "customer-service-management-csm-pricing-servicenow-4666aa51c94a",
@@ -1871,12 +1879,14 @@
       "primary_keyword": "freshservice it asset management pricing itam plans",
       "category": "customer-support",
       "discovered_at": "2026-12-26T01:01:28.953866+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.freshworks.com/freshservice/itam/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.freshworks.com/freshservice/itam/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "zendesk-pricing-is-it-worth-your-money-freshworks-cc48b6133aaa",
@@ -1998,12 +2008,14 @@
       "primary_keyword": "freshservice for business teams pricing simple plans",
       "category": "customer-support",
       "discovered_at": "2026-12-26T01:01:28.953866+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.freshworks.com/freshservice/business-teams/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.freshworks.com/freshservice/business-teams/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "asana-client-management-pricing-compare-plans-and-features-e86132ca918e",
@@ -3904,12 +3916,14 @@
       "primary_keyword": "simplified pricing framer com",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:45:07.644837+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.framer.com/blog/pricing-update/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.framer.com/blog/pricing-update/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pricing-compare-free-component-for-framer-194c06864281",
@@ -6113,12 +6127,14 @@
       "primary_keyword": "asana project management pricing",
       "category": "work-management",
       "discovered_at": "2026-12-28T05:18:59.904236+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://asana.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://asana.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "clickup-pricing-plans-and-limits-30e516fa40cb",
@@ -6799,12 +6815,14 @@
       "primary_keyword": "vercel developer platform pricing",
       "category": "developer-tools",
       "discovered_at": "2026-12-28T05:38:27.404363+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://vercel.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://vercel.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "netlify-build-and-bandwidth-pricing-39ab4b9629ef",
@@ -7054,12 +7072,14 @@
       "primary_keyword": "professional plan pricing features figma",
       "category": "documents-collaboration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.figma.com/professional/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.figma.com/professional/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "guide-to-billing-at-figma-figma-learn-help-center-783d7599a0b0",
