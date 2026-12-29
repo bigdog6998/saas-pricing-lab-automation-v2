@@ -116,8 +116,12 @@ def _search_engine_urls(query, limit=12):
         candidate = href
         if candidate.startswith("//"):
             candidate = "https:" + candidate
-        parsed_link = urlparse(candidate)
-        if parsed_link.hostname in {"duckduckgo.com", "www.duckduckgo.com"}:
+        try:
+            parsed_link = urlparse(candidate)
+            link_host = parsed_link.hostname
+        except ValueError:
+            continue
+        if link_host in {"duckduckgo.com", "www.duckduckgo.com"}:
             params = parse_qs(parsed_link.query, keep_blank_values=True)
             targets = params.get("uddg", [])
             if len(targets) != 1:
