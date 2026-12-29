@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       batch_size:
-        description: "Ideas to search and verify in this run (maximum 60)"
+        description: "Ideas to search and verify in this run (maximum 100)"
         required: false
-        default: "20"
+        default: "50"
         type: string
 
 permissions:
