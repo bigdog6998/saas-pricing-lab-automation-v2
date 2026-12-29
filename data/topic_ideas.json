@@ -19895,6 +19895,51 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "github-copilot-licenses-github-docs-b526e20c93a7",
+      "title": "GitHub Copilot licenses - GitHub Docs",
+      "primary_keyword": "github copilot licenses github docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T19:06:58.582173+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.github.com/en/billing/concepts/product-billing/github-copilot-licenses"
+      ],
+      "official_source_urls": [
+        "https://docs.github.com/en/billing/concepts/product-billing/github-copilot-licenses"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "github-vvqb693-vultr-bandwidth-costs-vultr-bandwidth-dbeb009892c3",
+      "title": "GitHub - vvqb693/vultr-bandwidth-costs: Vultr Bandwidth ...",
+      "primary_keyword": "github vvqb693 vultr bandwidth costs vultr bandwidth",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T19:06:58.582173+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://github.com/vvqb693/vultr-bandwidth-costs"
+      ],
+      "official_source_urls": [
+        "https://github.com/vvqb693/vultr-bandwidth-costs"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "overview-of-request-based-billing-legacy-github-docs-33c26cb1a7e9",
+      "title": "Overview of request-based billing (legacy) - GitHub Docs",
+      "primary_keyword": "overview of request based billing legacy github docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T19:06:58.582173+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.github.com/en/copilot/reference/copilot-billing/request-based-billing-legacy/github-copilot-premium-requests"
+      ],
+      "official_source_urls": [
+        "https://docs.github.com/en/copilot/reference/copilot-billing/request-based-billing-legacy/github-copilot-premium-requests"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
