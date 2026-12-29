@@ -244,7 +244,13 @@ def run_repair_batch(batch_size=50, catalog_path=CATALOG_PATH,
             "outcome": outcome,
             # Any unsuccessful lookup can be retried; the shorter six-hour
             # cooldown prevents transient provider failures blocking a full week.
-            "retryable": outcome != "validated",
+            "retryable": (
+                outcome != "validated"
+                and (
+                    is_transient
+                    or not any(d.get("status") == "ok" for d in diagnostics)
+                )
+            ),
             "failure_reasons": failures[:5],
             "search_diagnostics": diagnostics[:9],
             "paid_model_calls": 0,
