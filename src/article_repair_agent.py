@@ -763,7 +763,7 @@ LEDGER CONSTRAINTS:
     if not isinstance(api_key, str) or not api_key.strip():
         raise GeminiConfigurationError("GEMINI_API_KEY is not configured for article repair.")
     # Repair emits compact exact-span patches, not a replacement article.
-    # Keep the frontier repair model; Flash remains a transient-error fallback.
+    # Use Flash-Lite by default for the lower-cost evidence-led repair path.
     # Exact-span patch validation and the independent re-audit remain mandatory.
     model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-3.5-flash-lite").strip()
     fallback_model = os.getenv(
