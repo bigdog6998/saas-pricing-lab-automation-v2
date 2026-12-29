@@ -20,6 +20,13 @@ def _article(title="Acme Software Pricing Guide"):
     return f"# {title}\n\n## What buyers should consider\n\n{body}"
 
 
+def test_load_seed_context_reads_broad_categories_without_building_a_queue():
+    context = lean.load_seed_context()
+    assert "crm-sales:" in context
+    assert "analytics-data:" in context
+    assert len(context) <= lean.MAX_TOPIC_SEED_CONTEXT
+
+
 def test_topic_prompt_uses_seeds_as_inspiration_not_approved_queue():
     prompt = lean.build_topic_prompt(
         "crm-sales: CRM pricing and billing\nanalytics: product analytics",
@@ -116,7 +123,8 @@ def test_generate_one_article_uses_two_model_calls_and_fetches_official_page(mon
         api_key="test-key",
     )
     assert len(calls) == 2
-    assert result["model_calls"] == 2
+    assert result["model_stages"] == 2
+    assert result["maximum_api_attempts"] == 6
     assert result["quality"]["passed"] is True
     assert result["published"] is False
     assert fetched == [("https://acme.com/pricing", ["acme.com"])]
