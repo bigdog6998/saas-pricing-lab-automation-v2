@@ -76,7 +76,7 @@ def test_quality_check_uses_deterministic_checks_and_no_ai_detector():
     assert report["passed"] is True
     assert report["ai_detector_used"] is False
     assert report["external_plagiarism_service_used"] is False
-    assert report["word_count"] >= lean.MIN_ARTICLE_WORDS
+    assert report["word_count"] > 300
 
 
 def test_quality_check_blocks_unsupported_numbers_and_source_copy():
@@ -138,3 +138,23 @@ def test_generate_one_article_uses_two_model_calls_and_fetches_official_page(mon
     assert result["quality"]["passed"] is True
     assert result["published"] is False
     assert fetched == [("https://acme.com/pricing", ["acme.com"])]
+
+
+def test_quality_check_warns_instead_of_rejecting_concise_articles_for_length_or_headings():
+    article = (
+        "# Short but useful pricing note\n\n"
+        "A concise explanation of the documented pricing terms can still help "
+        "buyers understand what is and is not disclosed. Review the official "
+        "plan details, billing basis, included usage, and any conditions before "
+        "comparing the offer with another product."
+    )
+    report = lean.validate_lean_article(
+        article,
+        "Short pricing note",
+        "pricing note",
+        "The official page describes plan details, billing basis, included usage, and conditions.",
+        [],
+    )
+    assert report["passed"] is True
+    assert any("Concise article" in warning for warning in report["warnings"])
+    assert any("H2 headings" in warning for warning in report["warnings"])
