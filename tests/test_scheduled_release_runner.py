@@ -129,7 +129,7 @@ def test_preflight_reports_queue_without_paid_calls_or_wordpress_actions(monkeyp
     assert calls == []
 
 
-def test_live_scheduler_generates_all_articles_before_scheduling_future_posts(monkeypatch, tmp_path):
+def test_live_scheduler_schedules_each_article_before_generating_the_next(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(120)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
@@ -190,7 +190,7 @@ def test_live_scheduler_generates_all_articles_before_scheduling_future_posts(mo
     assert report_path.is_file()
 
 
-def test_quality_failure_is_skipped_but_119_articles_are_not_scheduled(monkeypatch, tmp_path):
+def test_quality_failure_is_skipped_and_119_passing_articles_are_scheduled(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(120)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
@@ -248,7 +248,7 @@ def test_quality_failure_is_skipped_but_119_articles_are_not_scheduled(monkeypat
 
 
 
-def test_exhausted_queue_with_119_passing_articles_never_creates_partial_calendar(monkeypatch, tmp_path):
+def test_exhausted_queue_schedules_119_passing_articles_then_stops(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(1000)]
     progress_path, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
@@ -427,7 +427,7 @@ def test_130_ideas_allow_ten_failures_and_still_schedule_120_passes(monkeypatch,
     assert report["total_posts_scheduled"] == 120
 
 
-def test_short_queue_with_fewer_than_120_articles_never_schedules_partial_release(monkeypatch, tmp_path):
+def test_short_queue_schedules_each_passing_article_then_reports_shortfall(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(118)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
