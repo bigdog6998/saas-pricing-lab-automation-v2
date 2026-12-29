@@ -961,5 +961,5 @@ def test_production_discovery_fails_closed_when_search_has_no_results(monkeypatc
     )
 
     assert result == ["https://vendor.example/pricing"]
-    assert result.report["reason_code"] == "insufficient_source_count"
+    assert result.report["reason_code"] == "insufficient_publisher_diversity"
     assert result.report["attempts"][0]["diagnostic_code"] == "no_search_results"
