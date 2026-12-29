@@ -161,6 +161,12 @@ jobs:
           fi
           exit 0
 
+      - name: Run free official vendor source repair within this catalogue cycle
+        id: free_repair
+        continue-on-error: true
+        run: |
+          python -m scripts.free_vendor_source_repair --batch-size 50 --output artifacts/free_vendor_pricing_repair.json
+
       - name: Prepare review-only article queue proposal
         id: proposal
         continue-on-error: true
@@ -190,6 +196,7 @@ jobs:
           verification = read_json("artifacts/verification_summary.json")
           proposal = read_json("artifacts/topic_queue_proposal.json")
           queue_replenishment = read_json("artifacts/topic_queue_replenishment.json")
+          free_repair = read_json("artifacts/free_vendor_pricing_repair.json")
           summary = [
               "## Full rolling topic cycle",
               f"- Discovery passes completed: {discovery.get('passes_completed', 0)} of 8",
@@ -202,6 +209,7 @@ jobs:
               f"- Ideas checked: {verification.get('ideas_checked', 'not available')}",
               f"- Ideas validated: {verification.get('ideas_validated', 'not available')}",
               f"- Ideas awaiting sources: {verification.get('ideas_awaiting_sources', 'not available')}",
+              f"- Free official-source repair: {free_repair.get('ideas_searched', 0)} searched; {free_repair.get('ideas_validated', 0)} newly validated; {free_repair.get('ideas_not_validated', 0)} not validated",
               f"- Recently failed ideas deferred: {verification.get('ideas_skipped_recent_failures', 'not available')}",
               f"- Recently validated ideas deferred from recheck: {verification.get('ideas_skipped_recent_reverifications', 'not available')}",
               f"- Current article queue: {queue_replenishment.get('current_queue_count', proposal.get('current_queue_count', 'not available'))}",
@@ -265,6 +273,7 @@ jobs:
             artifacts/discovery_pass_*.json
             artifacts/verification_summary.json
             artifacts/verification_pass_*.json
+            artifacts/free_vendor_pricing_repair.json
             artifacts/topic_queue_proposal.json
             artifacts/topic_queue_replenishment.json
             artifacts/summary.md
