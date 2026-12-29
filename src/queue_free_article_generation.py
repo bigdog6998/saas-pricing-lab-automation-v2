@@ -22,6 +22,7 @@ from .lean_article_pipeline import (
     load_seed_context,
 )
 from .official_sources import normalize_hostname, validate_source_url
+from .quality_checks import find_duplicate_articles
 from .source_discovery import validate_discovered_source_url
 
 
@@ -141,6 +142,22 @@ def generate_verified_article(
         raise ValueError("The full evidence-led article pipeline did not approve this article.")
     if not isinstance(article_text, str) or not article_text.strip():
         raise ValueError("The full article pipeline returned no article text.")
+
+    batch_corpus = []
+    for index, record in enumerate(existing_articles or [], start=1):
+        if not isinstance(record, dict):
+            continue
+        prior_text = record.get("article") or record.get("content")
+        if not isinstance(prior_text, str) or not prior_text.strip():
+            continue
+        prior_id = record.get("topic_id") or record.get("article_id") or f"batch-item-{index}"
+        batch_corpus.append({"topic_id": str(prior_id), "article": prior_text})
+    batch_duplicates = find_duplicate_articles(article_text, batch_corpus)
+    if batch_duplicates:
+        raise ValueError(
+            "Generated article duplicates existing batch content: "
+            + ", ".join(batch_duplicates[:10])
+        )
 
     research = result.get("research") if isinstance(result.get("research"), dict) else {}
     return {
