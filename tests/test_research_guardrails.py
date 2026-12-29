@@ -863,3 +863,50 @@ def test_per_user_and_per_account_prices_are_separate_bases():
     )))
     assert result["status"] == "pass"
     assert result["contradictions"] == []
+
+
+
+def test_vercel_base_plan_price_is_separated_from_addon_and_budget_examples():
+    content = (
+        "Pro: $20/mo\\n"
+        "Priority Projects: $200/project/mo\\n"
+        "FAQ: Pro customers have a default spend budget of $200."
+    )
+    result = evaluate_research_sources(record(source(
+        "https://vercel.com/pricing",
+        content,
+        vendor_domains=["vercel.com"],
+    ), vendor_domains=["vercel.com"]))
+
+    pro_prices = [
+        item for item in result["plan_price_facts"]
+        if item["plan"] == "pro"
+    ]
+    assert len(pro_prices) == 1
+    assert pro_prices[0]["amount"] == 20.0
+    assert pro_prices[0]["billing_period"] == "monthly"
+    assert result["contradictions"] == []
+    assert result["same_source_price_variants"] == []
+    assert result["add_on_price_statements"] == [{
+        "label": "Priority Projects",
+        "currency": "$",
+        "amount": 200.0,
+        "billing_period": "monthly",
+        "pricing_unit": "per_project",
+        "source_url": "https://vercel.com/pricing",
+        "assessment": "add-on price; excluded from base plan-tier contradiction comparisons",
+    }]
+
+
+def test_plan_price_extractor_recognizes_short_annual_and_monthly_periods():
+    content = (
+        "Pro plan: $20/mo\\n"
+        "Business plan: $200/yr"
+    )
+    result = evaluate_research_sources(record(source(
+        "https://vendor.example/pricing",
+        content,
+    )))
+    facts = {item["plan"]: item for item in result["plan_price_facts"]}
+    assert facts["pro"]["billing_period"] == "monthly"
+    assert facts["business"]["billing_period"] == "annual"
