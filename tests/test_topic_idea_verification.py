@@ -311,3 +311,17 @@ def test_unknown_value_error_is_retryable_but_known_policy_failure_is_not():
     assert _is_retryable_source_error(
         ValueError("Community, marketplace, tool, job, and user-generated pages are not authoritative pricing sources.")
     ) is False
+
+
+def test_missing_source_is_retryable_and_requires_source_discovery():
+    idea = {
+        "title": "Acme Pricing Plans and Billing",
+        "primary_keyword": "acme pricing per user",
+        "candidate_source_urls": [],
+        "official_source_urls": [],
+    }
+    result = verify_idea_vendor_sources(idea, {"Acme": "acme.example"}, fake_fetch)
+    assert result["passed"] is False
+    assert result["failures"][0]["failure_type"] == "MissingSource"
+    assert result["failures"][0]["retryable"] is True
+    assert "source discovery is required" in result["failures"][0]["reason"]
