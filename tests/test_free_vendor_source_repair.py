@@ -125,3 +125,41 @@ def test_search_failure_never_removes_or_rejects_idea(tmp_path):
     assert result["ideas_not_validated"] == 1
     assert saved["ideas"][0]["status"] == "needs_sources"
     assert result["paid_model_calls"] == 0
+
+
+def test_search_candidates_accept_generator_results():
+    class GeneratorSearch:
+        def text(self, query, **kwargs):
+            yield {"href": "https://www.hubspot.com/pricing"}
+
+    urls, diagnostics = _candidate_urls(GeneratorSearch(), {
+        "title": "HubSpot CRM pricing plans",
+        "primary_keyword": "hubspot pricing",
+    }, "hubspot.com")
+    assert urls == ["https://www.hubspot.com/pricing"]
+    assert diagnostics[0]["status"] == "ok"
+
+
+def test_retryable_searches_use_short_cooldown_and_permanent_misses_use_long():
+    from datetime import datetime, timedelta, timezone
+    from scripts.free_vendor_source_repair import (
+        ERROR_RETRY_COOLDOWN, SEARCH_COOLDOWN, _recent_searches,
+    )
+
+    audit = {"events": [
+        {"event": {
+            "event_type": "idea_free_vendor_pricing_search",
+            "idea_id": "retry-me",
+            "searched_at": "2026-12-28T00:00:00Z",
+            "retryable": True,
+        }},
+        {"event": {"event_type": "idea_free_vendor_pricing_search",
+            "idea_id": "wait-a-week",
+            "searched_at": "2026-12-28T00:00:00Z",
+            "retryable": False,
+        }},
+    ]}
+    recent = _recent_searches(audit, None)
+    assert recent["retry-me"][1] is True
+    assert recent["wait-a-week"][1] is False
+    assert ERROR_RETRY_COOLDOWN < SEARCH_COOLDOWN
