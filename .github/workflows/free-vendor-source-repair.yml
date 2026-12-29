@@ -1,0 +1,108 @@
+name: Free official vendor source repair
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch_size:
+        description: "Ideas to search and verify in this run (maximum 60)"
+        required: false
+        default: "20"
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: topic-catalogue-state
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install keyless search dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install "ddgs==9.16.1"
+
+      - name: Search and verify official vendor pricing pages
+        run: |
+          mkdir -p artifacts
+          python -m scripts.free_vendor_source_repair --batch-size "${{ inputs.batch_size }}" --output artifacts/free_vendor_pricing_repair.json
+
+      - name: Persist catalogue and audit checkpoint
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/topic_ideas.json data/topic_idea_audit.json
+          if git diff --cached --quiet; then
+            echo "No catalogue or audit changes."
+          else
+            git commit -m "Repair topic ideas with free official vendor source search"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git merge-base --is-ancestor origin/main HEAD; then
+                git rebase origin/main
+              fi
+              if git push origin HEAD:main; then
+                echo "Catalogue and audit checkpoint saved."
+                exit 0
+              fi
+            done
+            echo "::error::Could not safely save the source-repair checkpoint."
+            exit 1
+          fi
+
+      - name: Upload source-repair report
+        uses: actions/upload-artifact@v4
+        with:
+          name: free-vendor-source-repair
+          path: artifacts/free_vendor_pricing_repair.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Continue next free batch while target is unmet
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import time
+          from pathlib import Path
+
+          report = json.loads(Path("artifacts/free_vendor_pricing_repair.json").read_text())
+          catalog = json.loads(Path("data/topic_ideas.json").read_text())
+          validated = sum(
+              1 for idea in catalog.get("ideas", [])
+              if isinstance(idea, dict) and idea.get("status") == "validated"
+          )
+          remaining = int(report.get("eligible_remaining_before_cooldown", 0))
+          print(f"Validated reserve: {validated}/1000; eligible free-search backlog after this batch: {remaining}")
+          if validated >= 1000:
+              print("Target reached; no further free repair batch queued.")
+          elif remaining > 0:
+              time.sleep(60)
+              subprocess.run(
+                  ["gh", "workflow", "run", "free-vendor-source-repair.yml",
+                   "--ref", "main", "-f", "batch_size=${{ inputs.batch_size }}"],
+                  check=True, env=os.environ.copy(),
+              )
+          else:
+              print("No more unsearched uniquely matched vendor ideas in this backlog.")
+          PY
