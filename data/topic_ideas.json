@@ -19992,6 +19992,77 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "important-updates-to-jira-service-management-pricing-and-1f5ea78364fb",
+      "title": "Important Updates to Jira Service Management Pricing and ...",
+      "primary_keyword": "important updates to jira service management pricing and",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T20:25:44.846576+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.atlassian.com/blog/company-news/jsm-cloud-pricing-packaging-update-blog"
+      ],
+      "official_source_urls": [
+        "https://www.atlassian.com/blog/company-news/jsm-cloud-pricing-packaging-update-blog"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "jira-service-management-pricing-and-packaging-updates-atlassian-5672f8d32685",
+      "title": "Jira Service Management pricing and packaging updates - Atlassian",
+      "primary_keyword": "jira service management pricing and packaging updates atlassian",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T20:25:44.846576+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.atlassian.com/blog/jira-service-management/jsm-cloud-pricing-packaging-update"
+      ],
+      "official_source_urls": [
+        "https://www.atlassian.com/blog/jira-service-management/jsm-cloud-pricing-packaging-update"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "trello-pricing-changes-atlassian-support-71819acd83df",
+      "title": "Trello pricing changes - Atlassian Support",
+      "primary_keyword": "trello pricing changes atlassian support",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T20:25:44.846576+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.atlassian.com/trello/docs/trello-pricing-changes/"
+      ],
+      "official_source_urls": [
+        "https://support.atlassian.com/trello/docs/trello-pricing-changes/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "see-changes-in-atlassian-pricing-models-at-atlassian-4008db826e42",
+      "title": "See Changes in Atlassian Pricing Models at Atlassian ...",
+      "primary_keyword": "see changes in atlassian pricing models at atlassian",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T20:25:44.846576+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ace.atlassian.com/events/details/atlassian-phoenix-presents-changes-in-atlassian-pricing-models/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-support-b15cb92f8481",
+      "title": "Pricing – Support",
+      "primary_keyword": "pricing support",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T20:25:44.846576+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.monday.com/hc/en-us/sections/360000129699-Pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
