@@ -582,7 +582,7 @@ def evaluate_research_sources(record):
         source_content = source_item["content"]
         source_url = source_item["source_url"]
         for add_on_match in ADD_ON_PRICE_PATTERN.finditer(source_content):
-            add_on_money = MONEY_PATTERN.search(add_on_match.group("price"))
+            add_on_money = MONEY_PATTERN.search(add_on_match.group(0))
             if not add_on_money:
                 continue
             try:
