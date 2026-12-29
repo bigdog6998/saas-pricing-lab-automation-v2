@@ -104,46 +104,33 @@ jobs:
           fi
           exit 0
 
-      - name: Verify official vendor sources
+      - name: Verify up to 50 official vendor sources
         id: verification
         continue-on-error: true
         run: |
-          set +e
-          failed=0
-          successful=0
-          for pass in 1 2 3 4 5 6 7 8; do
-            if python -m scripts.verify_topic_ideas > "artifacts/verification_pass_$pass.json"; then
-              echo "Verification pass $pass completed."
-              successful=$((successful + 1))
-            else
-              echo "::warning::Verification pass $pass failed; preserving successful prior passes."
-              failed=1
-            fi
-          done
+          python -m scripts.verify_topic_ideas > artifacts/verification_pass_1.json
           python - <<'PY'
           import json
           from pathlib import Path
 
-          paths = sorted(Path("artifacts").glob("verification_pass_*.json"))
-          reports = []
-          for path in paths:
-              try:
-                  reports.append(json.loads(path.read_text(encoding="utf-8")))
-              except (OSError, ValueError):
-                  continue
+          report_path = Path("artifacts/verification_pass_1.json")
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          checked = int(report.get("ideas_checked", 0))
+          if checked < 1:
+              print("::error::Verification checked zero ideas; stopping instead of reporting a productive cycle.")
+              raise SystemExit(1)
 
-          total_keys = (
-              "ideas_checked", "ideas_validated", "ideas_awaiting_sources",
-              "ideas_skipped_recent_failures", "ideas_skipped_recent_reverifications",
-              "candidate_failures", "audit_events_added",
-          )
-          summary = {key: sum(int(report.get(key, 0)) for report in reports) for key in total_keys}
-          summary["catalogue_size"] = max(
-              (int(report.get("catalogue_size", 0)) for report in reports),
-              default=0,
-          )
-          summary["passes_completed"] = len(reports)
-          summary["pass_limit"] = 8
+          summary = {
+              key: int(report.get(key, 0))
+              for key in (
+                  "ideas_checked", "ideas_validated", "ideas_awaiting_sources",
+                  "ideas_skipped_recent_failures", "ideas_skipped_recent_reverifications",
+                  "candidate_failures", "audit_events_added",
+              )
+          }
+          summary["catalogue_size"] = int(report.get("catalogue_size", 0))
+          summary["passes_completed"] = 1
+          summary["pass_limit"] = 1
           summary["article_jobs_created"] = 0
           summary["article_queue_written"] = False
           summary["paid_model_calls"] = 0
@@ -152,27 +139,15 @@ jobs:
               json.dumps(summary, indent=2) + "\n", encoding="utf-8"
           )
           PY
-          if [ "$successful" -eq 0 ]; then
-            echo "::error::All eight passes failed; no usable results were produced."
-            exit 1
-          fi
-          if [ "$failed" -eq 1 ]; then
-            echo "::warning::One or more passes failed, but successful pass results were retained."
-          fi
-          exit 0
-
-      - name: Run free official vendor source repair within this catalogue cycle
-        id: free_repair
-        continue-on-error: true
-        run: |
-          python -m scripts.free_vendor_source_repair --batch-size 50 --output artifacts/free_vendor_pricing_repair.json
 
       - name: Prepare review-only article queue proposal
         id: proposal
+        if: steps.verification.outcome == 'success'
         continue-on-error: true
         run: python -m scripts.prepare_topic_queue_proposal
 
       - name: Automatically replenish the validated article queue toward 1,000
+        if: steps.verification.outcome == 'success'
         env:
           TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: "true"
           ALLOW_WORDPRESS_DRAFTS: "false"
@@ -196,7 +171,6 @@ jobs:
           verification = read_json("artifacts/verification_summary.json")
           proposal = read_json("artifacts/topic_queue_proposal.json")
           queue_replenishment = read_json("artifacts/topic_queue_replenishment.json")
-          free_repair = read_json("artifacts/free_vendor_pricing_repair.json")
           summary = [
               "## Full rolling topic cycle",
               f"- Discovery passes completed: {discovery.get('passes_completed', 0)} of 8",
@@ -205,11 +179,10 @@ jobs:
               f"- New ideas added: {discovery.get('ideas_added', 'not available')}",
               f"- Non-pricing candidates filtered before catalogue admission: {discovery.get('pricing_intent_rejections', 'not available')}",
               f"- Catalogue size: {verification.get('catalogue_size', discovery.get('catalogue_size', 'not available'))}",
-              f"- Verification passes completed: {verification.get('passes_completed', 0)} of 8",
+              f"- Verification passes completed: {verification.get('passes_completed', 0)} of 1",
               f"- Ideas checked: {verification.get('ideas_checked', 'not available')}",
               f"- Ideas validated: {verification.get('ideas_validated', 'not available')}",
               f"- Ideas awaiting sources: {verification.get('ideas_awaiting_sources', 'not available')}",
-              f"- Free official-source repair: {free_repair.get('ideas_searched', 0)} searched; {free_repair.get('ideas_validated', 0)} newly validated; {free_repair.get('ideas_not_validated', 0)} not validated",
               f"- Recently failed ideas deferred: {verification.get('ideas_skipped_recent_failures', 'not available')}",
               f"- Recently validated ideas deferred from recheck: {verification.get('ideas_skipped_recent_reverifications', 'not available')}",
               f"- Current article queue: {queue_replenishment.get('current_queue_count', proposal.get('current_queue_count', 'not available'))}",
@@ -273,7 +246,6 @@ jobs:
             artifacts/discovery_pass_*.json
             artifacts/verification_summary.json
             artifacts/verification_pass_*.json
-            artifacts/free_vendor_pricing_repair.json
             artifacts/topic_queue_proposal.json
             artifacts/topic_queue_replenishment.json
             artifacts/summary.md
