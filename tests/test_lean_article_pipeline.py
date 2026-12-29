@@ -1,0 +1,122 @@
+import json
+
+from src import lean_article_pipeline as lean
+
+
+def _article(title="Acme Software Pricing Guide"):
+    body = " ".join(
+        f"Distinctive editorial explanation about buyer decisions and software value topic {word}."
+        for word in [
+            "selection", "planning", "workflow", "operations", "security",
+            "adoption", "support", "configuration", "integration", "renewal",
+            "budgeting", "governance", "migration", "reporting", "access",
+            "training", "implementation", "evaluation", "contracts", "teams",
+            "processes", "management", "performance", "reliability", "controls",
+            "documentation", "administration", "permissions", "analytics",
+            "automation", "deployment", "monitoring", "compliance", "ownership",
+            "scalability", "maintenance", "onboarding", "usability", "planning",
+        ]
+    )
+    return f"# {title}\n\n## What buyers should consider\n\n{body}"
+
+
+def test_topic_prompt_uses_seeds_as_inspiration_not_approved_queue():
+    prompt = lean.build_topic_prompt(
+        "crm-sales: CRM pricing and billing\nanalytics: product analytics",
+        ["Existing CRM Pricing Guide"],
+    )
+    assert "inspiration only, not an approved topic queue" in prompt
+    assert "Existing CRM Pricing Guide" in prompt
+    assert "source_url" in prompt
+
+
+def test_topic_json_parser_accepts_fenced_json_and_rejects_non_object():
+    parsed = lean._clean_json_response(' ```json\n{"title":"New topic"}\n``` ')
+    assert parsed == {"title": "New topic"}
+    try:
+        lean._clean_json_response('["not", "an", "object"]')
+    except ValueError as error:
+        assert "JSON object" in str(error)
+    else:
+        raise AssertionError("A non-object response must be rejected.")
+
+
+def test_source_copy_overlap_detects_long_verbatim_reuse():
+    source = " ".join(f"distinctive source phrase token{index}" for index in range(40))
+    assert lean.source_copy_overlap(source, source) == 1.0
+    assert lean.source_copy_overlap("Original article wording with no matching source phrases.", source) == 0.0
+
+
+def test_quality_check_uses_deterministic_checks_and_no_ai_detector():
+    article = _article()
+    report = lean.validate_lean_article(
+        article,
+        "Acme Software Pricing Guide",
+        "Acme pricing",
+        "Acme official pricing page describes its software plans and billing options.",
+        [],
+    )
+    assert report["passed"] is True
+    assert report["ai_detector_used"] is False
+    assert report["external_plagiarism_service_used"] is False
+    assert report["word_count"] >= lean.MIN_ARTICLE_WORDS
+
+
+def test_quality_check_blocks_unsupported_numbers_and_source_copy():
+    article = _article() + "\n\nThe vendor charges 999 dollars every month."
+    report = lean.validate_lean_article(
+        article,
+        "Acme Software Pricing Guide",
+        "Acme pricing",
+        "Acme official pricing page describes its software plans and billing options.",
+        [],
+    )
+    assert report["passed"] is False
+    assert any("unsupported numeric claims" in error for error in report["errors"])
+
+
+def test_generate_one_article_uses_two_model_calls_and_fetches_official_page(monkeypatch):
+    class DummyClient:
+        def close(self):
+            pass
+
+    monkeypatch.setattr(lean.genai, "Client", lambda **kwargs: DummyClient())
+    topic = {
+        "title": "Acme Software Pricing Guide",
+        "primary_keyword": "Acme pricing",
+        "research_prompt": "Explain the documented Acme software pricing model.",
+        "vendor_name": "Acme",
+        "source_url": "https://acme.com/pricing",
+    }
+    article = _article(topic["title"])
+    calls = []
+
+    def fake_generate(client, prompt, primary_model, fallback_model):
+        calls.append(prompt)
+        if len(calls) == 1:
+            return json.dumps(topic), "test-flash"
+        return article, "test-flash"
+
+    monkeypatch.setattr(lean, "_generate", fake_generate)
+    fetched = []
+
+    def fake_fetch(url, domains):
+        fetched.append((url, domains))
+        return {
+            "source_url": url,
+            "checked_at": "2026-12-29T00:00:00+00:00",
+            "content": "Acme official pricing page describes its software plans and billing options.",
+        }
+
+    result = lean.generate_one_article(
+        "crm-sales: CRM software pricing",
+        existing_titles=[],
+        existing_articles=[],
+        fetcher=fake_fetch,
+        api_key="test-key",
+    )
+    assert len(calls) == 2
+    assert result["model_calls"] == 2
+    assert result["quality"]["passed"] is True
+    assert result["published"] is False
+    assert fetched == [("https://acme.com/pricing", ["acme.com"])]
