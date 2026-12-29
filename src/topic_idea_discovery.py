@@ -192,7 +192,12 @@ def _query_vendor_alias(query, candidate_url):
     target = match.group(1).split("/", 1)[0]
     try:
         root = source_domain("https://" + target)
+        candidate_root = source_domain(candidate_url)
     except ValueError:
+        return ""
+    # A curated site: vendor alias may only be attached to results from that
+    # vendor's own domain. Search batches can contain unrelated result pages.
+    if candidate_root != root:
         return ""
     aliases = vendor_brand_terms(root)
     query_without_site = query[:match.start()] + " " + query[match.end():]
