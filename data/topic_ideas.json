@@ -20302,6 +20302,19 @@
         "https://aws.amazon.com/blogs/aws-cloud-financial-management/create-your-personalized-cost-estimate-with-aws-pricing-calculator/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-much-should-i-charge-as-a-lawyer-in-west-virginia-clio-a157e8309a23",
+      "title": "How Much Should I Charge as a Lawyer in West Virginia? - Clio",
+      "primary_keyword": "how much should i charge as a lawyer in west virginia clio",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-29T22:37:13.437317+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/resources/legal-trends/compare-lawyer-rates/wv/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
