@@ -599,14 +599,14 @@ def write_article(
     # Article drafting is a high-value editorial task: use Google's current
     # frontier analytical model with its strongest supported reasoning level.
     # Keep the faster Flash model as a transient-error fallback only.
-    model = os.getenv("GEMINI_WRITER_MODEL", "gemini-4-carbon").strip()
+    model = os.getenv("GEMINI_WRITER_MODEL", "gemini-3.5-flash-lite").strip()
     fallback_model = os.getenv(
         "GEMINI_WRITER_FALLBACK_MODEL",
-        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
+        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite"),
     ).strip()
     generation_config = genai_types.GenerateContentConfig(
         max_output_tokens=32768,
-        thinking_config=genai_types.ThinkingConfig(thinking_level="high"),
+        thinking_config=genai_types.ThinkingConfig(thinking_level="minimal"),
     )
 
     if not model or not fallback_model:
