@@ -311,3 +311,44 @@ def test_parallel_search_uses_isolated_clients_and_preserves_query_order(tmp_pat
     assert [idea["title"] for idea in saved["ideas"]] == [
         f"Vendor {query} pricing" for query in seeds["categories"][0]["queries"]
     ]
+
+
+
+def test_site_scoped_path_is_enforced_not_just_the_hostname():
+    from scripts.discover_topic_ideas import _matches_site_seed_domain
+
+    query = "site:vendor.example/pricing official pricing plans"
+    assert _matches_site_seed_domain("https://vendor.example/pricing", query)
+    assert _matches_site_seed_domain("https://www.vendor.example/pricing/plans", query)
+    assert not _matches_site_seed_domain("https://vendor.example/blog/pricing-announcement", query)
+    assert not _matches_site_seed_domain("https://other.example/pricing", query)
+
+
+def test_discovery_adds_curated_vendor_alias_when_result_title_omits_brand():
+    ideas = ideas_from_search_results(
+        [{
+            "title": "Usage-Based Pricing and Billing Plans",
+            "url": "https://www.freshworks.com/freshdesk/pricing/",
+        }],
+        "customer-support",
+        "site:freshworks.com/freshdesk/pricing Freshdesk pricing plans",
+        "2026-12-29T00:00:00Z",
+    )
+    assert len(ideas) == 1
+    assert "Freshdesk" in ideas[0]["title"]
+    assert "freshdesk" in ideas[0]["primary_keyword"]
+
+
+def test_discovery_rejects_community_and_forum_candidate_pages():
+    ideas = ideas_from_search_results(
+        [
+            {"title": "Cursor Pricing Discussion", "url": "https://forum.cursor.com/t/pricing/123"},
+            {"title": "Freshdesk Pricing Questions", "url": "https://freshworks.com/community/pricing"},
+            {"title": "Freshdesk Pricing Plans", "url": "https://www.freshworks.com/freshdesk/pricing/"},
+        ],
+        "customer-support",
+        "site:freshworks.com Freshdesk pricing plans",
+        "2026-12-29T00:00:00Z",
+    )
+    assert len(ideas) == 1
+    assert ideas[0]["candidate_source_urls"] == ["https://www.freshworks.com/freshdesk/pricing/"]
