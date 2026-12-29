@@ -62,8 +62,13 @@ jobs:
           if not valid:
               print("Checkpoint does not authorize automatic continuation; no run will be dispatched.")
               raise SystemExit(0)
+          target = report.get("target_articles", 120)
+          if isinstance(target, bool) or not isinstance(target, int) or not 1 <= target <= 120:
+              print("Checkpoint has an invalid target; no run will be dispatched.")
+              raise SystemExit(0)
           Path("continuation-report/dispatch-depth.txt").write_text(str(depth + 1), encoding="utf-8")
-          print(f"Validated approved continuation at depth {depth + 1}.")
+          Path("continuation-report/target-articles.txt").write_text(str(target), encoding="utf-8")
+          print(f"Validated approved continuation at depth {depth + 1} for target {target}.")
           PY
 
       - name: Dispatch the next segment under the original approvals
@@ -77,11 +82,14 @@ jobs:
             exit 0
           fi
           DEPTH=$(cat continuation-report/dispatch-depth.txt)
+          TARGET=$(cat continuation-report/target-articles.txt)
           gh workflow run 120-article-scheduled-release.yml \
             --repo "$GITHUB_REPOSITORY" \
             --ref main \
             -f run_preflight_only=false \
             -f confirm_paid_live_generation=true \
             -f confirm_live_scheduling=true \
+            -f target_articles="$TARGET" \
+            -f test_one_unused_idea=false \
             -f continuation_depth="$DEPTH"
           echo "Dispatched the next segment of the already-approved release (continuation depth $DEPTH)."
