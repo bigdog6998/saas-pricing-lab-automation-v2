@@ -868,8 +868,8 @@ def test_per_user_and_per_account_prices_are_separate_bases():
 
 def test_vercel_base_plan_price_is_separated_from_addon_and_budget_examples():
     content = (
-        "Pro: $20/mo\\n"
-        "Priority Projects: $200/project/mo\\n"
+        "Pro: $20/mo\n"
+        "Priority Projects: $200/project/mo\n"
         "FAQ: Pro customers have a default spend budget of $200."
     )
     result = evaluate_research_sources(record(source(
@@ -900,7 +900,7 @@ def test_vercel_base_plan_price_is_separated_from_addon_and_budget_examples():
 
 def test_plan_price_extractor_recognizes_short_annual_and_monthly_periods():
     content = (
-        "Pro plan: $20/mo\\n"
+        "Pro plan: $20/mo\n"
         "Business plan: $200/yr"
     )
     result = evaluate_research_sources(record(source(
