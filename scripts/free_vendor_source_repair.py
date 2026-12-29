@@ -26,7 +26,7 @@ CATALOG_PATH = Path("data/topic_ideas.json")
 AUDIT_PATH = Path("data/topic_idea_audit.json")
 OUTPUT_PATH = Path("artifacts/free_vendor_pricing_repair.json")
 MAX_BATCH_SIZE = 100
-SEARCH_BACKENDS = ("brave", "duckduckgo", "startpage")
+SEARCH_BACKENDS = ("google", "bing", "brave", "duckduckgo", "startpage")
 SEARCH_COOLDOWN = timedelta(days=7)
 ERROR_RETRY_COOLDOWN = timedelta(hours=6)
 GENERIC_VENDOR_ALIASES = {"cloud"}
@@ -133,7 +133,13 @@ def _candidate_urls(searcher, idea, vendor_root):
                     return selected, diagnostics
             if selected:
                 return selected, diagnostics
-    return selected, diagnostics
+    if not selected:
+        # Search providers can be unavailable or return no indexed result. Probe a
+        # small set of conventional paths on the already-curated official vendor
+        # domain; these are candidates only and cannot validate an idea by themselves.
+        for path in ("/pricing", "/plans", "/pricing-and-packaging"):
+            selected.append(f"https://{vendor_root}{path}")
+    return selected[:3], diagnostics
 
 
 def run_repair_batch(batch_size=50, catalog_path=CATALOG_PATH,
