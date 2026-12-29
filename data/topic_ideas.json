@@ -19673,6 +19673,103 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "customer-service-tiers-l1-l2-l3-explained-for-b2b-e2d028212d2d",
+      "title": "Customer service tiers: L1, L2, L3 explained for B2B",
+      "primary_keyword": "customer service tiers l1 l2 l3 explained for b2b",
+      "category": "support-tools",
+      "discovered_at": "2026-12-29T17:52:42.677977+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://front.com/blog/customer-service-tiers"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "introduction-to-salesforce-billing-for-enhanced-revenue-a5782d662dcf",
+      "title": "Introduction to Salesforce Billing for Enhanced Revenue",
+      "primary_keyword": "introduction to salesforce billing for enhanced revenue",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T17:53:54.700979+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://trailhead.salesforce.com/content/learn/modules/salesforce-billing-basics/get-started-with-salesforce-billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-revenue-management-software-zoho-billing-25a7ad5584dc",
+      "title": "Billing & Revenue Management Software | Zoho Billing",
+      "primary_keyword": "billing revenue management software zoho billing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T17:53:54.700979+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/us/billing/"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/us/billing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "understanding-how-shared-billing-works-in-klaviyo-234601c07d83",
+      "title": "Understanding how shared billing works in Klaviyo",
+      "primary_keyword": "understanding how shared billing works in klaviyo",
+      "category": "marketing",
+      "discovered_at": "2026-12-29T17:56:28.463944+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://help.klaviyo.com/hc/en-us/articles/6199831051035"
+      ],
+      "official_source_urls": [
+        "https://help.klaviyo.com/hc/en-us/articles/6199831051035"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "service-fusion-subscription-and-billing-account-overview-84b5db4237b1",
+      "title": "Service Fusion Subscription and Billing Account Overview",
+      "primary_keyword": "service fusion subscription and billing account overview",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T17:56:28.463944+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://servicefusion.zendesk.com/hc/en-us/articles/360029403592-Service-Fusion-Subscription-and-Billing-Account-Overview"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understand-how-billing-works-on-contract-intercom-help-7ccf0300a44e",
+      "title": "Understand how billing works on contract - Intercom Help",
+      "primary_keyword": "understand how billing works on contract intercom help",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T17:56:28.463944+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.intercom.com/help/en/articles/9271870-understand-how-billing-works-on-contract"
+      ],
+      "official_source_urls": [
+        "https://www.intercom.com/help/en/articles/9271870-understand-how-billing-works-on-contract"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "fin-pricing-cost-vs-closing-conversation-efficiently-ab5ea9ea4f43",
+      "title": "Fin pricing/cost vs. closing conversation efficiently",
+      "primary_keyword": "fin pricing cost vs closing conversation efficiently",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T17:56:28.463944+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.intercom.com/connect-with-fin-users-60/fin-pricing-cost-vs-closing-conversation-efficiently-7056"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
