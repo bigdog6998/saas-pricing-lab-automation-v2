@@ -78,7 +78,7 @@ def extract_seed_domains(seed_context: str) -> list[str]:
     """Return the vendor domains explicitly present in the broad seed prompts."""
     if not isinstance(seed_context, str):
         raise ValueError("Topic seed context must be text.")
-    raw_domains = re.findall(r"(?i)\\bsite:([a-z0-9.-]+)", seed_context)
+    raw_domains = re.findall(r"(?i)\bsite:([a-z0-9.-]+)", seed_context)
     domains = sorted({normalize_hostname(domain) for domain in raw_domains if domain and "." in domain})
     if not domains:
         raise ValueError("Topic seed context contains no official vendor domains.")
