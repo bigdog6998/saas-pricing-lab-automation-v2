@@ -649,7 +649,10 @@ def discover_official_source_urls(
         "search_queries": search_queries,
         "search_errors": search_errors[:3],
     })
-    return finish()
+    if os.getenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "").strip().lower() != "true":
+        # Production fails closed rather than asking a language model to
+        # fabricate a publisher path when search coverage is insufficient.
+        return finish()
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
