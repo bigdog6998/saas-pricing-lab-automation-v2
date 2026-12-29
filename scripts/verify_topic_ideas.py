@@ -17,8 +17,9 @@ from src.topic_idea_verification import (
 
 CATALOG_PATH = Path("data/topic_ideas.json")
 AUDIT_PATH = Path("data/topic_idea_audit.json")
-MAX_IDEAS_PER_PASS = 60
+MAX_IDEAS_PER_PASS = 50
 FAILED_RETRY_AFTER = timedelta(days=7)
+TRANSIENT_RETRY_AFTER = timedelta(hours=6)
 VALIDATED_RECHECK_AFTER = timedelta(days=30)
 GENERIC_TERMS = {
     "saas", "software", "pricing", "price", "prices", "plan", "plans",
@@ -135,6 +136,38 @@ def _last_idea_check_times(audit_log):
     return latest
 
 
+def _last_idea_retryability(audit_log):
+    """Return whether each idea's latest failed check was transient/retryable.
+
+    Missing classification is treated as retryable so an unknown fetch failure
+    cannot lock a new idea out of verification for a full week.
+    """
+    latest = {}
+    for record in audit_log.get("events", []):
+        event = record.get("event", {})
+        if event.get("event_type") != "idea_source_verification_failed":
+            continue
+        idea_id = event.get("idea_id")
+        timestamp = _parse_timestamp(event.get("checked_at"))
+        if not isinstance(idea_id, str) or timestamp is None:
+            continue
+        failures = event.get("failures", [])
+        retryable = (
+            not isinstance(failures, list)
+            or not failures
+            or any(
+                not isinstance(failure, dict)
+                or failure.get("retryable", True) is True
+                for failure in failures
+            )
+            or int(event.get("retryable_failures", 0) or 0) > 0
+        )
+        previous = latest.get(idea_id)
+        if previous is None or timestamp >= previous[0]:
+            latest[idea_id] = (timestamp, retryable)
+    return {idea_id: value[1] for idea_id, value in latest.items()}
+
+
 def _has_community_official_source(idea):
     """Force a recheck when a saved 'official' URL is actually community content."""
     for url in idea.get("official_source_urls", []):
@@ -150,7 +183,7 @@ def _has_community_official_source(idea):
     return False
 
 
-def _eligible_ideas(catalog, last_checked, now):
+def _eligible_ideas(catalog, last_checked, now, retryable_failures=None):
     # New and unverified ideas must not be starved by repeated checks of
     # already-validated candidates. Successful validations are rechecked
     # periodically; failed/held candidates retain the shorter retry cooldown.
@@ -166,9 +199,12 @@ def _eligible_ideas(catalog, last_checked, now):
             continue
         last_time = last_checked.get(idea.get("idea_id"))
 
-        if status in {"held", "needs_sources"} and last_time and now - last_time < FAILED_RETRY_AFTER:
-            skipped_recent_failures += 1
-            continue
+        if status in {"held", "needs_sources"} and last_time:
+            is_retryable = (retryable_failures or {}).get(idea.get("idea_id"), True)
+            cooldown = TRANSIENT_RETRY_AFTER if is_retryable else FAILED_RETRY_AFTER
+            if now - last_time < cooldown:
+                skipped_recent_failures += 1
+                continue
         if (
             status == "validated"
             and last_time
@@ -220,7 +256,10 @@ def run_verification_pass(
     checked = validated = awaiting_sources = rejected_candidates = 0
     events = []
     eligible, skipped_recent_failures, skipped_recent_reverifications = _eligible_ideas(
-        catalog, _last_idea_check_times(audit_log), now
+        catalog,
+        _last_idea_check_times(audit_log),
+        now,
+        _last_idea_retryability(audit_log),
     )
 
     for idea in eligible[:MAX_IDEAS_PER_PASS]:
