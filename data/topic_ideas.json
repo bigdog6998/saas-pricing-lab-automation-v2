@@ -18653,6 +18653,110 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "unified-billing-is-here-everything-you-need-to-know-bigcommerce-7d9ea970fea2",
+      "title": "Unified Billing is Here: Everything You Need to Know | Bigcommerce",
+      "primary_keyword": "unified billing is here everything you need to know bigcommerce",
+      "category": "commerce",
+      "discovered_at": "2026-12-29T05:08:52.697308+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.bigcommerce.com/blog/unified-billing-faqs/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "recurring-payments-how-recurring-billing-can-help-your-law-manage-acco-259a706a2882",
+      "title": "Recurring Payments: How Recurring Billing Can Help Your Law ...Manage Account and Payment Information in Clio ManageTips to Elevate Your Billing in ClioIs Flat Fee Billing Becoming the Norm in Law? - ClioWhy Temple Law Moved to Flat Fee Legal Pricing | Clio",
+      "primary_keyword": "recurring payments how recurring billing can help your law manage account and",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-29T05:09:01.997930+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/blog/recurring-payments/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "is-flat-fee-billing-becoming-the-norm-in-law-clio-d4c99d59e3c9",
+      "title": "Is Flat Fee Billing Becoming the Norm in Law? - Clio",
+      "primary_keyword": "is flat fee billing becoming the norm in law clio",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-29T05:09:01.997930+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/guides/flat-fees-legal-trends/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "switch-your-workspace-or-site-plan-billing-frequency-webflow-69e340880763",
+      "title": "Switch your Workspace or Site plan billing frequency ... | Webflow",
+      "primary_keyword": "switch your workspace or site plan billing frequency webflow",
+      "category": "design-content",
+      "discovered_at": "2026-12-29T05:09:05.627530+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.webflow.com/hc/en-us/articles/33961232231571-Switch-your-Workspace-or-Site-plan-billing-frequency"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "webflow-billing-webflow-help-center-009402c17c1b",
+      "title": "Webflow billing – Webflow Help Center",
+      "primary_keyword": "webflow billing webflow help center",
+      "category": "design-content",
+      "discovered_at": "2026-12-29T05:09:05.627530+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.webflow.com/hc/en-us/articles/33961371683987-Webflow-billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-billing-from-montly-to-annual-4-by-brjohnson-webflow-e570d19ac515",
+      "title": "Change Billing from montly to annual - #4 by brjohnson ... | Webflow",
+      "primary_keyword": "change billing from montly to annual 4 by brjohnson webflow",
+      "category": "design-content",
+      "discovered_at": "2026-12-29T05:09:05.627530+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://discourse.webflow.com/t/change-billing-from-montly-to-annual/80349/4"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "cost-conscious-advanced-elt-data-deduplication-airbyte-639b289397a0",
+      "title": "Cost-Conscious Advanced ELT Data Deduplication | Airbyte",
+      "primary_keyword": "cost conscious advanced elt data deduplication airbyte",
+      "category": "data-integration",
+      "discovered_at": "2026-12-29T05:09:08.648863+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://airbyte.com/blog/cost-conscious-advanced-elt-strategies-for-data-deduplication"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-do-i-manage-billing-multiple-clients-with-separate-apps-heroku-dyn-28b3c0803c35",
+      "title": "How do I manage billing multiple clients with separate apps?Heroku Dynos - Private Spaces | HerokuSalesforce Functions Retirement | Heroku Dev Center",
+      "primary_keyword": "how do i manage billing multiple clients with separate apps heroku dynos",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-29T05:09:12.632473+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.heroku.com/T8Q2N4SV/how-do-i-manage-billing-multiple-clients-with-separate-apps"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
