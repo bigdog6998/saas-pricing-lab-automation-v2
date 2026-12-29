@@ -216,7 +216,7 @@ def test_incremental_calendar_appends_one_article_at_next_six_hour_slot():
     assert validate_release_calendar(updated) is True
 
 
-def test_incremental_calendar_rejects_duplicate_or_late_append():
+def test_incremental_calendar_rejects_duplicate_and_moves_late_append_forward():
     items = articles()
     now = datetime.now(timezone.utc).replace(microsecond=0)
     first_start = now + timedelta(hours=6)
