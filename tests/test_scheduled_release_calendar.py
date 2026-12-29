@@ -6,6 +6,7 @@ import pytest
 
 from src.pipeline_contract import REQUIRED_GATES, aggregate_gate_results, make_gate_result
 from src.scheduled_release_calendar import (
+    append_release_article,
     build_release_calendar,
     confirm_slot_published,
     confirm_slot_scheduled,
@@ -195,3 +196,35 @@ def test_calendar_validation_detects_a_changed_release_interval():
     ).isoformat().replace("+00:00", "Z")
     with pytest.raises(ValueError, match="six-hour UTC cadence"):
         validate_release_calendar(corrupted)
+
+
+def test_incremental_calendar_appends_one_article_at_next_six_hour_slot():
+    items = articles()
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    first_start = now + timedelta(hours=6)
+    manifest = build_release_calendar([items[0]], first_start)
+
+    updated = append_release_article(manifest, items[1], now=now)
+
+    assert updated["slot_count"] == 2
+    assert updated["starts_at"] == manifest["starts_at"]
+    assert updated["slots"][1]["slot_number"] == 2
+    assert updated["slots"][1]["slot_id"] == "002-topic-001"
+    assert updated["slots"][1]["release_at"] == (
+        first_start + timedelta(hours=6)
+    ).isoformat().replace("+00:00", "Z")
+    assert validate_release_calendar(updated) is True
+
+
+def test_incremental_calendar_rejects_duplicate_or_late_append():
+    items = articles()
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    first_start = now + timedelta(hours=6)
+    manifest = build_release_calendar([items[0]], first_start)
+
+    with pytest.raises(ValueError, match="already present"):
+        append_release_article(manifest, items[0], now=now)
+
+    late_now = first_start + timedelta(hours=1)
+    with pytest.raises(ValueError, match="no longer in the future"):
+        append_release_article(manifest, items[1], now=late_now)
