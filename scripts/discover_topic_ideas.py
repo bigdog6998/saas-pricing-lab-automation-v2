@@ -64,13 +64,22 @@ def _matches_site_seed_domain(candidate_url, query):
     match = re.search(r"(?:^|\s)site:([^\s]+)", query, flags=re.IGNORECASE)
     if not match:
         return True
-    expected_host = match.group(1).split("/", 1)[0].casefold().rstrip(".")
+    site_target = match.group(1).strip().rstrip("/")
+    expected_host, separator, expected_path = site_target.partition("/")
+    expected_host = expected_host.casefold().rstrip(".")
+    expected_path = ("/" + expected_path.strip("/")).casefold() if separator else ""
     if expected_host.startswith("www."):
         expected_host = expected_host[4:]
     actual_host = (urlparse(candidate_url).hostname or "").casefold().rstrip(".")
     if actual_host.startswith("www."):
         actual_host = actual_host[4:]
-    return actual_host == expected_host or actual_host.endswith("." + expected_host)
+    host_matches = actual_host == expected_host or actual_host.endswith("." + expected_host)
+    if not host_matches:
+        return False
+    if not expected_path:
+        return True
+    actual_path = (urlparse(candidate_url).path or "/").casefold().rstrip("/") or "/"
+    return actual_path == expected_path or actual_path.startswith(expected_path + "/")
 
 
 def _usable_result_url(result):
