@@ -7415,12 +7415,14 @@
       "primary_keyword": "clientsuccess customer success pricing",
       "category": "customer-success",
       "discovered_at": "2026-12-28T10:54:39.390317+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://clientsuccess.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.clientsuccess.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "talentlms-pricing-d042a0608a0a",
@@ -7562,12 +7564,14 @@
       "primary_keyword": "getting started with the free plan crisp knowledge base",
       "category": "support-tools",
       "discovered_at": "2026-12-28T11:58:56.431537+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.crisp.chat/en/article/getting-started-with-the-free-plan-1rjhsh5/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://help.crisp.chat/en/article/getting-started-with-the-free-plan-1rjhsh5/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "ada-ai-customer-service-pricing-434808c9b2f0",
@@ -7782,12 +7786,14 @@
       "primary_keyword": "freshsales suite pricing plans freshsales suite freshworks",
       "category": "customer-support",
       "discovered_at": "2026-12-28T11:59:14.251182+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.freshworks.com/crm/suite/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.freshworks.com/crm/suite/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "freshservice-itam-on-premises-by-freshworks-pricing-4e744a2301b7",
@@ -8257,12 +8263,14 @@
       "primary_keyword": "genie cost and budgets faq databricks on aws",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T12:01:41.286497+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.databricks.com/aws/en/genie/genie-cost-budgets-faq"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.databricks.com/aws/en/genie/genie-cost-budgets-faq"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "saas-pricing-in-the-value-era-why-flexible-infrastructure-be4bbb86a923",
@@ -8350,12 +8358,14 @@
       "primary_keyword": "pricing cloudflare containers docs",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T12:01:41.286497+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://developers.cloudflare.com/containers/platform/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://developers.cloudflare.com/containers/platform/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "cloudflare-r2-pricing-calculator-1e794d34ebd9",
@@ -8406,12 +8416,14 @@
       "primary_keyword": "change pricing tier for log analytics workspace azure",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T12:01:41.286497+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/change-pricing-tier"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/change-pricing-tier"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "how-a-savings-plan-discount-is-applied-microsoft-cost-8ebe0b67e879",
@@ -8499,14 +8511,14 @@
       "primary_keyword": "aws pricing calculator now generally available supports",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T12:05:40.780109+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://aws.amazon.com/about-aws/whats-new/2025/05/aws-pricing-calculator-discounts-purchase-commitments/"
       ],
       "official_source_urls": [
         "https://aws.amazon.com/about-aws/whats-new/2025/05/aws-pricing-calculator-discounts-purchase-commitments/"
       ],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "aws-pricing-calculator-pricing-amazon-web-services-005d562f2237",
@@ -8854,12 +8866,14 @@
       "primary_keyword": "intelligent pricing and packaging software zuora",
       "category": "automation-integration",
       "discovered_at": "2026-12-28T12:05:48.066678+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.zuora.com/solutions/intelligent-pricing-and-packaging/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.zuora.com/solutions/intelligent-pricing-and-packaging/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "create-tiered-pricing-with-an-overage-usage-charge-zuora-455d659206f3",
@@ -8999,12 +9013,14 @@
       "primary_keyword": "product pricing calculator to find effective pricing shopify",
       "category": "commerce",
       "discovered_at": "2026-12-28T12:05:55.116719+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.shopify.com/first-sale/product-pricing-calculator"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.shopify.com/first-sale/product-pricing-calculator"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "how-can-i-modify-cart-page-prices-for-volume-discounts-95fa9e253c98",
@@ -9530,12 +9546,14 @@
       "primary_keyword": "heroku pricing new eco dynos and mini plans heroku",
       "category": "cloud-infrastructure",
       "discovered_at": "2026-12-28T19:17:26.821159+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.heroku.com/blog/new-low-cost-plans/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.heroku.com/blog/new-low-cost-plans/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "low-cost-plans-faq-heroku-help-ef2667368f20",
@@ -9701,12 +9719,14 @@
       "primary_keyword": "anypoint platform pricing mulesoft documentation",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-28T19:17:50.415418+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.mulesoft.com/usage-home/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.mulesoft.com/usage-home/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "vcore-pricing-usage-and-rates-mulesoft-documentation-053cfb17986b",
@@ -10753,12 +10773,14 @@
       "primary_keyword": "free plan fivetran",
       "category": "data-integration",
       "discovered_at": "2026-12-28T19:34:43.136016+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.fivetran.com/pricing/free-plan"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.fivetran.com/pricing/free-plan"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "free-trial-faqs-fivetran-com-405bfe8e4aab",
@@ -11012,12 +11034,14 @@
       "primary_keyword": "ai by zapier model tier pricing",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-28T19:41:17.347134+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.zapier.com/hc/en-us/articles/46425475442829-AI-by-Zapier-model-tier-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://help.zapier.com/hc/en-us/articles/46425475442829-AI-by-Zapier-model-tier-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "price-variants-chargebee-api-documentation-da85649885d6",
