@@ -639,17 +639,21 @@ def discover_official_source_urls(
         }
         for url in unique_candidates[:MAX_DISCOVERY_CANDIDATES]
     ]
-    report["attempts"].append({
-        "attempt": 1,
-        "model": "duckduckgo-html-search",
-        "diagnostic_code": (
-            "search_results_found" if unique_candidates else "no_search_results"
-        ),
-        "grounded_candidates": len(unique_candidates),
-        "search_queries": search_queries,
-        "search_errors": search_errors[:3],
-    })
-    if os.getenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "").strip().lower() != "true":
+    allow_legacy_gemini_fallback = (
+        os.getenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "").strip().lower() == "true"
+    )
+    if not (allow_legacy_gemini_fallback and not unique_candidates):
+        report["attempts"].append({
+            "attempt": 1,
+            "model": "duckduckgo-html-search",
+            "diagnostic_code": (
+                "search_results_found" if unique_candidates else "no_search_results"
+            ),
+            "grounded_candidates": len(unique_candidates),
+            "search_queries": search_queries,
+            "search_errors": search_errors[:3],
+        })
+    if not allow_legacy_gemini_fallback:
         # Production fails closed rather than asking a language model to
         # fabricate a publisher path when search coverage is insufficient.
         return finish()
