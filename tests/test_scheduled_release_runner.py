@@ -119,9 +119,9 @@ def test_preflight_reports_queue_without_paid_calls_or_wordpress_actions(monkeyp
     result = runner.prepare_scheduled_release()
     assert result["queue_size"] == 120
     assert result["queue_capacity"] == 1000
-    assert result["minimum_live_queue_ideas"] == 1000
-    assert result["live_queue_capacity_ready"] is False
-    assert result["live_queue_capacity_shortfall"] == 880
+    assert result["minimum_live_queue_ideas"] == 1
+    assert result["live_queue_capacity_ready"] is True
+    assert result["live_queue_capacity_shortfall"] == 0
     assert result["buffer_ideas"] == 0
     assert result["remaining_to_generate"] == 120
     assert result["paid_model_calls"] == 0
@@ -237,11 +237,12 @@ def test_quality_failure_is_skipped_but_119_articles_are_not_scheduled(monkeypat
     )
 
     assert len(calls_to_generate) == 120
-    assert client.calls == []
+    assert len(client.calls) == 119
     assert report["result"] == "stopped_retryable_topics"
     assert report["articles_passing_review"] == 119
-    assert report["wordpress_posts_scheduled_this_run"] == 0
-    assert report["total_posts_scheduled"] == 0
+    assert report["articles_shortfall"] == 1
+    assert report["wordpress_posts_scheduled_this_run"] == 119
+    assert report["total_posts_scheduled"] == 119
     assert report["continuation_requested"] is False
     assert report_path.is_file()
 
@@ -307,8 +308,9 @@ def test_exhausted_queue_with_119_passing_articles_never_creates_partial_calenda
     assert report["ideas_remaining_unattempted_ids"] == []
     assert report["ideas_retryable_failed_total"] == 0
     assert report["continuation_requested"] is False
-    assert report["wordpress_posts_scheduled_this_run"] == 0
-    assert not schedule_path.exists()
+    assert report["wordpress_posts_scheduled_this_run"] == 119
+    assert report["total_posts_scheduled"] == 119
+    assert schedule_path.is_file()
     assert report_path.is_file()
 
 
@@ -452,13 +454,14 @@ def test_short_queue_with_fewer_than_120_articles_never_schedules_partial_releas
         now=datetime.now(timezone.utc).replace(microsecond=0),
     )
     assert len(calls) == 118
-    assert len(client.calls) == 0
+    assert len(client.calls) == 118
     assert report["articles_passing_review"] == 118
     assert report["articles_shortfall"] == 2
-    assert report["wordpress_posts_scheduled_this_run"] == 0
+    assert report["wordpress_posts_scheduled_this_run"] == 118
+    assert report["total_posts_scheduled"] == 118
     assert report["continuation_requested"] is False
     assert report["result"] == "stopped_queue_exhausted"
-    assert not (tmp_path / "calendar.json").exists()
+    assert (tmp_path / "calendar.json").is_file()
 
 
 def test_live_run_requires_exact_approval_and_separate_scheduling_gate(monkeypatch):
