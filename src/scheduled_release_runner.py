@@ -520,6 +520,8 @@ def run_scheduled_release(
                 if slot["status"] != "pending":
                     raise RuntimeError("The saved release slot has an unsupported state.")
             else:
+                if manifest["slot_count"] >= target_articles:
+                    raise RuntimeError("The run target is already represented in the release calendar.")
                 manifest = append_release_article(
                     manifest, article, now=now or datetime.now(timezone.utc)
                 )
