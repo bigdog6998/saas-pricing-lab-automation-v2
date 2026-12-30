@@ -151,14 +151,15 @@ TITLE: {topic['title']}
 PRIMARY KEYWORD: {topic['primary_keyword']}
 RESEARCH QUESTION: {topic['research_prompt']}
 VENDOR: {topic['vendor_name']}
-OFFICIAL SOURCE URL: {source_url}
+RESEARCH SOURCE URL: {source_url}
 
 DETERMINISTIC PRICE EVIDENCE EXTRACTED FROM THE SOURCE:
 {price_evidence}
 
 Treat the extracted price evidence above as a strict allowlist of price claims,
-not as suggestions. Use a price only with the exact amount, plan, billing
-period, seat/basis, commitment, promotion, starting-price and range qualifiers
+not as suggestions. If a record has plan=unspecified or another required
+qualifier is ambiguous, omit that price. Use a price only with the exact amount,
+plan, billing period, seat/basis, commitment, promotion, starting-price and range qualifiers
 shown in the matching extracted record. Do not move a price to another plan,
 infer a missing qualifier, or turn an annual-billed monthly equivalent into a
 different billing term. If the article cannot state the complete matching
@@ -175,7 +176,7 @@ Editorial requirements:
 - Answer the reader's main question early; explain relevant pricing mechanics,
   plan differences, limits, trade-offs, and buyer considerations when supported.
 - Use a useful structure with one H1 title and descriptive H2 headings.
-- Aim for a complete article, normally 600–1,500 words, but do not pad.
+- Write at least 300 words. Longer is welcome when the evidence supports it; never pad.
 - Use only facts directly supported by the supplied source. If pricing or a
   feature is not stated, say it is not stated or omit it.
 - Keep the article strictly within the ONE product, service, or pricing family named by the title and research question. Do not turn a product-specific article into a vendor-wide catalogue overview.
@@ -339,7 +340,8 @@ def _price_claims(text: str) -> list[tuple]:
             lowered,
         )
         basis = re.sub(r"\s+", "_", basis_match.group(1)) if basis_match else "unspecified"
-        plan = next((name for name in _PRICE_PLAN_NAMES if re.search(r"\b" + re.escape(name) + r"\b", lowered)), "unspecified")
+        matched_plans = [name for name in _PRICE_PLAN_NAMES if re.search(r"\b" + re.escape(name) + r"\b", lowered)]
+        plan = matched_plans[0] if len(matched_plans) == 1 else "unspecified"
         commitment = "annual_commitment" if re.search(
             r"\b(?:billed|billing|paid|payment)\s+annually\b|\bannual\s+commitment\b",
             lowered,
@@ -400,11 +402,10 @@ def validate_lean_article(
     if len(article) > MAX_ARTICLE_CHARS:
         errors.append("Article exceeds the allowed content size.")
     words = article.split()
-    # Length and heading counts guide editorial review but are not hard
-    # rejection gates: useful concise articles should not fail arbitrary
-    # thresholds when the evidence and content are sound.
+    # SaaS Pricing Lab accepts concise articles; 300 words is the only hard
+    # minimum. Never pad an article with unsupported material to reach it.
     if len(words) < 300:
-        warnings.append(f"Concise article ({len(words)} words); review for completeness.")
+        errors.append(f"Article is below the 300-word minimum ({len(words)} words).")
     h1 = re.findall(r"(?m)^#\s+.+$", article)
     h2 = re.findall(r"(?m)^##\s+.+$", article)
     if len(h1) != 1:
@@ -445,6 +446,48 @@ def validate_lean_article(
         "external_plagiarism_service_used": False,
     }
 
+
+
+def _source_matches_topic(topic: dict, source_url: str, source_content: str) -> bool:
+    """Check that a fetched page is about the named vendor and topic.
+
+    Use the title and primary keyword as topical signals. Research prompts are
+    deliberately excluded because they contain explanatory wording that a
+    source page should not be required to repeat verbatim.
+    """
+    haystack = source_content.casefold()
+    vendor_tokens = [
+        token.casefold()
+        for token in re.findall(r"[A-Za-z0-9]+", topic.get("vendor_name", ""))
+        if len(token) >= 4
+    ]
+    if vendor_tokens and not any(
+        re.search(r"\b" + re.escape(token) + r"\b", haystack)
+        for token in vendor_tokens
+    ):
+        return False
+
+    stopwords = {
+        "about", "after", "also", "among", "analysis", "article", "best",
+        "billing", "buyers", "business", "compare", "cost", "guide", "how",
+        "model", "options", "overview", "plan", "plans", "pricing", "review",
+        "saas", "service", "software", "the", "their", "this", "what", "with",
+    }
+    topic_text = " ".join(
+        str(topic.get(field, ""))
+        for field in ("title", "primary_keyword")
+    ).casefold()
+    vendor_set = set(vendor_tokens)
+    terms = {
+        token for token in re.findall(r"[a-z0-9]+", topic_text)
+        if len(token) >= 4 and token not in stopwords and token not in vendor_set
+    }
+    if not terms:
+        return bool(vendor_tokens)
+    return any(
+        re.search(r"\b" + re.escape(token) + r"\b", haystack)
+        for token in terms
+    )
 
 def generate_one_article(
     seed_context: str | None = None,
@@ -525,6 +568,13 @@ def generate_one_article(
                 or not isinstance(candidate_source.get("checked_at"), str)
             ):
                 raise ValueError("Source page did not return bounded, usable evidence.")
+            if not _source_matches_topic(topic, candidate_source["source_url"], candidate_source["content"]):
+                fetch_failures.append("ValueError: fetched page is readable but unrelated to the generated topic")
+                print(
+                    f"[RESEARCH] candidate rejected; source is not relevant to "
+                    f"topic={topic['title'][:100]!r}; trying next source."
+                )
+                continue
             source = candidate_source
             break
         except Exception as error:
@@ -532,8 +582,8 @@ def generate_one_article(
                 f"{type(error).__name__}: {str(error)[:160]}"
             )
             print(
-                f"[RESEARCH] candidate rejected; trying next source "
-                f"({type(error).__name__})."
+                f"[RESEARCH] candidate rejected url={candidate_url[:180]!r} "
+                f"reason={type(error).__name__}: {str(error)[:180]!r}; trying next source."
             )
     if source is None:
         raise ValueError(

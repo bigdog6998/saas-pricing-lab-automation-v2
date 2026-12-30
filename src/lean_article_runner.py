@@ -119,6 +119,13 @@ def run_article_batch(
                 "error": str(error)[:1000],
             }
             failures.append(failure)
+            attempted_title = getattr(error, "attempted_topic_title", None)
+            if isinstance(attempted_title, str) and attempted_title.strip():
+                attempted_key = _title_key(attempted_title)
+                if attempted_key and attempted_key not in seen:
+                    seen.add(attempted_key)
+                    titles.append(attempted_title.strip())
+                    print(f"[ARTICLE TOPIC] marked attempted to avoid repeat: {attempted_title[:160]!r}")
             print(
                 f"[ARTICLE ATTEMPT] attempt={attempts} status=failed "
                 f"error_type={failure['error_type']} reason={failure['error']!r}"

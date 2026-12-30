@@ -112,3 +112,19 @@ def test_batch_logs_each_failure_and_persists_attempt_debug(monkeypatch, tmp_pat
     assert "[ARTICLE ATTEMPT] attempt=1 status=failed" in output
     assert records[0]["stage"] == "batch_attempt"
     assert records[0]["error"] == "source URL rejected during topic validation"
+
+ 
+def test_batch_remembers_topic_when_generation_fails_after_topic_selection():
+    calls = []
+
+    def generate(**kwargs):
+        calls.append(list(kwargs["existing_titles"]))
+        if len(calls) == 1:
+            error = RuntimeError("source rejected")
+            error.attempted_topic_title = "Zendesk pricing guide"
+            raise error
+        return _result("Fresh alternative SaaS topic")
+
+    report = run_article_batch(generate, target_articles=1, max_attempts=2)
+    assert report["completed"] is True
+    assert "Zendesk pricing guide" in calls[1]

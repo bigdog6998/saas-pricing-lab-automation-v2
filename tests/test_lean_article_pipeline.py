@@ -148,13 +148,10 @@ def test_generate_one_article_uses_two_model_calls_and_fetches_official_page(mon
     assert fetched == [("https://acme.com/pricing", {"acme.com"})]
 
 
-def test_quality_check_warns_instead_of_rejecting_concise_articles_for_length_or_headings():
+def test_quality_check_accepts_300_word_articles_and_warns_about_missing_headings():
     article = (
         "# Short but useful pricing note\n\n"
-        "A concise explanation of the documented pricing terms can still help "
-        "buyers understand what is and is not disclosed. Review the official "
-        "plan details, billing basis, included usage, and any conditions before "
-        "comparing the offer with another product."
+        + " ".join(["A concise explanation of documented pricing terms helps buyers compare plans and understand billing conditions."] * 35)
     )
     report = lean.validate_lean_article(
         article,
@@ -164,7 +161,7 @@ def test_quality_check_warns_instead_of_rejecting_concise_articles_for_length_or
         [],
     )
     assert report["passed"] is True
-    assert any("Concise article" in warning for warning in report["warnings"])
+    assert report["word_count"] >= 300
     assert any("H2 headings" in warning for warning in report["warnings"])
 
 def test_article_prompt_isolates_one_product_and_never_borrows_prices_between_families():
@@ -407,7 +404,7 @@ def test_generate_one_article_tries_next_source_when_first_fetch_fails(monkeypat
         lean_article_pipeline,
         "_generate",
         lambda *args, **kwargs: (
-            "# Vendor X pricing\n\nBuyers can compare the available service options by reviewing their own requirements and confirming current terms with the provider.",
+            "# Vendor X pricing\\n\\n" + ("Buyers can compare Vendor X service options by reviewing requirements, checking support availability, understanding account setup, and confirming current terms directly with the provider. " * 35),
             "gemini-3.5-flash-lite",
         ),
     )
@@ -477,3 +474,46 @@ def test_article_prompt_forbids_prices_when_source_has_no_extracted_price():
     )
     assert "No complete pricing claims were extracted" in prompt
     assert "Do not state numeric prices." in prompt
+
+ 
+def test_quality_check_rejects_articles_below_300_words():
+    report = lean.validate_lean_article(
+        " ".join(["word"] * 299), "Short article", "word", "A separate source.", []
+    )
+    assert report["passed"] is False
+    assert any("300-word minimum" in error for error in report["errors"])
+
+
+def test_quality_check_accepts_exactly_300_words():
+    report = lean.validate_lean_article(
+        " ".join(["word"] * 300), "Short article", "word", "A separate source.", []
+    )
+    assert report["passed"] is True
+
+
+def test_source_relevance_rejects_an_unrelated_vendor_page():
+    topic = {
+        "title": "Zendesk pricing guide",
+        "primary_keyword": "Zendesk pricing",
+        "research_prompt": "Explain Zendesk support plan pricing and features.",
+        "vendor_name": "Zendesk",
+    }
+    unrelated = "Pipedrive billing help explains CRM subscriptions, account setup, and sales features."
+    assert lean._source_matches_topic(topic, "https://pipedrive.com/help/billing", unrelated) is False
+
+
+def test_source_relevance_accepts_a_relevant_independent_page():
+    topic = {
+        "title": "Zendesk pricing guide",
+        "primary_keyword": "Zendesk pricing",
+        "research_prompt": "Explain Zendesk support plan pricing and features.",
+        "vendor_name": "Zendesk",
+    }
+    source = "Independent analysis of Zendesk support plans, pricing structure, ticket management, and customer service features."
+    assert lean._source_matches_topic(topic, "https://research.example/zendesk", source) is True
+
+
+def test_price_extractor_does_not_assign_first_plan_when_multiple_plans_share_a_line():
+    claims = lean._price_claims("Starter plan $10 and Pro plan $20 per month")
+    assert len(claims) == 2
+    assert all(claim[4] == "unspecified" for claim in claims)
