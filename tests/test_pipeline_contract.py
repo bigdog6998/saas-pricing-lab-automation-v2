@@ -166,7 +166,7 @@ def test_contract_distinguishes_writer_quote_ban_from_repair_paraphrase_replacem
     assert "original, unquoted paraphrase" in instructions
     assert "matching direct claim-ledger entry" in instructions
     assert "re-read the complete original article" in instructions
-    assert "useful neutral connective prose" in instructions
+    assert "otherwise remove the failed sentence" in instructions
     assert "never present paraphrase as source wording" in instructions
 
 
