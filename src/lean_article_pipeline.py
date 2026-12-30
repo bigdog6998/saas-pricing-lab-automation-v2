@@ -430,24 +430,24 @@ def generate_one_article(
         raise ValueError("Generated vendor name is invalid.")
     page_fetcher = fetcher or fetch_official_page
     source = page_fetcher(topic["source_url"], source_domains)
-        if (
-            not isinstance(source, dict)
-            or not isinstance(source.get("content"), str)
-            or len(source["content"]) < 100
-            or len(source["content"]) > MAX_SOURCE_CHARS
-            or not isinstance(source.get("source_url"), str)
-            or not isinstance(source.get("checked_at"), str)
-        ):
-            raise ValueError("Official source page did not return usable evidence.")
-        source_content = source["content"]
-        vendor_tokens = [
-            token.casefold()
-            for token in re.findall(r"[A-Za-z0-9]+", topic["vendor_name"])
-            if len(token) > 2
-        ]
-        page_text = source_content.casefold()
-        if vendor_tokens and not any(token in page_text for token in vendor_tokens):
-            raise ValueError("Fetched page does not appear to identify the proposed vendor.")
+    if (
+        not isinstance(source, dict)
+        or not isinstance(source.get("content"), str)
+        or len(source["content"]) < 100
+        or len(source["content"]) > MAX_SOURCE_CHARS
+        or not isinstance(source.get("source_url"), str)
+        or not isinstance(source.get("checked_at"), str)
+    ):
+        raise ValueError("Official source page did not return usable evidence.")
+    source_content = source["content"]
+    vendor_tokens = [
+        token.casefold()
+        for token in re.findall(r"[A-Za-z0-9]+", topic["vendor_name"])
+        if len(token) > 2
+    ]
+    page_text = source_content.casefold()
+    if vendor_tokens and not any(token in page_text for token in vendor_tokens):
+        raise ValueError("Fetched page does not appear to identify the proposed vendor.")
     client = genai.Client(api_key=key.strip(), http_options=gemini_http_options())
     try:
         article_text, article_model = _generate(
