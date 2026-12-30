@@ -634,9 +634,13 @@ def discover_official_source_urls(
     ):
         raise ValueError("Source discovery targets are invalid.")
 
-    # Keep validating the configured list's shape, but do not constrain
-    # research to a pre-approved publisher catalogue.
-    normalize_approved_domains(approved_domains)
+    # Publisher domains are classification metadata, never a discovery
+    # allowlist. An empty list is valid: safe HTTPS publishers across the
+    # open web remain eligible for downstream fetching and evidence review.
+    if not isinstance(approved_domains, (list, tuple, set)):
+        raise ValueError("Approved domains must be a list.")
+    if approved_domains:
+        normalize_approved_domains(approved_domains)
     selected = []
     seen = set()
     for url in seed_urls:
