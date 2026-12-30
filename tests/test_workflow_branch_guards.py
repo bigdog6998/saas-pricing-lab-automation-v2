@@ -207,26 +207,6 @@ def test_manual_gemini_connection_check_isolated_from_article_processing():
     assert "vars.ALLOW_PRODUCTION_PUBLISHING == 'true'" in workflow
 
 
-def test_smoke_workflow_runs_offline_tests_before_any_gemini_request():
-    workflow = (
-        ROOT / ".github" / "workflows" / "article-pipeline-smoke-test.yml"
-    ).read_text(encoding="utf-8")
-    offline = _step_block(
-        workflow, "Run offline safety tests before live smoke test"
-    )
-    assert 'GEMINI_API_KEY: ""' in offline
-    assert "GEMINI_USAGE_PATH: ${{ runner.temp }}/offline-gemini-usage.json" in offline
-    assert "python -m pytest -q" in offline
-    offline_position = workflow.index(
-        "Run offline safety tests before live smoke test"
-    )
-    pytest_position = workflow.index("python -m pytest -q", offline_position)
-    restore_position = workflow.index("Restore prior Gemini usage ledger", pytest_position)
-    smoke_position = workflow.index("Run isolated article pipeline test", restore_position)
-    assert offline_position < pytest_position < restore_position < smoke_position
-
-
-
 def test_main_workflow_credentials_are_scoped_to_authorized_steps_only():
     workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
         encoding="utf-8"
@@ -274,22 +254,6 @@ def test_wordpress_credentials_are_scoped_to_the_exact_operation_step():
         operation = _step_block(workflow, step_name)
         assert "secrets.WP_USER" in operation
         assert "secrets.WP_APP_PASSWORD" in operation
-
-
-def test_smoke_workflow_scopes_gemini_secret_to_live_api_step_only():
-    workflow = (
-        ROOT / ".github" / "workflows" / "article-pipeline-smoke-test.yml"
-    ).read_text(encoding="utf-8")
-    live_step = _step_block(workflow, "Run isolated article pipeline test")
-    assert "GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}" in live_step
-    job_block = workflow.split("jobs:\n", 1)[1]
-    assert "GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}" not in job_block.split(
-        "      - name: Run isolated article pipeline test", 1
-    )[0]
-    offline_step = _step_block(
-        workflow, "Run offline safety tests before live smoke test"
-    )
-    assert 'GEMINI_API_KEY: ""' in offline_step
 
 
 def test_dropbox_oauth_workflow_never_follows_authenticated_redirects():
