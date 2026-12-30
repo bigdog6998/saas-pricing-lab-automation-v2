@@ -13,7 +13,7 @@ TOPIC = {
 
 
 def _fake_topic(**kwargs):
-    return dict(TOPIC), ["vendor.example"], "vendor.example"
+    return dict(TOPIC), ["vendor.example"], "vendor.example", [TOPIC["source_url"]]
 
 
 def _fake_writer_result(article, passed=True):
@@ -110,7 +110,7 @@ def test_generate_fresh_topic_uses_model_url_as_untrusted_fetch_candidate(monkey
         lambda **kwargs: discovery_call.update(kwargs) or kwargs["seed_urls"],
     )
 
-    topic, approved_domains, vendor_domain = generation.generate_fresh_topic(
+    topic, approved_domains, vendor_domain, candidate_urls = generation.generate_fresh_topic(
         seed_context="The seed examples mention site:another-vendor.example only.",
         api_key="test-key",
     )
@@ -118,6 +118,7 @@ def test_generate_fresh_topic_uses_model_url_as_untrusted_fetch_candidate(monkey
     assert topic["source_url"] == TOPIC["source_url"]
     assert discovery_call["seed_urls"] == [TOPIC["source_url"]]
     assert approved_domains == ["vendor.example"]
+    assert candidate_urls == [TOPIC["source_url"]]
     assert vendor_domain == "vendor.example"
 
 
@@ -147,14 +148,18 @@ def test_generate_fresh_topic_prefers_vendor_pricing_page_when_available(monkeyp
         ],
     )
 
-    topic, approved_domains, vendor_domain = generation.generate_fresh_topic(
+    topic, approved_domains, vendor_domain, candidate_urls = generation.generate_fresh_topic(
         seed_context="Compare current SaaS pricing with credible research.",
         api_key="test-key",
     )
 
     assert topic["source_url"] == "https://vendor.example/pricing/current"
-    assert approved_domains == ["vendor.example"]
+    assert approved_domains == ["independent-research.example", "vendor.example"]
     assert vendor_domain == "vendor.example"
+    assert candidate_urls == [
+        "https://vendor.example/pricing/current",
+        "https://independent-research.example/saas-pricing-study",
+    ]
 
 def test_generate_fresh_topic_accepts_safe_independent_source_domain(monkeypatch, tmp_path):
     class DummyClient:
