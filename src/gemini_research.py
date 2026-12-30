@@ -619,8 +619,8 @@ EXISTING RESEARCH BRIEF:
     core = " ".join(payload["core_questions_covered"].split())[:1000]
     gaps = " ".join(payload["critical_gaps"].split())[:1000]
     return (
-        "## Research Readiness\\n"
-        f"Decision: {payload['decision']}\\n"
-        f"Core questions covered: {core}\\n"
+        "## Research Readiness\n"
+        f"Decision: {payload['decision']}\n"
+        f"Core questions covered: {core}\n"
         f"Critical gaps: {gaps}"
     )
