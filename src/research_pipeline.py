@@ -294,7 +294,9 @@ SOURCE_FETCH_RETRY_BASE_DELAY = 0.5
 SOURCE_FETCH_RETRY_MAX_DELAY = 2.0
 
 
-def source_content_quality_problem(content: str, source_url: str = "") -> str | None:
+def source_content_quality_problem(
+    content: str, source_url: str = "", vendor_domains: list[str] = None
+) -> str | None:
     """Reject obvious browser challenges and non-evidence extraction artifacts.
 
     This is deliberately conservative: short but substantive official pages can
@@ -331,7 +333,11 @@ def source_content_quality_problem(content: str, source_url: str = "") -> str | 
     # should not silently import another vendor's complete pricing page. This
     # catches injected widgets/incorrect extraction while allowing ordinary
     # third-party links and brief competitor mentions.
-    if isinstance(source_url, str) and source_url.strip():
+    if (
+        isinstance(source_url, str) and source_url.strip()
+        and isinstance(vendor_domains, list)
+        and source_role(source_url, vendor_domains) == "vendor_primary"
+    ):
         try:
             source_host = (urlparse(source_url).hostname or "").casefold().removeprefix("www.")
         except ValueError:
@@ -1425,7 +1431,8 @@ def research_official_source(
             return "invalid_content"
 
         content_problem = source_content_quality_problem(
-            source["content"], source.get("source_url", requested_url)
+            source["content"], source.get("source_url", requested_url),
+            normalized_vendor_domains,
         )
         if content_problem:
             fetch_failure_count += 1
