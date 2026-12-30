@@ -400,14 +400,14 @@ def _apply_repair_patches(
                 for link_match in re.finditer(r"\[source link\]", span_text, re.IGNORECASE):
                     plain = span_text[cursor:link_match.start()]
                     if plain:
-                        pattern_parts.append(re.sub(r"\s+", r"\\s+", re.escape(plain)))
+                        pattern_parts.append(re.sub(r"\s+", lambda _: r"\s+", re.escape(plain)))
                     pattern_parts.append(r"https?://[^\s)\]]+")
                     cursor = link_match.end()
                 tail = span_text[cursor:]
                 if tail:
-                    pattern_parts.append(re.sub(r"\s+", r"\\s+", re.escape(tail)))
+                    pattern_parts.append(re.sub(r"\s+", lambda _: r"\s+", re.escape(tail)))
                 if not pattern_parts:
-                    pattern_parts.append(re.sub(r"\s+", r"\\s+", re.escape(span_text)))
+                    pattern_parts.append(re.sub(r"\s+", lambda _: r"\s+", re.escape(span_text)))
                 span_pattern = re.compile("".join(pattern_parts), re.IGNORECASE)
                 positions = [
                     (match.start(), match.end())
