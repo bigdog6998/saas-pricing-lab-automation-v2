@@ -168,7 +168,7 @@ def test_quality_check_warns_instead_of_rejecting_concise_articles_for_length_or
 
 def test_quality_check_accepts_price_ranges_when_both_endpoints_are_in_source():
     article = _article() + (
-        "\\n\\nThe published price range is $29–$99 per month, "
+        "\n\nThe published price range is $29–$99 per month, "
         "depending on the selected plan."
     )
     source = (
@@ -183,7 +183,7 @@ def test_quality_check_accepts_price_ranges_when_both_endpoints_are_in_source():
 
 def test_quality_check_accepts_starting_price_when_source_supports_the_amount():
     article = _article() + (
-        "\\n\\nThe service starts at $29 per month; the actual price may be "
+        "\n\nThe service starts at $29 per month; the actual price may be "
         "higher depending on plan selection and billing terms."
     )
     source = (
@@ -197,7 +197,7 @@ def test_quality_check_accepts_starting_price_when_source_supports_the_amount():
 
 
 def test_quality_check_rejects_monthly_price_when_source_says_annual():
-    article = _article() + "\\n\\nThe Pro plan costs $20 per month."
+    article = _article() + "\n\nThe Pro plan costs $20 per month."
     source = "Pro plan: $20 per year."
     report = lean.validate_lean_article(
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
@@ -207,7 +207,7 @@ def test_quality_check_rejects_monthly_price_when_source_says_annual():
 
 
 def test_quality_check_rejects_wrong_seat_basis_for_same_price():
-    article = _article() + "\\n\\nThe Pro plan costs $20 per user per month."
+    article = _article() + "\n\nThe Pro plan costs $20 per user per month."
     source = "Pro plan: $20 per seat per month."
     report = lean.validate_lean_article(
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
@@ -217,7 +217,7 @@ def test_quality_check_rejects_wrong_seat_basis_for_same_price():
 
 
 def test_quality_check_rejects_price_assigned_to_wrong_plan():
-    article = _article() + "\\n\\nThe Pro plan costs $20 per month."
+    article = _article() + "\n\nThe Pro plan costs $20 per month."
     source = "Starter plan: $20 per month."
     report = lean.validate_lean_article(
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
@@ -227,7 +227,7 @@ def test_quality_check_rejects_price_assigned_to_wrong_plan():
 
 
 def test_quality_check_accepts_matching_plan_period_and_seat_basis():
-    article = _article() + "\\n\\nThe Pro plan costs $20 per user per month."
+    article = _article() + "\n\nThe Pro plan costs $20 per user per month."
     source = "Pro plan: $20 per user each month."
     report = lean.validate_lean_article(
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
