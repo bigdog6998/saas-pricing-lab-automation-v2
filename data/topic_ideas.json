@@ -18603,12 +18603,14 @@
       "primary_keyword": "pricing and product offering microsoft learn",
       "category": "industry-specific",
       "discovered_at": "2026-12-29T04:50:47.762954+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/volume-licensing-central/learning/pricing/pricing-and-product-offering"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/volume-licensing-central/learning/pricing/pricing-and-product-offering"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "azure-pricing-overview-microsoft-azure-29275f5d77b2",
@@ -19873,12 +19875,14 @@
       "primary_keyword": "outages downtime and cost new relic",
       "category": "analytics-data",
       "discovered_at": "2026-12-29T18:01:08.985052+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://newrelic.com/resources/report/observability-forecast/2024/state-of-observability/outages-downtime-cost"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://newrelic.com/resources/report/observability-forecast/2024/state-of-observability/outages-downtime-cost"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "danlyns-medical-billing-overview-news-similar-companies-cd743d8c25c4",
@@ -20865,6 +20869,64 @@
       ],
       "official_source_urls": [
         "https://docs.stripe.com/payments/checkout/pricing-table"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "crowdstrike-falcon-cloud-security-15-day-free-trial-3d4126aaf336",
+      "title": "CrowdStrike Falcon Cloud Security | 15-Day Free Trial",
+      "primary_keyword": "crowdstrike falcon cloud security 15 day free trial",
+      "category": "security-devops",
+      "discovered_at": "2026-12-30T10:05:08.291680+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.crowdstrike.com/en-us/products/trials/try-falcon-cloud-security/"
+      ],
+      "official_source_urls": [
+        "https://www.crowdstrike.com/en-us/products/trials/try-falcon-cloud-security/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "set-your-price-in-zoho-vertical-studio-vertical-studio-help-60e76a2182ef",
+      "title": "Set your Price in Zoho Vertical Studio | Vertical Studio Help ...",
+      "primary_keyword": "set your price in zoho vertical studio vertical studio help",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-30T10:06:17.977659+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.zoho.com/portal/en/kb/zoho-vertical-studio/subscription-and-pricing/articles/set-your-price"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ai-automation-billing-chargebee-s-guide-to-usage-based-04823587ab01",
+      "title": "AI,Automation & Billing: Chargebee's Guide to Usage-Based ...",
+      "primary_keyword": "ai automation billing chargebee s guide to usage based",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-30T10:07:45.367002+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://go.chargebee.com/chargebee-guide-to-usage-based-pricing.html"
+      ],
+      "official_source_urls": [
+        "https://go.chargebee.com/chargebee-guide-to-usage-based-pricing.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "usage-based-billing-platform-for-ai-saas-chargebee-ac0cba3ddd44",
+      "title": "Usage-Based Billing Platform for AI & SaaS - Chargebee",
+      "primary_keyword": "usage based billing platform for ai saas chargebee",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-30T10:07:45.367002+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/billing/usage-based/"
+      ],
+      "official_source_urls": [
+        "https://www.chargebee.com/billing/usage-based/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
