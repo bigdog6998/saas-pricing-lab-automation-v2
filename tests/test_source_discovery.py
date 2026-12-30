@@ -244,6 +244,36 @@ def test_fallback_search_targets_vendor_domain_when_primary_search_is_empty(monk
 
 
 
+
+def test_forced_fallback_search_excludes_failed_first_pass_urls(monkeypatch):
+    def fake_search(query, limit=12):
+        if query.startswith("site:vendor.example"):
+            return ["https://vendor.example/alternate-pricing"]
+        return []
+
+    monkeypatch.setattr(source_discovery, "_search_engine_urls", fake_search)
+    result = source_discovery.discover_official_source_urls(
+        topic_id="vendor-pricing",
+        title="Vendor pricing guide",
+        research_prompt="Find official pricing and billing details.",
+        seed_urls=[],
+        approved_domains=["vendor.example"],
+        vendor_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=1,
+        target_domains=1,
+        target_independent_domains=0,
+        force_fallback=True,
+        exclude_urls=["https://vendor.example/old-pricing"],
+    )
+
+    assert result == ["https://vendor.example/alternate-pricing"]
+    assert result.report["fallback_used"] is True
+    assert result.report["attempts"][0]["diagnostic_code"] == "fallback_search_results_found"
+    assert result.report["candidate_records"][0]["attempt"] == 2
+
+
+
 def test_discovery_retries_once_when_first_grounded_search_is_empty(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
