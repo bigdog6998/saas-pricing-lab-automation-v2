@@ -249,6 +249,7 @@ def main():
     parser.add_argument("--count", type=int, default=1)
     parser.add_argument("--schedule", action="store_true", help="Create future posts spaced by interval")
     parser.add_argument("--interval-hours", type=int, default=6)
+    parser.add_argument("--auth-check-only", action="store_true", help="Verify WordPress credentials without generating or posting an article")
     args = parser.parse_args()
     if not 1 <= args.count <= 25:
         raise SystemExit("--count must be between 1 and 25 per batch")
@@ -256,10 +257,14 @@ def main():
         raise SystemExit("--interval-hours must be 4, 5, or 6")
     if args.schedule and os.getenv("ENABLE_SCHEDULING", "false").lower() != "true":
         raise SystemExit("Scheduling is disabled. Set ENABLE_SCHEDULING=true only after review.")
+    if not os.getenv("WP_USER") or not os.getenv("WP_APP_PASSWORD"):
+        raise SystemExit("Missing existing WordPress username or application-password secret")
+    if args.auth_check_only:
+        existing_posts()
+        print("WordPress authentication successful. No article was generated or posted.")
+        return
     if not os.getenv("GEMINI_API_KEY"):
         raise SystemExit("Missing existing GEMINI_API_KEY secret")
-    if not os.getenv("WP_USER") or not os.getenv("WP_APP_PASSWORD"):
-        raise SystemExit("Missing existing WP_USER or WP_APP_PASSWORD secret")
     titles, latest_future = existing_posts()
     now = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=15)
     if args.schedule and latest_future:
