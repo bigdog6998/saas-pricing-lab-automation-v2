@@ -417,6 +417,7 @@ def generate_one_article(
     topic: dict | None = None,
     approved_domains: list[str] | None = None,
     vendor_domain: str | None = None,
+    candidate_source_urls: list[str] | None = None,
     fetcher=None,
     api_key: str | None = None,
 ) -> dict:
@@ -454,22 +455,55 @@ def generate_one_article(
         raise ValueError("Generated topic is missing required fields.")
     if len(topic["title"]) > 240 or len(topic["research_prompt"]) > 4000:
         raise ValueError("Generated topic fields exceed their allowed size.")
-    parsed = validate_discovered_source_url(topic["source_url"])
-    source_domains = approved_domains or extract_seed_domains(seed_context)
-    validate_source_url(topic["source_url"], set(source_domains))
+    source_domains = set(approved_domains or extract_seed_domains(seed_context))
+    candidate_urls = [topic["source_url"], *(candidate_source_urls or [])]
+    usable_candidates = []
+    seen_candidates = set()
+    for candidate_url in candidate_urls:
+        try:
+            parsed_candidate = validate_discovered_source_url(candidate_url)
+            validate_source_url(candidate_url, source_domains)
+            canonical = parsed_candidate._replace(query="", fragment="").geturl().rstrip("/")
+        except (TypeError, ValueError):
+            continue
+        if canonical not in seen_candidates:
+            seen_candidates.add(canonical)
+            usable_candidates.append(candidate_url)
+    if not usable_candidates:
+        raise ValueError("No safe source candidates were available for research.")
     if not re.search(r"^[a-z0-9][a-z0-9 .&'()+-]{1,100}$", topic["vendor_name"], re.I):
         raise ValueError("Generated vendor name is invalid.")
     page_fetcher = fetcher or fetch_official_page
-    source = page_fetcher(topic["source_url"], source_domains)
-    if (
-        not isinstance(source, dict)
-        or not isinstance(source.get("content"), str)
-        or len(source["content"]) < 100
-        or len(source["content"]) > MAX_SOURCE_CHARS
-        or not isinstance(source.get("source_url"), str)
-        or not isinstance(source.get("checked_at"), str)
-    ):
-        raise ValueError("Official source page did not return usable evidence.")
+    source = None
+    fetch_failures = []
+    for candidate_url in usable_candidates:
+        try:
+            candidate_source = page_fetcher(candidate_url, source_domains)
+            if (
+                not isinstance(candidate_source, dict)
+                or not isinstance(candidate_source.get("content"), str)
+                or len(candidate_source["content"]) < 100
+                or len(candidate_source["content"]) > MAX_SOURCE_CHARS
+                or not isinstance(candidate_source.get("source_url"), str)
+                or not isinstance(candidate_source.get("checked_at"), str)
+            ):
+                raise ValueError("Source page did not return bounded, usable evidence.")
+            source = candidate_source
+            break
+        except Exception as error:
+            fetch_failures.append(
+                f"{type(error).__name__}: {str(error)[:160]}"
+            )
+            print(
+                f"[RESEARCH] candidate rejected; trying next source "
+                f"({type(error).__name__})."
+            )
+    if source is None:
+        raise ValueError(
+            "No candidate source returned usable evidence after "
+            f"{len(usable_candidates)} attempts: {'; '.join(fetch_failures[:3])}"
+        )
+    topic["source_url"] = source["source_url"]
     source_content = source["content"]
     # Require vendor identity only when the fetched source is actually on
     # the vendor's own domain. Independent publishers are valid evidence too.
