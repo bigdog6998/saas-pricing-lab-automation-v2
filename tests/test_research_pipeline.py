@@ -3137,3 +3137,30 @@ Critical gaps: Geographic tax exclusions and independent corroboration are not a
         prompt="Explain the available subscription pricing options.",
     )
     assert result["decision"] == "READY"
+
+
+def test_source_quality_rejects_unrelated_vendor_pricing_page_contamination():
+    content = """Stripe Billing | Recurring Payments & Subscription Solutions
+    Monetize faster with Stripe Billing.
+    queried.com/pricing
+    Queried Products Pricing Contact
+    Starter Professional Enterprise
+    Queried billing plans and Queried pricing details.
+    """
+    problem = research_pipeline.source_content_quality_problem(
+        content,
+        "https://stripe.com/billing",
+    )
+    assert problem is not None
+    assert "unrelated vendor pricing page" in problem
+
+
+def test_source_quality_allows_normal_external_pricing_links():
+    content = """Stripe Billing
+    Manage subscription billing and pricing with Stripe.
+    See partner documentation at https://example.com/pricing for details.
+    """
+    assert research_pipeline.source_content_quality_problem(
+        content,
+        "https://stripe.com/billing",
+    ) is None
