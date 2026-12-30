@@ -97,10 +97,11 @@ def build_topic_prompt(seed_context: str, existing_titles: list[str]) -> str:
     titles = "\n".join(f"- {item[:250]}" for item in existing_titles)
     return f"""Choose ONE fresh, useful SaaS software topic for SaaS Pricing Lab.
 The seed categories below are inspiration only, not an approved topic queue.
-Create a specific buyer-focused topic that can be supported by one current,
-credible source. Prefer official vendor pages for exact pricing; use relevant
-independent publishers when they provide better supporting evidence. Prefer a
-useful angle not already covered by the titles.
+Create a specific buyer-focused topic about ONE named product, service, or
+clearly defined pricing family—not the vendor's entire catalogue. The topic
+must be supportable by one current, credible source. Prefer official vendor
+pages for exact pricing; use relevant independent publishers when they provide
+better supporting evidence. Prefer a useful angle not already covered by titles.
 Do not choose affiliate, promotional, generic listicle, or unsupported topics.
 
 Broad topic seed categories and example search intents:
@@ -143,8 +144,10 @@ Editorial requirements:
 - Aim for a complete article, normally 600–1,500 words, but do not pad.
 - Use only facts directly supported by the supplied source. If pricing or a
   feature is not stated, say it is not stated or omit it.
+- Keep the article strictly within the ONE product, service, or pricing family named by the title and research question. Do not turn a product-specific article into a vendor-wide catalogue overview.
+- If the page covers several products, subscriptions, add-ons, API products, transaction fees, or usage-based services, separate them and use only the section for the named subject. Never transfer a price or feature from one product family to another.
 - Preserve exact currencies, billing periods, seat bases, conditions, and limits.
-- State a price only when the same amount, plan, billing period, seat basis, and any annual or promotional condition are present together in the source. Never borrow a price from a different plan or billing option.
+- State a price only when the source clearly connects that amount to the same named product, plan, billing period, seat basis, and any annual or promotional condition. Never infer missing context from a nearby section or borrow a price from a different product, plan, or billing option. If the connection is ambiguous, omit the price rather than guess.
 - Do not invent prices, features, statistics, comparisons, quotes, testimonials,
   personal experience, or market-wide conclusions.
 - Explain general buying advice as advice, not as a claim about the vendor.

@@ -45,6 +45,7 @@ def test_topic_prompt_uses_seeds_as_inspiration_not_approved_queue():
     assert "inspiration only, not an approved topic queue" in prompt
     assert "Existing CRM Pricing Guide" in prompt
     assert "source_url" in prompt
+    assert "ONE named product, service" in prompt
 
 
 def test_topic_json_parser_accepts_fenced_json_and_rejects_non_object():
@@ -165,6 +166,23 @@ def test_quality_check_warns_instead_of_rejecting_concise_articles_for_length_or
     assert report["passed"] is True
     assert any("Concise article" in warning for warning in report["warnings"])
     assert any("H2 headings" in warning for warning in report["warnings"])
+
+def test_article_prompt_isolates_one_product_and_never_borrows_prices_between_families():
+    topic = {
+        "title": "Stripe Billing pricing guide",
+        "primary_keyword": "Stripe Billing pricing",
+        "research_prompt": "Explain Stripe Billing pricing only.",
+        "vendor_name": "Stripe",
+    }
+    prompt = lean.build_article_prompt(
+        topic,
+        "https://stripe.com/billing/pricing",
+        "Stripe Billing pricing details and separate Stripe products.",
+    )
+    assert "ONE product, service, or pricing family" in prompt
+    assert "Never transfer a price or feature from one product family to another" in prompt
+    assert "If the connection is ambiguous, omit the price rather than guess" in prompt
+
 
 def test_quality_check_accepts_price_ranges_when_both_endpoints_are_in_source():
     article = _article() + (
