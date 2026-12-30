@@ -294,7 +294,7 @@ SOURCE_FETCH_RETRY_BASE_DELAY = 0.5
 SOURCE_FETCH_RETRY_MAX_DELAY = 2.0
 
 
-def source_content_quality_problem(content: str) -> str | None:
+def source_content_quality_problem(content: str, source_url: str = "") -> str | None:
     """Reject obvious browser challenges and non-evidence extraction artifacts.
 
     This is deliberately conservative: short but substantive official pages can
@@ -326,6 +326,35 @@ def source_content_quality_problem(content: str) -> str | None:
     words = re.findall(r"[a-zA-Z]{2,}", text)
     if len(words) < 6:
         return "extracted page text contains too little readable content"
+
+    # Reject obvious mixed-page contamination: a page hosted by one publisher
+    # should not silently import another vendor's complete pricing page. This
+    # catches injected widgets/incorrect extraction while allowing ordinary
+    # third-party links and brief competitor mentions.
+    if isinstance(source_url, str) and source_url.strip():
+        try:
+            source_host = (urlparse(source_url).hostname or "").casefold().removeprefix("www.")
+        except ValueError:
+            source_host = ""
+        source_root = ".".join(source_host.split(".")[-2:]) if source_host else ""
+        external_pricing_hosts = re.findall(
+            r"(?i)(?:https?://)?(?:www\\.)?([a-z0-9-]+(?:\\.[a-z0-9-]+)+)/(?:pricing|plans|billing)(?:[/?#\\s]|$)",
+            text,
+        )
+        for external_host in external_pricing_hosts:
+            external_host = external_host.casefold().removeprefix("www.")
+            external_root = ".".join(external_host.split(".")[-2:])
+            brand = external_host.split(".")[0].replace("-", " ")
+            if (
+                external_root
+                and external_root != source_root
+                and len(brand) >= 4
+                and len(re.findall(r"(?i)\\b" + re.escape(brand) + r"\\b", text)) >= 3
+            ):
+                return (
+                    "publisher page contains a dominant unrelated vendor pricing "
+                    f"page ({external_host}); source extraction may be contaminated"
+                )
     return None
 
 
@@ -1395,7 +1424,9 @@ def research_official_source(
             print("Official source skipped because its fetched content or timestamp was invalid.")
             return "invalid_content"
 
-        content_problem = source_content_quality_problem(source["content"])
+        content_problem = source_content_quality_problem(
+            source["content"], source.get("source_url", requested_url)
+        )
         if content_problem:
             fetch_failure_count += 1
             safe_url = urlparse(source.get("source_url", requested_url))._replace(
