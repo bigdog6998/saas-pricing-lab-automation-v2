@@ -58,7 +58,7 @@ jobs:
           GEMINI_MODEL: gemini-3.5-flash-lite
           WP_URL: https://saaspricinglab.com
           WP_USER: ${{ secrets.WP_USER }}
-          WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD || secrets.WP_APP_PASSWORD }}
+          WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
           ENABLE_SCHEDULING: ${{ inputs.schedule_posts }}
         run: |
           python article_bot.py \
