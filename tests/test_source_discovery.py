@@ -135,26 +135,24 @@ def test_candidate_provenance_records_selected_duplicate_and_unsafe_urls(monkeyp
     assert len(records) <= source_discovery.MAX_DISCOVERY_PROVENANCE_RECORDS
 
 
-def test_one_seed_meets_soft_default_discovery_target_without_extra_search(monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+def test_one_seed_meets_soft_default_target_and_still_collects_reserve_candidates(monkeypatch):
     monkeypatch.setattr(
         source_discovery,
-        "generate_content_with_fallback",
-        lambda *args, **kwargs: (
-            response_with_urls("https://vendor.example/features"),
-            "test-model",
-        ),
+        "_search_engine_urls",
+        lambda query, limit=15: ["https://specialist.example/report"],
     )
-
     urls = source_discovery.discover_official_source_urls(
         topic_id="vendor-pricing",
         title="Vendor pricing guide",
         research_prompt="Research current vendor pricing.",
         seed_urls=["https://vendor.example/pricing"],
         approved_domains=["vendor.example"],
+        max_sources=5,
     )
-    assert urls == ["https://vendor.example/pricing"]
+    assert urls == [
+        "https://vendor.example/pricing",
+        "https://specialist.example/report",
+    ]
     assert urls.report["target_met"] is True
     assert urls.report["target_sources"] == 1
     assert urls.report["target_domains"] == 1
