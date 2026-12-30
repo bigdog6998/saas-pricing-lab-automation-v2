@@ -814,7 +814,7 @@ def test_article_writer_uses_safeguards_as_an_editorial_blueprint(monkeypatch):
 def test_article_writer_rejects_failed_source_quality_audit(monkeypatch):
     record = valid_research_record()
     record["source_quality_audit"]["status"] = "review"
-    with pytest.raises(ValueError, match="passed source-quality audit"):
+    with pytest.raises(ValueError, match="passed audit or a narrowly eligible pricing-only review"):
         article_writer.write_article(
             title="Best CRM Software",
             research_record=record,
