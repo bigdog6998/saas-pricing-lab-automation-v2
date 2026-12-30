@@ -582,7 +582,7 @@ def test_repair_patch_can_replace_a_failed_sentence_with_a_different_supported_f
     assert count == 1
 
 
-def test_repair_patch_skips_invalid_target_but_applies_other_valid_patches(capsys):
+def test_repair_patch_batch_is_rejected_atomically_when_one_patch_is_invalid():
     article = "# Draft\n\nFirst unsupported claim. Second unsupported claim."
     payload = {
         "patches": [
@@ -600,28 +600,41 @@ def test_repair_patch_skips_invalid_target_but_applies_other_valid_patches(capsy
             },
         ]
     }
-    revised, count = _apply_repair_patches(
-        article,
-        payload,
-        actionable_findings=[
-            {
+    with pytest.raises(ValueError, match="rejected atomically"):
+        _apply_repair_patches(
+            article,
+            payload,
+            actionable_findings=[
+                {
+                    "finding_number": 1,
+                    "verdict": "unsupported",
+                    "sentence": "First unsupported claim.",
+                },
+                {
+                    "finding_number": 2,
+                    "verdict": "unsupported",
+                    "sentence": "Second unsupported claim.",
+                },
+            ],
+        )
+
+
+def test_repair_patch_batch_rejects_missing_actionable_finding():
+    article = "# Draft\n\nFirst unsupported claim. Second unsupported claim."
+    with pytest.raises(ValueError, match="incomplete"):
+        _apply_repair_patches(
+            article,
+            {"patches": [{
                 "finding_number": 1,
-                "verdict": "unsupported",
-                "sentence": "First unsupported claim.",
-            },
-            {
-                "finding_number": 2,
-                "verdict": "unsupported",
-                "sentence": "Second unsupported claim.",
-            },
-        ],
-    )
-    assert revised == (
-        "# Draft\n\nThe first claim is not established by the supplied evidence. "
-        "Second unsupported claim."
-    )
-    assert count == 1
-    assert "[REPAIR PATCH SUMMARY] accepted=1 rejected=1" in capsys.readouterr().out
+                "original_text": "First unsupported claim.",
+                "replacement_text": "The source does not establish this statement.",
+                "reason": "No matching direct evidence was supplied.",
+            }]},
+            actionable_findings=[
+                {"finding_number": 1, "verdict": "unsupported", "sentence": "First unsupported claim."},
+                {"finding_number": 2, "verdict": "unsupported", "sentence": "Second unsupported claim."},
+            ],
+        )
 
 
 def test_repair_response_diagnostics_log_metadata_without_article_text(capsys):
