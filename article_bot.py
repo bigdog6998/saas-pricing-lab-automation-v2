@@ -80,7 +80,12 @@ def wp_auth():
     user = os.environ["WP_USER"]
     password = os.environ["WP_APP_PASSWORD"].replace(" ", "")
     token = base64.b64encode(f"{user}:{password}".encode()).decode()
-    return {"Authorization": f"Basic {token}", "Content-Type": "application/json"}
+    return {
+        "Authorization": f"Basic {token}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    }
 
 
 def existing_posts():
