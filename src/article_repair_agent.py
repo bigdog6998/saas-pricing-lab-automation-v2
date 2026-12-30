@@ -399,7 +399,7 @@ def _apply_repair_patches(
                     for match in span_pattern.finditer(article)
                 ]
                 occurrence = sum(
-                    1 for sentence in article_items[:sentence_position]
+                    1 for sentence in article_items[:sentence_position - 1]
                     if _normalise_repair_target(sentence) == target_normalized
                 )
             else:
