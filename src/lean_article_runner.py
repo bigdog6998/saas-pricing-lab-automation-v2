@@ -68,6 +68,7 @@ def run_article_batch(
             stop_reason = "consecutive_failure_limit"
             break
         attempts += 1
+        print(f"[ARTICLE ATTEMPT] attempt={attempts} status=started")
         try:
             result = generate_article(
                 existing_titles=titles[-200:],
@@ -101,6 +102,10 @@ def run_article_batch(
             if output is not None:
                 _write_record(output, record)
             successes.append(record)
+            print(
+                f"[ARTICLE ATTEMPT] attempt={attempts} status=accepted "
+                f"title={title[:180]!r}"
+            )
             seen.add(key)
             titles.append(title)
             articles.append({
@@ -110,11 +115,30 @@ def run_article_batch(
             })
             consecutive_failures = 0
         except Exception as error:  # one bad topic/article must not abort the batch
-            failures.append({
+            failure = {
                 "attempt": attempts,
                 "error_type": type(error).__name__,
                 "error": str(error)[:1000],
-            })
+            }
+            failures.append(failure)
+            print(
+                f"[ARTICLE ATTEMPT] attempt={attempts} status=failed "
+                f"error_type={failure['error_type']} reason={failure['error']!r}"
+            )
+            debug_path = Path(
+                __import__("os").getenv(
+                    "QUEUE_FREE_DEBUG_PATH",
+                    "artifacts/queue_free_attempt_debug.jsonl",
+                )
+            )
+            debug_path.parent.mkdir(parents=True, exist_ok=True)
+            with debug_path.open("a", encoding="utf-8") as debug_stream:
+                debug_stream.write(
+                    json.dumps(
+                        {"stage": "batch_attempt", "status": "failed", **failure},
+                        ensure_ascii=False,
+                    ) + "\\n"
+                )
             consecutive_failures += 1
             if consecutive_failures >= max_consecutive_failures:
                 stop_reason = "consecutive_failure_limit"
