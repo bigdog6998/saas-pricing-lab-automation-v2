@@ -11,7 +11,7 @@ import re
 import ssl
 from html.parser import HTMLParser
 from types import SimpleNamespace
-from urllib.parse import parse_qs, urlencode, urlparse
+from urllib.parse import parse_qs, urlencode, urljoin, urlparse
 
 from google import genai
 from google.genai import types
@@ -57,7 +57,12 @@ class DiscoveryResult(list):
 
 
 class _SearchResultParser(HTMLParser):
-    """Extract direct publisher links from a search engine results page."""
+    """Extract candidate links from common Google/Bing/Yahoo/Ask/DDG markup."""
+
+    RESULT_CLASS_TOKENS = {
+        "result__a", "b_algo", "ac-algo", "algo", "dd-algo",
+        "web-result", "result-link", "algo-sr",
+    }
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -67,77 +72,159 @@ class _SearchResultParser(HTMLParser):
         if tag.lower() != "a":
             return
         values = dict(attrs)
-        classes = str(values.get("class", "")).split()
         href = values.get("href")
-        if href and "result__a" in classes:
+        # Google and Ask often put result classes on a parent element rather
+        # than the anchor itself. Collect anchors broadly, then reject search
+        # redirects and unsafe destinations during provider-specific parsing.
+        if href:
             self.urls.append(href)
 
 
-def _search_engine_urls(query, limit=12):
-    """Retrieve real publisher URLs from DuckDuckGo's HTML search endpoint.
+_SEARCH_ENGINE_ENDPOINTS = (
+    ("duckduckgo", "https://html.duckduckgo.com/html/", "q",
+     {"html.duckduckgo.com", "duckduckgo.com"}),
+    ("google", "https://www.google.com/search", "q",
+     {"www.google.com", "google.com"}),
+    ("bing", "https://www.bing.com/search", "q",
+     {"www.bing.com", "bing.com"}),
+    ("yahoo", "https://search.yahoo.com/search", "p",
+     {"search.yahoo.com", "yahoo.com"}),
+    ("ask", "https://www.ask.com/web", "q",
+     {"www.ask.com", "ask.com"}),
+    ("brave", "https://search.brave.com/search", "q",
+     {"search.brave.com", "brave.com"}),
+    ("mojeek", "https://www.mojeek.com/search", "q",
+     {"www.mojeek.com", "mojeek.com"}),
+    ("ecosia", "https://www.ecosia.org/search", "q",
+     {"www.ecosia.org", "ecosia.org"}),
+)
 
-    This is a search-results source, not an LLM URL-generation step. The
-    search host is fixed, TLS-verified, DNS-pinned, and redirects are limited
-    to DuckDuckGo hosts. Every extracted publisher URL is independently
-    checked by the existing HTTPS/SSRF validator before it is returned.
+
+def _search_engine_urls(query, limit=12):
+    """Query multiple independent search engines and return safe URL candidates.
+
+    Providers are attempted independently. A block, timeout, or markup change
+    on one engine never prevents trying the others. Search snippets are not
+    treated as evidence; publisher pages must still be fetched and audited.
     """
     from urllib.request import ProxyHandler, Request, build_opener
     from .run_deadline import remaining_timeout_seconds
 
-    search_url = "https://html.duckduckgo.com/html/?" + urlencode({"q": query})
-    request = Request(
-        search_url,
-        headers={
-            "User-Agent": (
-                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-            ),
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            "Accept-Language": "en-US,en;q=0.9",
-        },
-    )
-    opener = build_opener(
-        ProxyHandler({}),
-        PinnedHTTPSHandler(context=ssl.create_default_context()),
-        ApprovedRedirectHandler({"html.duckduckgo.com", "duckduckgo.com"}),
-    )
-    with opener.open(request, timeout=remaining_timeout_seconds(12)) as response:
-        body = response.read(2 * 1024 * 1024 + 1)
-    if len(body) > 2 * 1024 * 1024:
-        raise ValueError("Search results page exceeded the 2 MiB safety limit.")
-
-    parser = _SearchResultParser()
-    parser.feed(body.decode("utf-8", errors="replace"))
-    parser.close()
-
     results = []
     seen = set()
-    for href in parser.urls:
-        candidate = href
-        if candidate.startswith("//"):
-            candidate = "https:" + candidate
-        try:
-            parsed_link = urlparse(candidate)
-            link_host = parsed_link.hostname
-        except ValueError:
-            continue
-        if link_host in {"duckduckgo.com", "www.duckduckgo.com"}:
-            params = parse_qs(parsed_link.query, keep_blank_values=True)
-            targets = params.get("uddg", [])
-            if len(targets) != 1:
-                continue
-            candidate = targets[0]
-        try:
-            parsed = validate_discovered_source_url(candidate)
-        except (TypeError, ValueError):
-            continue
-        canonical = _canonical_url(candidate)
-        if canonical not in seen:
-            seen.add(canonical)
-            results.append(parsed._replace(query="", fragment="").geturl())
+    errors = []
+    provider_results = []
+    per_provider_limit = max(
+        2, min(4, (limit + len(_SEARCH_ENGINE_ENDPOINTS) - 1) // len(_SEARCH_ENGINE_ENDPOINTS))
+    )
+    for provider, endpoint, query_key, allowed_hosts in _SEARCH_ENGINE_ENDPOINTS:
         if len(results) >= limit:
             break
+        search_url = endpoint + "?" + urlencode({query_key: query, "count": min(limit, 20)})
+        request = Request(
+            search_url,
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+                ),
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "en-US,en;q=0.9",
+            },
+        )
+        try:
+            opener = build_opener(
+                ProxyHandler({}),
+                PinnedHTTPSHandler(context=ssl.create_default_context()),
+                ApprovedRedirectHandler(allowed_hosts),
+            )
+            with opener.open(request, timeout=remaining_timeout_seconds(4)) as response:
+                body = response.read(2 * 1024 * 1024 + 1)
+            if len(body) > 2 * 1024 * 1024:
+                raise ValueError("Search results page exceeded the 2 MiB safety limit.")
+
+            parser = _SearchResultParser()
+            parser.feed(body.decode("utf-8", errors="replace"))
+            parser.close()
+            provider_count = 0
+            for href in parser.urls:
+                candidate = href
+                if candidate.startswith("//"):
+                    candidate = "https:" + candidate
+                elif candidate.startswith("/"):
+                    candidate = urljoin(endpoint, candidate)
+                try:
+                    parsed_link = urlparse(candidate)
+                    link_host = (parsed_link.hostname or "").lower().rstrip(".")
+                except ValueError:
+                    continue
+
+                # Unwrap only known search-engine redirect formats.
+                if provider == "duckduckgo" and link_host.endswith("duckduckgo.com"):
+                    targets = parse_qs(parsed_link.query, keep_blank_values=True).get("uddg", [])
+                    if len(targets) != 1:
+                        continue
+                    candidate = targets[0]
+                elif provider == "google" and link_host in {"google.com", "www.google.com"}:
+                    targets = parse_qs(parsed_link.query, keep_blank_values=True).get("url", [])
+                    if len(targets) == 1:
+                        candidate = targets[0]
+                    elif not parsed_link.path.startswith("/url"):
+                        continue
+                elif provider == "bing" and link_host.endswith("bing.com"):
+                    targets = parse_qs(parsed_link.query, keep_blank_values=True).get("url", [])
+                    if len(targets) == 1:
+                        candidate = targets[0]
+                    else:
+                        continue
+                elif provider == "yahoo" and link_host.endswith("yahoo.com"):
+                    targets = parse_qs(parsed_link.query, keep_blank_values=True).get("RU", [])
+                    if len(targets) == 1:
+                        candidate = targets[0]
+                    else:
+                        continue
+                elif provider == "ask" and link_host.endswith("ask.com"):
+                    continue
+
+                try:
+                    parsed = validate_discovered_source_url(candidate)
+                except (TypeError, ValueError):
+                    continue
+                canonical = _canonical_url(candidate)
+                if canonical not in seen:
+                    seen.add(canonical)
+                    results.append(parsed._replace(query="", fragment="").geturl())
+                    provider_count += 1
+                if len(results) >= limit or provider_count >= per_provider_limit:
+                    break
+            provider_results.append({
+                "provider": provider,
+                "status": "success",
+                "candidate_count": provider_count,
+            })
+            print(
+                f"[SOURCE SEARCH] provider={provider} candidates={provider_count}"
+            )
+        except Exception as error:
+            reason = "".join(ch for ch in str(error) if ch.isprintable())[:160]
+            errors.append(f"{provider}:{type(error).__name__}:{reason}")
+            provider_results.append({
+                "provider": provider,
+                "status": "unavailable",
+                "error": f"{type(error).__name__}: {reason}",
+            })
+            print(
+                f"[SOURCE SEARCH] provider={provider} unavailable; "
+                f"continuing with next engine ({type(error).__name__})."
+            )
+
+    _search_engine_urls.last_errors = errors
+    _search_engine_urls.last_provider_results = provider_results
     return results
+
+
+_search_engine_urls.last_errors = []
+_search_engine_urls.last_provider_results = []
 
 
 def validate_discovered_source_url(url):
@@ -460,6 +547,8 @@ def discover_official_source_urls(
     target_domains: int = None,
     target_independent_domains: int = None,
     vendor_domains: list = None,
+    force_fallback: bool = False,
+    exclude_urls: list = None,
 ) -> list:
     """Return seeds plus grounded candidates with bounded retry and diagnostics."""
     if not isinstance(seed_urls, list):
@@ -468,6 +557,12 @@ def discover_official_source_urls(
         vendor_domains = []
     if not isinstance(vendor_domains, list):
         raise ValueError("Vendor source domains must be supplied as a list.")
+    if not isinstance(force_fallback, bool):
+        raise ValueError("The source-discovery fallback flag must be boolean.")
+    if exclude_urls is None:
+        exclude_urls = []
+    if not isinstance(exclude_urls, list):
+        raise ValueError("Excluded discovery URLs must be supplied as a list.")
     vendor_domains = (
         sorted(normalize_approved_domains(vendor_domains))
         if vendor_domains else []
@@ -517,6 +612,12 @@ def discover_official_source_urls(
         if canonical not in seen:
             selected.append(url)
             seen.add(canonical)
+    for url in exclude_urls:
+        try:
+            validate_discovered_source_url(url)
+            seen.add(_canonical_url(url))
+        except (TypeError, ValueError):
+            continue
     if len(selected) > max_sources:
         raise ValueError(
             "The unique seed source count cannot exceed the configured discovery limit."
@@ -559,7 +660,7 @@ def discover_official_source_urls(
             and len(report["selected_domains"]) >= target_domains
             and len(report["selected_independent_domains"]) >= target_independent_domains
         )
-        report["fallback_used"] = len(report["attempts"]) > 1
+        report["fallback_used"] = bool(report.get("fallback_used")) or len(report["attempts"]) > 1
         missing_sources = max(0, target_sources - len(selected))
         missing_domains = max(0, target_domains - len(report["selected_domains"]))
         missing_independent = max(
@@ -605,11 +706,46 @@ def discover_official_source_urls(
     ]
     search_errors = []
     candidates = []
-    for query in search_queries:
-        try:
-            candidates.extend(_search_engine_urls(query, limit=15))
-        except Exception as error:
-            search_errors.append(f"{type(error).__name__}: {str(error)[:160]}")
+
+    def run_search_pass(queries, attempt_number, label):
+        pass_candidates = []
+        pass_errors = []
+        provider_diagnostics = []
+        for query in queries:
+            try:
+                pass_candidates.extend(_search_engine_urls(query, limit=15))
+                provider_diagnostics.extend(
+                    getattr(_search_engine_urls, "last_provider_results", [])
+                )
+                pass_errors.extend(getattr(_search_engine_urls, "last_errors", []))
+            except Exception as error:
+                pass_errors.append(
+                    f"{type(error).__name__}: {str(error)[:160]}"
+                )
+        report["attempts"].append({
+            "attempt": attempt_number,
+            "model": "multi-search-engine-html",
+            "search_providers": provider_diagnostics,
+            "diagnostic_code": (
+                f"{label}_results_found" if pass_candidates
+                else f"{label}_no_results"
+            ),
+            "grounded_candidates": len(pass_candidates),
+            "search_queries": queries,
+            "search_errors": pass_errors[:3],
+        })
+        return pass_candidates, pass_errors
+
+    primary_candidates = []
+    primary_errors = []
+    fallback_search_queries = []
+    if not force_fallback:
+        primary_candidates, primary_errors = run_search_pass(
+            search_queries, 1, "primary_search"
+        )
+        candidates.extend(primary_candidates)
+        search_errors.extend(primary_errors)
+
     unique_candidates = []
     candidate_seen = set(seen)
     for url in candidates:
@@ -620,6 +756,53 @@ def discover_official_source_urls(
         if len(unique_candidates) >= MAX_DISCOVERY_CANDIDATES:
             break
 
+    # If configured seeds fail or a first search pass yields no usable
+    # publisher URLs, perform a second domain-targeted query pass. A caller
+    # may also force this pass after every first-pass candidate failed fetch.
+    if force_fallback or not unique_candidates:
+        for domain in vendor_domains[:4]:
+            fallback_search_queries.extend([
+                f"site:{domain} pricing plans billing",
+                f"site:{domain} official pricing fees usage limits",
+                f"{domain} official pricing page",
+            ])
+        if not fallback_search_queries:
+            fallback_search_queries = [
+                f'{title.strip()} official vendor pricing page',
+                f'{title.strip()} billing plans fees official website',
+                f'{research_prompt.strip()[:180]} pricing official source',
+            ]
+        fallback_candidates, fallback_errors = run_search_pass(
+            fallback_search_queries[:10], 2 if force_fallback else 2, "fallback_search"
+        )
+        report["fallback_used"] = True
+        candidates.extend(fallback_candidates)
+        search_errors.extend(fallback_errors)
+        for url in fallback_candidates:
+            canonical = _canonical_url(url)
+            if canonical not in candidate_seen:
+                candidate_seen.add(canonical)
+                unique_candidates.append(url)
+            if len(unique_candidates) >= MAX_DISCOVERY_CANDIDATES:
+                break
+
+    report["candidate_count"] = len(unique_candidates)
+    report["candidate_records"] = [
+        {
+            "candidate_id": hashlib.sha256(url.encode("utf-8")).hexdigest(),
+            "attempt": 2 if fallback_search_queries and url in candidates[len(primary_candidates):] else 1,
+            "model": "multi-search-engine-html",
+            "url": url[:2048],
+            "publisher_domain": source_domain(url),
+            "outcome": "eligible",
+            "reason": None,
+            "canonical_key": hashlib.sha256(_canonical_url(url).encode("utf-8")).hexdigest(),
+        }
+        for url in unique_candidates[:MAX_DISCOVERY_CANDIDATES]
+    ]
+    allow_legacy_gemini_fallback = (
+        os.getenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "").strip().lower() == "true"
+    )
     chosen = _select_candidates(
         selected,
         unique_candidates,
@@ -634,8 +817,8 @@ def discover_official_source_urls(
     report["candidate_records"] = [
         {
             "candidate_id": hashlib.sha256(url.encode("utf-8")).hexdigest(),
-            "attempt": 1,
-            "model": "duckduckgo-html-search",
+            "attempt": 2 if fallback_search_queries and url in candidates[len(primary_candidates):] else 1,
+            "model": "multi-search-engine-html",
             "url": url[:2048],
             "publisher_domain": source_domain(url),
             "outcome": "selected" if url in chosen else "reserve",
@@ -646,20 +829,11 @@ def discover_official_source_urls(
     allow_legacy_gemini_fallback = (
         os.getenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "").strip().lower() == "true"
     )
-    if not (allow_legacy_gemini_fallback and not unique_candidates):
-        report["attempts"].append({
-            "attempt": 1,
-            "model": "duckduckgo-html-search",
-            "diagnostic_code": (
-                "search_results_found" if unique_candidates else "no_search_results"
-            ),
-            "grounded_candidates": len(unique_candidates),
-            "search_queries": search_queries,
-            "search_errors": search_errors[:3],
-        })
-    if not allow_legacy_gemini_fallback:
-        # Production fails closed rather than asking a language model to
-        # fabricate a publisher path when search coverage is insufficient.
+    if not allow_legacy_gemini_fallback or unique_candidates:
+        # Search-index candidates are sufficient to proceed to independent
+        # URL fetching; never spend a model call merely to supplement them.
+        # Production also fails closed rather than asking a language model to
+        # fabricate a publisher path when both search passes are empty.
         return finish()
 
     api_key = os.getenv("GEMINI_API_KEY")

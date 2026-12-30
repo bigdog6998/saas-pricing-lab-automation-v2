@@ -19,6 +19,7 @@ from urllib.request import (
 
 
 MAX_PAGE_SIZE = 8 * 1024 * 1024
+MAX_EXTRACTED_TEXT = 60000
 TIMEOUT_SECONDS = 20
 MAX_DOMAIN_LENGTH = 253
 SKIPPED_HTML_TAGS = {
@@ -401,9 +402,9 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
     if not text:
         raise ValueError("No readable page text was found.")
 
-    if len(text) > 30000:
+    if len(text) > MAX_EXTRACTED_TEXT:
         raise ValueError(
-            "The readable source text exceeds the 30000-character evidence limit."
+            f"The readable source text exceeds the {MAX_EXTRACTED_TEXT}-character evidence limit."
         )
 
     return {

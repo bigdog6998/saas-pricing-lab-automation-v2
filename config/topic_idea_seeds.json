@@ -74,7 +74,7 @@
         "site:xero.com/us/pricing-plans Xero US pricing plans",
         "site:gusto.com/product/pricing Gusto payroll pricing",
         "site:rippling.com/pricing Rippling payroll pricing plans",
-        "site:stripe.com/billing/pricing Stripe Billing subscription pricing",
+        "site:stripe.com/billing Stripe Billing official product and pricing details",
         "site:chargebee.com/pricing subscription billing platform pricing",
         "site:recurly.com/pricing Recurly subscription management pricing",
         "site:zoho.com/expense/pricing expense management pricing"
@@ -187,7 +187,7 @@
     {
       "id": "buyer-guides",
       "queries": [
-        "site:stripe.com/docs/billing/pricing usage-based billing and per-seat pricing",
+        "site:docs.stripe.com/billing Stripe Billing official subscriptions usage-based pricing models",
         "site:chargebee.com/docs billing metrics and subscription pricing",
         "site:quickbooks.intuit.com accounting software pricing and billing terms",
         "site:learn.microsoft.com/en-us/entra licensing guest users and monthly active users",

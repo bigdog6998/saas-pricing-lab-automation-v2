@@ -146,6 +146,61 @@ def _repair_inputs():
     record["pipeline_contract"] = build_pipeline_contract(title, prompt)
     return record
 
+
+def test_safeguard_guidance_accepts_only_narrow_pricing_review(monkeypatch):
+    from src import research_guardrails
+    from src.research_guardrails import build_safeguard_writing_guidance
+
+    record = _repair_inputs()
+    audit = dict(record["source_quality_audit"])
+    audit["status"] = "review"
+    audit["same_source_price_variants"] = [{
+        "plan": "Pro",
+        "currency": "USD",
+        "billing_period": "monthly",
+        "product_scope": "base_subscription",
+        "amounts": [20, 25],
+        "source_urls": ["https://vendor.example/pricing"],
+    }]
+    record["source_quality_audit"] = audit
+    monkeypatch.setattr(
+        research_guardrails,
+        "evaluate_research_sources",
+        lambda *args, **kwargs: audit,
+    )
+
+    guidance = build_safeguard_writing_guidance(record)
+
+    assert guidance["source_quality"]["status"] == "review"
+    assert guidance["pricing_adjudication"]["required"] is True
+    assert "omit the disputed price" in guidance["pricing_adjudication"]["required_action"]
+    assert any("omit the disputed claim" in rule for rule in guidance["writing_rules"])
+
+
+def test_safeguard_guidance_rejects_pricing_review_with_stale_source(monkeypatch):
+    from src import research_guardrails
+    from src.research_guardrails import build_safeguard_writing_guidance
+
+    record = _repair_inputs()
+    audit = dict(record["source_quality_audit"])
+    audit["status"] = "review"
+    audit["same_source_price_variants"] = [{"plan": "Pro", "amounts": [20, 25]}]
+    audit["pricing_verification"] = dict(audit["pricing_verification"])
+    audit["pricing_verification"]["stale_retrieval_sources"] = [
+        "https://vendor.example/pricing"
+    ]
+    record["source_quality_audit"] = audit
+    monkeypatch.setattr(
+        research_guardrails,
+        "evaluate_research_sources",
+        lambda *args, **kwargs: audit,
+    )
+
+    with pytest.raises(ValueError, match="passed audit or a narrowly eligible"):
+        build_safeguard_writing_guidance(record)
+
+
+
 def test_repair_agent_requires_claim_level_evidence_map():
     record = _repair_inputs()
     record.pop("claim_evidence_map")

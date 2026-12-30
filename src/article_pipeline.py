@@ -977,6 +977,53 @@ def _single_source_disclosure_report(article, research_record, source_quality_au
     }
 
 
+def _pricing_conflicts_omitted_from_article(article, source_quality_audit):
+    """Return true only when the draft avoids every audited disputed price.
+
+    This does not resolve the source conflict. It permits a focused article
+    only when none of the conflicting amounts are repeated as the plan's
+    price for the same billing period.
+    """
+    if not isinstance(article, str) or not article.strip():
+        return False
+    audit = source_quality_audit if isinstance(source_quality_audit, dict) else {}
+    conflicts = list(audit.get("contradictions", []) or [])
+    conflicts.extend(audit.get("same_source_price_variants", []) or [])
+    if not conflicts:
+        return False
+
+    paragraphs = [part for part in re.split(r"\n\s*\n", article) if part.strip()]
+    for conflict in conflicts:
+        if not isinstance(conflict, dict):
+            return False
+        plan = conflict.get("plan")
+        amounts = conflict.get("amounts", [])
+        currency = str(conflict.get("currency", "USD")).upper()
+        if not isinstance(plan, str) or not plan.strip() or not isinstance(amounts, list) or not amounts:
+            return False
+        plan_pattern = re.compile(r"\b" + re.escape(plan.strip()) + r"\b", re.IGNORECASE)
+
+        for amount in amounts:
+            if not isinstance(amount, (int, float)) or isinstance(amount, bool):
+                return False
+            amount_forms = {format(amount, "g"), f"{amount:.2f}"}
+            amount_pattern = re.compile(
+                r"(?:\$\s*|\b" + re.escape(currency) + r"\s*)"
+                + r"(?:" + "|".join(re.escape(value) for value in sorted(amount_forms, key=len, reverse=True)) + r")"
+                + r"(?![\d.])",
+                re.IGNORECASE,
+            )
+            for paragraph in paragraphs:
+                if not plan_pattern.search(paragraph):
+                    continue
+                if amount_pattern.search(paragraph):
+                    # Conservative by design: if the plan and any disputed
+                    # currency amount appear together, do not choose one of
+                    # the competing figures or infer a different price basis.
+                    return False
+    return True
+
+
 def _build_pipeline_gate_report(
     research_record,
     source_quality_audit,
@@ -986,12 +1033,24 @@ def _build_pipeline_gate_report(
     assistant_report,
     quality_result,
     editorial_quality_passed,
+    article_text=None,
 ):
     """Apply the shared, monotonic gate contract to the final article attempt."""
+    from .research_guardrails import pricing_only_review_can_continue
+
     source_status = source_quality_audit.get("status")
+    pricing_review_adjudicated = (
+        source_status == "review"
+        and pricing_only_review_can_continue(source_quality_audit)
+        and _pricing_conflicts_omitted_from_article(article_text, source_quality_audit)
+    )
     source_gate = (
-        "PASS" if source_status == "pass"
+        "PASS" if source_status == "pass" or pricing_review_adjudicated
         else ("REVIEW" if source_status == "review" else "BLOCKED")
+    )
+    source_warnings = (
+        ["Pricing-only source review remains unresolved; all disputed price claims were omitted and the article is scoped to undisputed evidence."]
+        if pricing_review_adjudicated else []
     )
     readiness = research_record.get("research_readiness", {})
     readiness_gate = (
@@ -1055,7 +1114,12 @@ def _build_pipeline_gate_report(
     editorial_gate = "PASS" if editorial_quality_passed is True else "REVIEW"
 
     reports = [
-        make_gate_result("source_evidence", source_gate, errors=source_quality_audit.get("errors", [])),
+        make_gate_result(
+            "source_evidence",
+            source_gate,
+            errors=source_quality_audit.get("errors", []),
+            warnings=source_warnings,
+        ),
         make_gate_result("research_readiness", readiness_gate),
         make_gate_result("claim_ledger", ledger_gate, errors=ledger_validation_errors),
         make_gate_result("article_preflight", preflight_gate, errors=preflight_report.get("errors", []) if isinstance(preflight_report, dict) else []),
@@ -1422,12 +1486,21 @@ def create_article(
 
     research_record["pipeline_contract"] = pipeline_contract
     # Re-verify even recovered research before any article-writing request.
-    from .research_guardrails import evaluate_research_sources
+    from .research_guardrails import (
+        evaluate_research_sources,
+        pricing_only_review_can_continue,
+    )
     source_quality_audit = evaluate_research_sources(research_record)
-    if source_quality_audit.get("status") != "pass":
+    pricing_review_for_writer = pricing_only_review_can_continue(source_quality_audit)
+    if source_quality_audit.get("status") != "pass" and not pricing_review_for_writer:
         error = ValueError("Research source audit requires review; article drafting is stopped.")
         _record_stage_failure(topic_id, "source_verification", error, checkpoint, current_inputs, progress_path)
         raise error
+    if pricing_review_for_writer:
+        print(
+            "[ARTICLE PIPELINE] Passing narrowly eligible pricing-only review "
+            "to the writer; disputed price claims must be omitted unless reconciled."
+        )
     assistant_research_record = {
         **research_record,
         "source_quality_audit": source_quality_audit,
@@ -1639,7 +1712,7 @@ def create_article(
         gate_report = _build_pipeline_gate_report(
             research_record, source_quality_audit, preflight_report,
             evidence_audit, fact_check_report, assistant_report, quality_result,
-            editorial_quality_passed,
+            editorial_quality_passed, article_text=article_record["article"],
         )
         quality_result["gate_report"] = gate_report
         quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]
@@ -1884,7 +1957,7 @@ def create_article(
             gate_report = _build_pipeline_gate_report(
                 research_record, source_quality_audit, preflight_report,
                 evidence_audit, fact_check_report, assistant_report, quality_result,
-                editorial_quality_passed,
+                editorial_quality_passed, article_text=repaired_text,
             )
             quality_result["gate_report"] = gate_report
             quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]

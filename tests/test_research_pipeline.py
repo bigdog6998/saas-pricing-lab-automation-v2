@@ -428,6 +428,67 @@ def test_discovery_runs_when_all_seed_pages_fail_to_fetch(tmp_path, monkeypatch)
     assert result["source_discovery"]["candidate_records"][0]["fetch_outcome"] == "accepted"
 
 
+
+def test_zero_accepted_discovery_candidates_trigger_second_search_pass(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import source_discovery
+
+    discovery_calls = []
+    first_url = "https://first-publisher.example/pricing"
+    fallback_url = "https://fallback-publisher.example/pricing"
+
+    def discover(**kwargs):
+        discovery_calls.append(kwargs)
+        candidate = fallback_url if kwargs.get("force_fallback") else first_url
+        return source_discovery.DiscoveryResult(
+            [candidate],
+            {
+                "attempts": [{
+                    "attempt": 2 if kwargs.get("force_fallback") else 1,
+                    "model": "duckduckgo-html-search",
+                    "diagnostic_code": "fallback_search_results_found" if kwargs.get("force_fallback") else "primary_search_results_found",
+                    "grounded_candidates": 1,
+                }],
+                "candidate_count": 1,
+                "candidate_records": [{
+                    "candidate_id": hashlib.sha256(candidate.encode("utf-8")).hexdigest(),
+                    "attempt": 2 if kwargs.get("force_fallback") else 1,
+                    "model": "duckduckgo-html-search",
+                    "url": candidate,
+                    "publisher_domain": candidate.split("/")[2],
+                    "outcome": "selected",
+                    "reason": None,
+                }],
+            },
+        )
+
+    monkeypatch.setattr(source_discovery, "discover_official_source_urls", discover)
+    original_fetch = research_pipeline.fetch_official_page
+
+    def fetch_seed_and_candidates(url, approved_domains):
+        if url in {"https://example.com/pricing", first_url}:
+            raise RuntimeError("URL unavailable")
+        result = original_fetch(url, approved_domains)
+        fetch_calls.append((url, approved_domains))
+        return result
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", fetch_seed_and_candidates)
+    result = research_pipeline.research_official_source(
+        "fallback-after-zero-topic",
+        "Summarize official pricing evidence.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(discovery_calls) == 2
+    assert discovery_calls[1]["force_fallback"] is True
+    assert first_url in discovery_calls[1]["exclude_urls"]
+    assert [item["source_url"] for item in result["sources"]] == [fallback_url]
+    assert result["source_discovery"]["fallback_after_zero_accepted"] is True
+    assert len(research_calls) == 1
+
+
+
 def test_transient_source_timeout_moves_to_discovered_alternative(tmp_path, monkeypatch):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     attempts = {"count": 0}
@@ -2993,6 +3054,8 @@ def test_pricing_only_source_review_is_allowed_to_reach_writer_but_other_reviews
 
     pricing_review = {
         "status": "review",
+        "source_count": 2,
+        "minimum_source_count": 1,
         "prompt_injection": {"detected": False},
         "distinct_domain_count": 2,
         "minimum_domain_count": 2,

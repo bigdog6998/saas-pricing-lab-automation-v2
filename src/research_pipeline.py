@@ -23,7 +23,11 @@ from .gemini_retry import (
     GeminiRunUnavailableError,
 )
 from .run_deadline import ArticleDeadlineExceeded
-from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
+from .research_guardrails import (
+    evaluate_research_sources,
+    source_content_is_duplicate,
+    pricing_only_review_can_continue as _pricing_only_review_can_continue,
+)
 from .quotation_matching import quote_matches_source
 from .approved_sources import (
     expand_approved_domains,
@@ -45,7 +49,7 @@ from .official_sources import (
 
 
 CACHE_DIR = Path("data/research")
-MAX_SOURCE_CONTENT = 30000
+MAX_SOURCE_CONTENT = 60000
 MAX_COMBINED_SOURCE_CONTENT = 100000
 MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
@@ -114,38 +118,6 @@ class ResearchSourceQualityError(ValueError):
             f"research and drafting. {self.summary}"
         )
 
-
-
-def _pricing_only_review_can_continue(audit):
-    """Allow Gemini to adjudicate pricing-only review findings, never other gate failures.
-
-    The complete deterministic audit is passed to the research model. This does
-    not resolve or suppress a contradiction: the writer must reconcile it from
-    the fetched evidence or omit the disputed claim.
-    """
-    if not isinstance(audit, dict) or audit.get("status") != "review":
-        return False
-    injection = audit.get("prompt_injection", {})
-    if not isinstance(injection, dict) or injection.get("detected"):
-        return False
-    if audit.get("distinct_domain_count", 0) < audit.get("minimum_domain_count", 1):
-        return False
-    if audit.get("independent_domain_count", 0) < audit.get("minimum_independent_domain_count", 0):
-        return False
-    pricing = audit.get("pricing_verification", {})
-    if not isinstance(pricing, dict) or any(pricing.get(key) for key in (
-        "stale_retrieval_sources",
-        "stale_publisher_date_signal_sources",
-        "future_publisher_date_signal_sources",
-    )):
-        return False
-    version = audit.get("product_version_verification", {})
-    if not isinstance(version, dict) or version.get("conflict_detected"):
-        return False
-    return bool(
-        audit.get("contradictions")
-        or audit.get("same_source_price_variants")
-    )
 
 
 def _exclude_stale_publisher_date_sources(source_records, audit):
@@ -1550,9 +1522,110 @@ def research_official_source(
                 and distinct_independent_source_domain_count(source_records) >= research_policy["target_independent_domains"]
             ):
                 break
+        # If the search index supplied URLs but every one failed retrieval,
+        # run a second domain-targeted discovery pass that excludes the failed
+        # candidates. This is keyed to accepted evidence, not candidate count.
+        if not source_records and discovered_urls:
+            print(
+                "[SOURCE DISCOVERY FALLBACK] accepted=0 after first-pass URL fetches; "
+                "running a fresh vendor-targeted query pass."
+            )
+            try:
+                fallback_result = discover_official_source_urls(
+                    topic_id=topic_id,
+                    title=title,
+                    research_prompt=prompt,
+                    seed_urls=verified_seed_urls,
+                    approved_domains=normalized_domains,
+                    max_sources=MAX_RESEARCH_SOURCES,
+                    target_sources=research_policy["target_sources"],
+                    target_domains=research_policy["target_domains"],
+                    target_independent_domains=research_policy["target_independent_domains"],
+                    vendor_domains=normalized_vendor_domains,
+                    force_fallback=True,
+                    exclude_urls=discovered_urls,
+                )
+                fallback_urls = list(fallback_result)
+                fallback_report = getattr(fallback_result, "report", {})
+                discovery_report.setdefault("attempts", [])
+                discovery_report.setdefault("candidate_records", [])
+                discovery_report.setdefault("candidate_count", 0)
+                discovery_report["attempts"].extend(
+                    fallback_report.get("attempts", [])
+                    if isinstance(fallback_report, dict) else []
+                )
+                discovery_report["candidate_records"].extend(
+                    fallback_report.get("candidate_records", [])
+                    if isinstance(fallback_report, dict) else []
+                )
+                discovery_report["candidate_count"] = (
+                    discovery_report.get("candidate_count", 0)
+                    + fallback_report.get("candidate_count", 0)
+                    if isinstance(fallback_report, dict) else discovery_report.get("candidate_count", 0)
+                )
+                discovery_report["fallback_used"] = True
+                discovery_report["fallback_after_zero_accepted"] = True
+                for candidate_url in fallback_urls:
+                    try:
+                        from .source_discovery import validate_discovered_source_url
+                        parsed_candidate = validate_discovered_source_url(candidate_url)
+                        candidate_domain = normalize_hostname(parsed_candidate.hostname)
+                        fetch_domains = sorted(set(fetch_domains) | {candidate_domain})
+                        canonical_candidate_url = canonical_source_url(candidate_url)
+                    except (TypeError, ValueError):
+                        fetch_failure_count += 1
+                        continue
+                    already_fetched_urls = {
+                        canonical_source_url(item["source_url"])
+                        for item in source_records
+                    }
+                    if (
+                        canonical_candidate_url in attempted_requested_urls
+                        or canonical_candidate_url in already_fetched_urls
+                    ):
+                        continue
+                    if len(attempted_requested_urls) >= MAX_RESEARCH_SOURCES:
+                        break
+                    discovery_candidate_count += 1
+                    candidate_outcome = fetch_candidate(candidate_url)
+                    candidate_id = hashlib.sha256(
+                        candidate_url.encode("utf-8", errors="replace")
+                    ).hexdigest()
+                    for candidate_record in discovery_report.get("candidate_records", []):
+                        if candidate_record.get("candidate_id") == candidate_id:
+                            candidate_record["fetch_outcome"] = candidate_outcome or "not_attempted"
+                            break
+                    if (
+                        len(source_records) >= research_policy["target_sources"]
+                        and distinct_source_domain_count(source_records) >= research_policy["target_domains"]
+                        and distinct_independent_source_domain_count(source_records) >= research_policy["target_independent_domains"]
+                    ):
+                        break
+            except (
+                EmergencyStopError,
+                GeminiBudgetExceeded,
+                GeminiAuthenticationError,
+                GeminiConfigurationError,
+                GeminiRunUnavailableError,
+                ArticleDeadlineExceeded,
+            ):
+                raise
+            except Exception as error:
+                reason = "".join(
+                    character for character in str(error)
+                    if character.isprintable()
+                )[:200]
+                discovery_report["fallback_after_zero_accepted_error"] = (
+                    f"{type(error).__name__}: {reason}"
+                )
+                print(
+                    "[SOURCE DISCOVERY FALLBACK] secondary query pass failed: "
+                    f"{type(error).__name__}: {reason}"
+                )
+
         for candidate_record in discovery_report.get("candidate_records", []):
             if (
-                candidate_record.get("outcome") == "selected"
+                candidate_record.get("outcome") in {"selected", "eligible"}
                 and "fetch_outcome" not in candidate_record
             ):
                 candidate_record["fetch_outcome"] = "not_attempted"
@@ -1681,6 +1754,20 @@ def research_official_source(
         print(f"[RESEARCH SOURCE QUALITY GATE] {diagnostic_summary}")
         raise ResearchSourceQualityError(source_quality_audit, diagnostic_summary)
     if pricing_review_for_writer:
+        pricing_diagnostics = {
+            "compared_source_urls": sorted({
+                item.get("source_url") for item in source_records
+                if isinstance(item, dict) and isinstance(item.get("source_url"), str)
+            }),
+            "contradictions": source_quality_audit.get("contradictions", []),
+            "same_source_price_variants": source_quality_audit.get("same_source_price_variants", []),
+            "plan_price_facts": source_quality_audit.get("plan_price_facts", []),
+            "add_on_price_statements": source_quality_audit.get("add_on_price_statements", []),
+        }
+        print(
+            "[PRICING ADJUDICATION INPUT] "
+            + json.dumps(pricing_diagnostics, ensure_ascii=False, separators=(",", ":"))[:12000]
+        )
         print(
             "[RESEARCH SOURCE QUALITY GATE] status=review; continuing to Gemini "
             "for claim-level pricing adjudication. The contradiction remains "
@@ -1995,6 +2082,8 @@ def research_official_source(
             "search_attempts": discovery_report.get("attempts", []),
             "candidate_records": discovery_report.get("candidate_records", []),
             "fallback_used": discovery_report.get("fallback_used", False),
+            "fallback_after_zero_accepted": discovery_report.get("fallback_after_zero_accepted", False),
+            "fallback_after_zero_accepted_error": discovery_report.get("fallback_after_zero_accepted_error"),
             "candidate_count": discovery_report.get("candidate_count", 0),
             "rejected_unsafe_count": discovery_report.get("rejected_unsafe_count", 0),
             "rejection_reasons": discovery_report.get("rejection_reasons", {}),

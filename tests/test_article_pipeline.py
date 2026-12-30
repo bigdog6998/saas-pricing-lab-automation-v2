@@ -74,6 +74,80 @@ def _stub_independent_evidence_audit(monkeypatch):
 from src.progress_store import get_topic_progress, save_progress
 
 
+
+def test_pricing_review_passes_final_gate_only_when_disputed_prices_are_omitted(monkeypatch):
+    audit = {
+        "status": "review",
+        "source_count": 1,
+        "minimum_source_count": 1,
+        "distinct_domain_count": 1,
+        "minimum_domain_count": 1,
+        "independent_domain_count": 0,
+        "minimum_independent_domain_count": 0,
+        "prompt_injection": {"detected": False, "findings": []},
+        "pricing_verification": {
+            "stale_retrieval_sources": [],
+            "stale_publisher_date_signal_sources": [],
+            "future_publisher_date_signal_sources": [],
+        },
+        "product_version_verification": {"conflict_detected": False},
+        "contradictions": [{
+            "plan": "Pro",
+            "currency": "USD",
+            "billing_period": "monthly",
+            "product_scope": "base_subscription",
+            "amounts": [20, 25],
+            "source_urls": ["https://vendor.example/pricing"],
+        }],
+        "errors": [],
+    }
+    article_without_disputed_price = (
+        "# Pro plan overview\n\n"
+        "The Pro plan includes collaboration features. "
+        "The vendor page does not provide one unambiguous monthly base price."
+    )
+    article_with_disputed_price = (
+        "# Pro plan pricing\n\n"
+        "The Pro plan costs $20 per month."
+    )
+
+    assert article_pipeline._pricing_conflicts_omitted_from_article(
+        article_without_disputed_price, audit
+    ) is True
+    assert article_pipeline._pricing_conflicts_omitted_from_article(
+        article_with_disputed_price, audit
+    ) is False
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "validate_research_claim_ledger_snapshot",
+        lambda research_record: None,
+    )
+    report = article_pipeline._build_pipeline_gate_report(
+        research_record={"research_readiness": {"decision": "READY"}},
+        source_quality_audit=audit,
+        preflight_report={"status": "pass", "errors": []},
+        evidence_audit={"passed": True, "errors": []},
+        fact_check_report={"passed": True, "audit_issues": [], "audit_errors": []},
+        assistant_report={
+            "disposition": "pass",
+            "citation_integrity": {"status": "pass", "errors": []},
+        },
+        quality_result={"duplicate_article_ids": [], "errors": []},
+        editorial_quality_passed=True,
+        article_text=article_without_disputed_price,
+    )
+
+    assert report["passed"] is True
+    source_gate = next(
+        item for item in report["gate_results"]
+        if item["gate"] == "source_evidence"
+    )
+    assert source_gate["status"] == "PASS"
+    assert "disputed price claims were omitted" in source_gate["warnings"][0]
+
+
+
 def test_invalid_original_quote_becomes_actionable_repair_finding():
     quotation = "A fabricated source quotation"
     article = f'The vendor states “{quotation}”.'
