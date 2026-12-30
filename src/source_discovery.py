@@ -210,12 +210,10 @@ def _search_engine_urls(query, limit=12):
                 "status": "success",
                 "candidate_count": provider_count,
             })
-            if provider_count == 0:
-                _SEARCH_PROVIDER_FAILURES[provider] = (
-                    _SEARCH_PROVIDER_FAILURES.get(provider, 0) + 1
-                )
-            else:
-                _SEARCH_PROVIDER_FAILURES.pop(provider, None)
+            # A reachable search engine returning zero matching links is
+            # not a provider outage. Only transport/access errors should open
+            # the per-topic circuit breaker.
+            _SEARCH_PROVIDER_FAILURES.pop(provider, None)
             print(
                 f"[SOURCE SEARCH] provider={provider} candidates={provider_count}"
             )
