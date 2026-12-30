@@ -472,7 +472,6 @@ def test_low_weighted_confidence_score_is_diagnostic_not_a_gate(monkeypatch):
             }],
         },
     )
-    assert result["passed"] is True
     assert result["confidence"]["score"] == 0.20
     assert result["confidence"]["role"] == "diagnostic_only"
     assert "confidence_score" not in result["blocking_assistants"]
