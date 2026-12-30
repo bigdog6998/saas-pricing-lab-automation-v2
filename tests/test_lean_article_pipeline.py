@@ -110,7 +110,7 @@ def test_generate_one_article_uses_two_model_calls_and_fetches_official_page(mon
     model_pairs = []
     monkeypatch.setenv("GEMINI_LEAN_MODEL", "gemini-3.8-flash")
 
-    def fake_generate(client, prompt, primary_model, fallback_model):
+    def fake_generate(client, prompt, primary_model, fallback_model, **kwargs):
         calls.append(prompt)
         model_pairs.append((primary_model, fallback_model))
         if len(calls) == 1:
