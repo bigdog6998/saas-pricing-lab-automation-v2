@@ -102,12 +102,12 @@ def test_pricing_review_passes_final_gate_only_when_disputed_prices_are_omitted(
         "errors": [],
     }
     article_without_disputed_price = (
-        "# Pro plan overview\\n\\n"
+        "# Pro plan overview\n\n"
         "The Pro plan includes collaboration features. "
         "The vendor page does not provide one unambiguous monthly base price."
     )
     article_with_disputed_price = (
-        "# Pro plan pricing\\n\\n"
+        "# Pro plan pricing\n\n"
         "The Pro plan costs $20 per month."
     )
 
