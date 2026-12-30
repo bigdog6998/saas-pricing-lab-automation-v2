@@ -13,15 +13,16 @@ from urllib.parse import urlparse
 
 from google import genai
 
+from .approved_sources import registrable_domain, vendor_brand_terms
 from .gemini_retry import gemini_http_options
 from .lean_article_pipeline import (
     _clean_json_response,
     _generate,
+    append_generation_diagnostic,
     build_topic_prompt,
-    extract_seed_domains,
     load_seed_context,
 )
-from .official_sources import normalize_hostname, validate_source_url
+from .official_sources import validate_source_url
 from .quality_checks import find_duplicate_articles
 from .source_discovery import validate_discovered_source_url
 
@@ -49,7 +50,6 @@ def generate_fresh_topic(
     if not isinstance(key, str) or not key.strip():
         raise RuntimeError("The existing GEMINI_API_KEY repository secret is required.")
 
-    seed_domains = extract_seed_domains(context)
     client = genai.Client(
         api_key=key.strip(),
         http_options=gemini_http_options(),
@@ -60,11 +60,22 @@ def generate_fresh_topic(
             build_topic_prompt(context, titles),
             FLASH_LITE_MODEL,
             FLASH_LITE_MODEL,
+            stage="topic_generation",
         )
     finally:
         client.close()
 
-    topic = _clean_json_response(response_text)
+    try:
+        topic = _clean_json_response(response_text)
+    except Exception as error:
+        append_generation_diagnostic({
+            "stage": "topic_validation",
+            "status": "rejected",
+            "error_type": type(error).__name__,
+            "error": str(error)[:1000],
+            "raw_output": response_text[:20000],
+        })
+        raise
     if set(topic) != set(REQUIRED_TOPIC_FIELDS) or not all(
         isinstance(topic.get(field), str) and topic[field].strip()
         for field in REQUIRED_TOPIC_FIELDS
@@ -75,12 +86,40 @@ def generate_fresh_topic(
     if not re.fullmatch(r"[a-z0-9][a-z0-9 .&'()+-]{1,100}", topic["vendor_name"], re.I):
         raise ValueError("Generated vendor name is invalid.")
 
-    parsed = validate_discovered_source_url(topic["source_url"])
-    validate_source_url(topic["source_url"], set(seed_domains))
-    domain = normalize_hostname(parsed.hostname)
-    if not any(domain == item or domain.endswith("." + item) for item in seed_domains):
-        raise ValueError("Generated source URL is outside the configured vendor domains.")
-    return topic, seed_domains, domain
+    try:
+        parsed = validate_discovered_source_url(topic["source_url"])
+        # The publisher-role catalogue classifies sources; it is not a fetch allowlist.
+        # Use the selected vendor's registrable root as the narrow fetch boundary.
+        domain = registrable_domain(parsed.hostname)
+        validate_source_url(topic["source_url"], {domain})
+        brand_terms = {
+            term.casefold()
+            for brand in vendor_brand_terms(domain)
+            for term in re.findall(r"[a-z0-9]+", brand.casefold())
+        }
+        vendor_terms = set(re.findall(r"[a-z0-9]+", topic["vendor_name"].casefold()))
+        if not brand_terms.intersection(vendor_terms):
+            raise ValueError(
+                "Generated source domain does not match the proposed vendor name."
+            )
+    except Exception as error:
+        append_generation_diagnostic({
+            "stage": "topic_source_validation",
+            "status": "rejected",
+            "vendor_name": topic.get("vendor_name", "")[:120],
+            "source_url": topic.get("source_url", "")[:500],
+            "error_type": type(error).__name__,
+            "error": str(error)[:1000],
+        })
+        raise
+    append_generation_diagnostic({
+        "stage": "topic_source_validation",
+        "status": "accepted",
+        "vendor_name": topic["vendor_name"][:120],
+        "source_url": topic["source_url"][:500],
+        "vendor_domain": domain,
+    })
+    return topic, [domain], domain
 
 
 def _stable_topic_id(title: str) -> str:
