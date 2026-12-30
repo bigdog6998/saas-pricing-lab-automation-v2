@@ -477,3 +477,46 @@ def test_article_prompt_forbids_prices_when_source_has_no_extracted_price():
     )
     assert "No complete pricing claims were extracted" in prompt
     assert "Do not state numeric prices." in prompt
+
+ 
+def test_quality_check_rejects_articles_below_300_words():
+    report = lean.validate_lean_article(
+        " ".join(["word"] * 299), "Short article", "word", "A separate source.", []
+    )
+    assert report["passed"] is False
+    assert any("300-word minimum" in error for error in report["errors"])
+
+
+def test_quality_check_accepts_exactly_300_words():
+    report = lean.validate_lean_article(
+        " ".join(["word"] * 300), "Short article", "word", "A separate source.", []
+    )
+    assert report["passed"] is True
+
+
+def test_source_relevance_rejects_an_unrelated_vendor_page():
+    topic = {
+        "title": "Zendesk pricing guide",
+        "primary_keyword": "Zendesk pricing",
+        "research_prompt": "Explain Zendesk support plan pricing and features.",
+        "vendor_name": "Zendesk",
+    }
+    unrelated = "Pipedrive billing help explains CRM subscriptions, account setup, and sales features."
+    assert lean._source_matches_topic(topic, "https://pipedrive.com/help/billing", unrelated) is False
+
+
+def test_source_relevance_accepts_a_relevant_independent_page():
+    topic = {
+        "title": "Zendesk pricing guide",
+        "primary_keyword": "Zendesk pricing",
+        "research_prompt": "Explain Zendesk support plan pricing and features.",
+        "vendor_name": "Zendesk",
+    }
+    source = "Independent analysis of Zendesk support plans, pricing structure, ticket management, and customer service features."
+    assert lean._source_matches_topic(topic, "https://research.example/zendesk", source) is True
+
+
+def test_price_extractor_does_not_assign_first_plan_when_multiple_plans_share_a_line():
+    claims = lean._price_claims("Starter plan $10 and Pro plan $20 per month")
+    assert len(claims) == 2
+    assert all(claim[4] == "unspecified" for claim in claims)
