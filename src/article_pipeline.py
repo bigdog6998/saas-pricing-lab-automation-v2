@@ -992,7 +992,7 @@ def _pricing_conflicts_omitted_from_article(article, source_quality_audit):
     if not conflicts:
         return False
 
-    paragraphs = [part for part in re.split(r"\\n\\s*\\n", article) if part.strip()]
+    paragraphs = [part for part in re.split(r"\n\s*\n", article) if part.strip()]
     for conflict in conflicts:
         if not isinstance(conflict, dict):
             return False
@@ -1002,21 +1002,21 @@ def _pricing_conflicts_omitted_from_article(article, source_quality_audit):
         period = str(conflict.get("billing_period", "")).casefold()
         if not isinstance(plan, str) or not plan.strip() or not isinstance(amounts, list) or not amounts:
             return False
-        plan_pattern = re.compile(r"\\b" + re.escape(plan.strip()) + r"\\b", re.IGNORECASE)
+        plan_pattern = re.compile(r"\b" + re.escape(plan.strip()) + r"\b", re.IGNORECASE)
         period_pattern = None
         if period in {"monthly", "month"}:
-            period_pattern = re.compile(r"\\b(?:monthly|month|per month)\\b|/mo\\b", re.IGNORECASE)
+            period_pattern = re.compile(r"\b(?:monthly|month|per month)\b|/mo\b", re.IGNORECASE)
         elif period in {"annual", "annually", "yearly", "year"}:
-            period_pattern = re.compile(r"\\b(?:annual|annually|yearly|year|per year)\\b|/yr\\b", re.IGNORECASE)
+            period_pattern = re.compile(r"\b(?:annual|annually|yearly|year|per year)\b|/yr\b", re.IGNORECASE)
 
         for amount in amounts:
             if not isinstance(amount, (int, float)) or isinstance(amount, bool):
                 return False
             amount_forms = {format(amount, "g"), f"{amount:.2f}"}
             amount_pattern = re.compile(
-                r"(?:\\$\\s*|\\b" + re.escape(currency) + r"\\s*)"
+                r"(?:\$\s*|\b" + re.escape(currency) + r"\s*)"
                 + r"(?:" + "|".join(re.escape(value) for value in sorted(amount_forms, key=len, reverse=True)) + r")"
-                + r"(?![\\d.])",
+                + r"(?![\d.])",
                 re.IGNORECASE,
             )
             for paragraph in paragraphs:
