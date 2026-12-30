@@ -297,11 +297,12 @@ SOURCE_FETCH_RETRY_MAX_DELAY = 2.0
 def source_content_quality_problem(
     content: str, source_url: str = "", vendor_domains: list[str] = None
 ) -> str | None:
-    """Reject obvious browser challenges and non-evidence extraction artifacts.
+    """Reject access challenges, thin extraction, and obvious vendor-page contamination.
 
-    This is deliberately conservative: short but substantive official pages can
-    still qualify. The check only rejects clear access challenges or text that
-    is too small to contain meaningful source evidence.
+    This remains conservative: short but substantive official pages can still
+    qualify, and independent publishers are not rejected for mentioning other
+    vendors. Mixed pricing-page contamination is checked only for vendor-primary
+    sources where the fetched page should represent that vendor.
     """
     if not isinstance(content, str):
         return "source extraction did not return text"
