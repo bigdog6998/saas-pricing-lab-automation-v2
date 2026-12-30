@@ -3109,3 +3109,31 @@ Critical gaps: Independent corroboration is not available.
     result = research_pipeline.validate_research_readiness(brief)
     assert result["decision"] == "READY"
     assert "Current plan pricing" in result["core_questions_covered"]
+
+
+def test_research_readiness_holds_when_requested_pricing_details_remain_critical_gaps():
+    brief = """## Research Readiness
+Decision: READY
+Core questions covered: Subscription purchasing options and usage-based billing.
+Critical gaps: Exact transaction fees and specific pricing tiers are not stated.
+"""
+    with pytest.raises(ValueError, match="requested pricing details remain critical gaps"):
+        research_pipeline.validate_research_readiness(
+            brief,
+            title="Stripe Billing exact pricing tiers and transaction fees",
+            prompt="Verify exact transaction fees, pricing tiers, and monthly costs.",
+        )
+
+
+def test_research_readiness_allows_gaps_outside_a_narrowed_topic_scope():
+    brief = """## Research Readiness
+Decision: READY
+Core questions covered: Subscription pricing options and billing basis.
+Critical gaps: Geographic tax exclusions and independent corroboration are not available.
+"""
+    result = research_pipeline.validate_research_readiness(
+        brief,
+        title="Subscription pricing options",
+        prompt="Explain the available subscription pricing options.",
+    )
+    assert result["decision"] == "READY"
