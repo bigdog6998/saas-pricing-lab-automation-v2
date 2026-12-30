@@ -965,6 +965,14 @@ def pricing_only_review_can_continue(audit):
     """
     if not isinstance(audit, dict) or audit.get("status") != "review":
         return False
+    source_count = audit.get("source_count", 0)
+    minimum_sources = audit.get("minimum_source_count", 1)
+    if (
+        not isinstance(source_count, int) or isinstance(source_count, bool)
+        or not isinstance(minimum_sources, int) or isinstance(minimum_sources, bool)
+        or source_count < minimum_sources
+    ):
+        return False
     injection = audit.get("prompt_injection", {})
     if not isinstance(injection, dict) or injection.get("detected"):
         return False
