@@ -583,7 +583,7 @@ def test_repair_patch_can_replace_a_failed_sentence_with_a_different_supported_f
 
 
 def test_repair_patch_skips_invalid_target_but_applies_other_valid_patches(capsys):
-    article = "# Draft\\n\\nFirst unsupported claim. Second unsupported claim."
+    article = "# Draft\n\nFirst unsupported claim. Second unsupported claim."
     payload = {
         "patches": [
             {
@@ -617,7 +617,7 @@ def test_repair_patch_skips_invalid_target_but_applies_other_valid_patches(capsy
         ],
     )
     assert revised == (
-        "# Draft\\n\\nThe first claim is not established by the supplied evidence. "
+        "# Draft\n\nThe first claim is not established by the supplied evidence. "
         "Second unsupported claim."
     )
     assert count == 1
@@ -976,7 +976,7 @@ def test_repair_patch_applies_multiple_sentence_removals_from_original_offsets()
 
 
 def test_repair_patch_recovers_when_exact_sentence_is_attached_to_wrong_finding_number():
-    article = "# Draft\\n\\nFirst unsupported claim. Second unsupported claim."
+    article = "# Draft\n\nFirst unsupported claim. Second unsupported claim."
     revised, count = _apply_repair_patches(
         article,
         {"patches": [{
@@ -990,12 +990,12 @@ def test_repair_patch_recovers_when_exact_sentence_is_attached_to_wrong_finding_
             {"finding_number": 2, "verdict": "unsupported", "sentence": "Second unsupported claim."},
         ],
     )
-    assert revised == "# Draft\\n\\nSecond unsupported claim."
+    assert revised == "# Draft\n\nSecond unsupported claim."
     assert count == 1
 
 
 def test_repair_patch_does_not_remap_ambiguous_or_non_actionable_text():
-    article = "# Draft\\n\\nRepeated claim. Repeated claim."
+    article = "# Draft\n\nRepeated claim. Repeated claim."
     with pytest.raises(ValueError, match="does not map uniquely"):
         _apply_repair_patches(
             article,
@@ -1223,7 +1223,7 @@ def test_repair_patch_resolves_source_link_placeholder_to_original_url():
     from src.evidence_assistant import article_sentences, sentence_identity
 
     article = (
-        "# Draft\\n\\n"
+        "# Draft\n\n"
         "See the Stripe pricing page at "
         "https://stripe.com/billing/subscriptions/pricing for current details."
     )
