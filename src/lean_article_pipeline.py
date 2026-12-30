@@ -97,8 +97,10 @@ def build_topic_prompt(seed_context: str, existing_titles: list[str]) -> str:
     titles = "\n".join(f"- {item[:250]}" for item in existing_titles)
     return f"""Choose ONE fresh, useful SaaS software topic for SaaS Pricing Lab.
 The seed categories below are inspiration only, not an approved topic queue.
-Create a specific buyer-focused topic that can be supported by one current
-official vendor page. Prefer a useful angle not already covered by the titles.
+Create a specific buyer-focused topic that can be supported by one current,
+credible source. Prefer official vendor pages for exact pricing; use relevant
+independent publishers when they provide better supporting evidence. Prefer a
+useful angle not already covered by the titles.
 Do not choose affiliate, promotional, generic listicle, or unsupported topics.
 
 Broad topic seed categories and example search intents:
@@ -109,8 +111,10 @@ Existing article titles to avoid:
 
 Return ONLY one JSON object with exactly these string fields:
 title, primary_keyword, research_prompt, vendor_name, source_url.
-The source_url must be a direct public HTTPS URL on the vendor's own website,
-not a search result, redirect, affiliate link, or third-party review.
+The source_url must be a relevant direct public HTTPS publisher page. Prefer
+an official vendor page for exact plan and pricing details; an independent
+publisher is acceptable for relevant supporting evidence. Do not use a search
+result, redirect, affiliate link, or generic third-party review directory.
 The research_prompt must state what the reader needs to understand and what
 facts should be checked. Do not invent prices or product details.
 """
@@ -140,6 +144,7 @@ Editorial requirements:
 - Use only facts directly supported by the supplied source. If pricing or a
   feature is not stated, say it is not stated or omit it.
 - Preserve exact currencies, billing periods, seat bases, conditions, and limits.
+- State a price only when the same amount, plan, billing period, seat basis, and any annual or promotional condition are present together in the source. Never borrow a price from a different plan or billing option.
 - Do not invent prices, features, statistics, comparisons, quotes, testimonials,
   personal experience, or market-wide conclusions.
 - Explain general buying advice as advice, not as a claim about the vendor.
@@ -236,6 +241,88 @@ def source_copy_overlap(article: str, source_text: str) -> float:
     return len(article_shingles & source_shingles) / len(article_shingles)
 
 
+_PRICE_PATTERN = re.compile(
+    r"(?<![\w])(?P<currency>USD|EUR|GBP|CAD|AUD|NZD|[$€£])\s*"
+    r"(?P<amount>\d[\d,]*(?:\.\d{1,2})?)",
+    re.IGNORECASE,
+)
+_PRICE_PLAN_NAMES = (
+    "free", "starter", "basic", "standard", "pro", "professional",
+    "plus", "premium", "business", "enterprise", "team", "growth",
+    "scale", "advanced", "ultimate", "essential", "core",
+)
+
+
+def _price_claims(text: str) -> list[tuple]:
+    """Extract price and its nearby plan, billing, and qualification context."""
+    claims = []
+    for line in text.splitlines():
+        matches = list(_PRICE_PATTERN.finditer(line))
+        if not matches:
+            continue
+        lowered = line.casefold()
+        if re.search(r"\b(?:per\s+month|each\s+month|monthly|/\s*(?:mo|month))\b", lowered):
+            period = "monthly"
+        elif re.search(r"\b(?:per\s+year|each\s+year|yearly|annually|annual|per\s+annum|/\s*(?:yr|year))\b", lowered):
+            period = "annual"
+        elif re.search(r"\b(?:per\s+week|weekly|/\s*(?:wk|week))\b", lowered):
+            period = "weekly"
+        elif re.search(r"\b(?:one[- ]time|once|per\s+project)\b", lowered):
+            period = "one_time"
+        else:
+            period = "unspecified"
+        basis_match = re.search(
+            r"\bper\s+(user|seat|member|license|account|workspace|project|"
+            r"organization|gb|transaction|api call)\b",
+            lowered,
+        )
+        basis = re.sub(r"\s+", "_", basis_match.group(1)) if basis_match else "unspecified"
+        plan = next((name for name in _PRICE_PLAN_NAMES if re.search(r"\b" + re.escape(name) + r"\b", lowered)), "unspecified")
+        commitment = "annual_commitment" if re.search(
+            r"\b(?:billed|billing|paid|payment)\s+annually\b|\bannual\s+commitment\b",
+            lowered,
+        ) else "no_annual_commitment"
+        promotion = "promotion" if re.search(
+            r"\b(?:promo(?:tional)?|discount(?:ed)?|introductory|limited[- ]time|first month)\b",
+            lowered,
+        ) else "standard"
+        starting = bool(re.search(r"\b(?:starting\s+at|starts\s+at|starting\s+from)\b", lowered)) or (
+            len(matches) == 1 and bool(re.search(r"\bfrom\b", lowered))
+        )
+        price_range = len(matches) > 1 or bool(re.search(r"\bprice\s+range\b", lowered))
+        for match in matches:
+            currency = match.group("currency").upper()
+            if currency == "$":
+                currency = "USD"
+            elif currency == "€":
+                currency = "EUR"
+            elif currency == "£":
+                currency = "GBP"
+            amount = match.group("amount").replace(",", "")
+            claims.append((
+                currency, amount, period, basis, plan,
+                commitment, promotion, starting, price_range,
+            ))
+    return claims
+
+
+def find_unsupported_price_claims(article: str, source_text: str) -> list[str]:
+    """Require each published price to match its source's full pricing context."""
+    article_claims = _price_claims(article)
+    source_claims = set(_price_claims(source_text))
+    unsupported = []
+    for claim in article_claims:
+        if claim not in source_claims:
+            currency, amount, period, basis, plan, commitment, promotion, starting, price_range = claim
+            context = "/".join((period, basis, plan, commitment, promotion))
+            if starting:
+                context += "/starting-price"
+            if price_range:
+                context += "/range"
+            unsupported.append(f"{currency} {amount} ({context})")
+    return sorted(set(unsupported))
+
+
 def validate_lean_article(
     article: str,
     title: str,
@@ -273,6 +360,9 @@ def validate_lean_article(
     unsupported_numbers = find_unsupported_numeric_claims(article, source_text)
     if unsupported_numbers:
         errors.append("Potentially unsupported numeric claims: " + ", ".join(unsupported_numbers[:20]))
+    unsupported_prices = find_unsupported_price_claims(article, source_text)
+    if unsupported_prices:
+        errors.append("Pricing details do not match the source's plan and billing terms: " + ", ".join(unsupported_prices[:20]))
     copied_overlap = source_copy_overlap(article, source_text)
     if copied_overlap >= COPY_OVERLAP_THRESHOLD:
         errors.append(
@@ -299,10 +389,13 @@ def generate_one_article(
     existing_titles: list[str] | None = None,
     existing_articles: list[dict] | None = None,
     *,
+    topic: dict | None = None,
+    approved_domains: list[str] | None = None,
+    vendor_domain: str | None = None,
     fetcher=None,
     api_key: str | None = None,
 ) -> dict:
-    """Generate one fresh topic and article using two normal model calls.
+    """Research one source and write an article; optionally reuse a chosen topic.
 
     A failed topic or article raises an exception for the caller to skip.
     This function never publishes, schedules, or writes to WordPress.
@@ -313,44 +406,56 @@ def generate_one_article(
     key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
     if not isinstance(key, str) or not key.strip():
         raise RuntimeError("The existing GEMINI_API_KEY repository secret is required.")
-    # Keep both stages on Flash-Lite by default. Do not silently fall back
-    # to a larger model: the low-cost path must remain predictable.
+    # Keep generation on Flash-Lite; never silently switch to a larger model.
     primary_model = "gemini-3.5-flash-lite"
     fallback_model = primary_model
 
-    client = genai.Client(api_key=key.strip(), http_options=gemini_http_options())
-    try:
-        topic_text, topic_model = _generate(
-            client, build_topic_prompt(seed_context, existing_titles),
-            primary_model.strip(), fallback_model.strip(), stage="topic_generation",
-        )
-        topic = _clean_json_response(topic_text)
-        required = ("title", "primary_keyword", "research_prompt", "vendor_name", "source_url")
-        if set(topic) != set(required) or not all(
-            isinstance(topic.get(field), str) and topic[field].strip()
-            for field in required
-        ):
-            raise ValueError("Generated topic is missing required fields.")
-        if len(topic["title"]) > 240 or len(topic["research_prompt"]) > 4000:
-            raise ValueError("Generated topic fields exceed their allowed size.")
-        parsed = validate_discovered_source_url(topic["source_url"])
-        seed_domains = extract_seed_domains(seed_context)
-        validate_source_url(topic["source_url"], set(seed_domains))
-        domain = normalize_hostname(parsed.hostname)
-        if not re.search(r"^[a-z0-9][a-z0-9 .&'()+-]{1,100}$", topic["vendor_name"], re.I):
-            raise ValueError("Generated vendor name is invalid.")
-        page_fetcher = fetcher or fetch_official_page
-        source = page_fetcher(topic["source_url"], seed_domains)
-        if (
-            not isinstance(source, dict)
-            or not isinstance(source.get("content"), str)
-            or len(source["content"]) < 100
-            or len(source["content"]) > MAX_SOURCE_CHARS
-            or not isinstance(source.get("source_url"), str)
-            or not isinstance(source.get("checked_at"), str)
-        ):
-            raise ValueError("Official source page did not return usable evidence.")
-        source_content = source["content"]
+    topic_model = "not-run"
+    if topic is None:
+        client = genai.Client(api_key=key.strip(), http_options=gemini_http_options())
+        try:
+            topic_text, topic_model = _generate(
+                client, build_topic_prompt(seed_context, existing_titles),
+                primary_model.strip(), fallback_model.strip(), stage="topic_generation",
+            )
+            topic = _clean_json_response(topic_text)
+        finally:
+            client.close()
+    required = ("title", "primary_keyword", "research_prompt", "vendor_name", "source_url")
+    if not isinstance(topic, dict) or set(topic) != set(required) or not all(
+        isinstance(topic.get(field), str) and topic[field].strip()
+        for field in required
+    ):
+        raise ValueError("Generated topic is missing required fields.")
+    if len(topic["title"]) > 240 or len(topic["research_prompt"]) > 4000:
+        raise ValueError("Generated topic fields exceed their allowed size.")
+    parsed = validate_discovered_source_url(topic["source_url"])
+    source_domains = approved_domains or extract_seed_domains(seed_context)
+    validate_source_url(topic["source_url"], set(source_domains))
+    if not re.search(r"^[a-z0-9][a-z0-9 .&'()+-]{1,100}$", topic["vendor_name"], re.I):
+        raise ValueError("Generated vendor name is invalid.")
+    page_fetcher = fetcher or fetch_official_page
+    source = page_fetcher(topic["source_url"], source_domains)
+    if (
+        not isinstance(source, dict)
+        or not isinstance(source.get("content"), str)
+        or len(source["content"]) < 100
+        or len(source["content"]) > MAX_SOURCE_CHARS
+        or not isinstance(source.get("source_url"), str)
+        or not isinstance(source.get("checked_at"), str)
+    ):
+        raise ValueError("Official source page did not return usable evidence.")
+    source_content = source["content"]
+    # Require vendor identity only when the fetched source is actually on
+    # the vendor's own domain. Independent publishers are valid evidence too.
+    source_host = normalize_hostname(validate_discovered_source_url(source["source_url"]).hostname)
+    normalized_vendor_domain = normalize_hostname(vendor_domain) if vendor_domain else None
+    is_vendor_host = bool(
+        normalized_vendor_domain
+        and (source_host == normalized_vendor_domain
+             or source_host.endswith("." + normalized_vendor_domain))
+    )
+    if is_vendor_host:
         vendor_tokens = [
             token.casefold()
             for token in re.findall(r"[A-Za-z0-9]+", topic["vendor_name"])
@@ -358,7 +463,9 @@ def generate_one_article(
         ]
         page_text = source_content.casefold()
         if vendor_tokens and not any(token in page_text for token in vendor_tokens):
-            raise ValueError("Fetched page does not appear to identify the proposed vendor.")
+            raise ValueError("Fetched vendor page does not identify the proposed vendor.")
+    client = genai.Client(api_key=key.strip(), http_options=gemini_http_options())
+    try:
         article_text, article_model = _generate(
             client,
             build_article_prompt(topic, source["source_url"], source_content),
@@ -384,7 +491,7 @@ def generate_one_article(
         },
         "models": {"topic": topic_model, "article": article_model},
         "quality": quality,
-        "model_stages": 2,
-        "maximum_api_attempts": 6,
+        "model_stages": 2 if topic_model != "not-run" else 1,
+        "maximum_api_attempts": 6 if topic_model != "not-run" else 3,
         "published": False,
     }

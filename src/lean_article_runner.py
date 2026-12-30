@@ -1,9 +1,6 @@
-"""Bounded queue-free article batch runner.
+"""Run the simple research-and-writing path in bounded batches.
 
-Each attempt asks the lean generator for a fresh topic and article. Individual
-failures are recorded and skipped; the batch stops at its article target,
-attempt cap, or consecutive-failure cap. This module never publishes or writes
-to WordPress.
+Individual article failures are skipped and recorded. Posting is separate.
 """
 from __future__ import annotations
 

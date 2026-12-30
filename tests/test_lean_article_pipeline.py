@@ -196,6 +196,125 @@ def test_quality_check_accepts_starting_price_when_source_supports_the_amount():
     assert report["passed"] is True
 
 
+def test_quality_check_rejects_monthly_price_when_source_says_annual():
+    article = _article() + "\\n\\nThe Pro plan costs $20 per month."
+    source = "Pro plan: $20 per year."
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is False
+    assert any("Pricing details do not match" in error for error in report["errors"])
+
+
+def test_quality_check_rejects_wrong_seat_basis_for_same_price():
+    article = _article() + "\\n\\nThe Pro plan costs $20 per user per month."
+    source = "Pro plan: $20 per seat per month."
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is False
+    assert any("Pricing details do not match" in error for error in report["errors"])
+
+
+def test_quality_check_rejects_price_assigned_to_wrong_plan():
+    article = _article() + "\\n\\nThe Pro plan costs $20 per month."
+    source = "Starter plan: $20 per month."
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is False
+    assert any("Pricing details do not match" in error for error in report["errors"])
+
+
+def test_quality_check_accepts_matching_plan_period_and_seat_basis():
+    article = _article() + "\\n\\nThe Pro plan costs $20 per user per month."
+    source = "Pro plan: $20 per user each month."
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is True
+
+
+def test_generate_one_article_accepts_independent_publisher_evidence(monkeypatch):
+    class DummyClient:
+        def close(self):
+            pass
+
+    topic = {
+        "title": "Acme Software Pricing Guide",
+        "primary_keyword": "Acme pricing",
+        "research_prompt": "Explain Acme's documented pricing model.",
+        "vendor_name": "Acme",
+        "source_url": "https://independent.example/research/acme-pricing",
+    }
+    monkeypatch.setattr(lean.genai, "Client", lambda **kwargs: DummyClient())
+    monkeypatch.setattr(
+        lean, "_generate",
+        lambda *args, **kwargs: (_article(topic["title"]), "gemini-3.5-flash-lite"),
+    )
+    result = lean.generate_one_article(
+        topic=topic,
+        approved_domains=["independent.example"],
+        vendor_domain=None,
+        fetcher=lambda url, domains: {
+            "source_url": url,
+            "checked_at": "2026-12-30T00:00:00+00:00",
+            "content": (
+                "Independent research examines Acme software pricing, plan "
+                "structures, billing options, feature limits, seat allowances, "
+                "and account administration for business customers."
+            ),
+        },
+        api_key="test-key",
+    )
+    assert result["quality"]["passed"] is True
+    assert result["source"]["source_url"] == topic["source_url"]
+
+
+def test_generate_one_article_reuses_topic_and_makes_only_one_writer_call(monkeypatch):
+    class DummyClient:
+        def close(self):
+            pass
+
+    topic = {
+        "title": "Acme Software Pricing Guide",
+        "primary_keyword": "Acme pricing",
+        "research_prompt": "Explain the documented Acme software pricing model.",
+        "vendor_name": "Acme",
+        "source_url": "https://acme.com/pricing",
+    }
+    article = _article(topic["title"])
+    calls = []
+    monkeypatch.setattr(lean.genai, "Client", lambda **kwargs: DummyClient())
+
+    def fake_generate(client, prompt, primary_model, fallback_model, **kwargs):
+        calls.append(prompt)
+        return article, "gemini-3.5-flash-lite"
+
+    monkeypatch.setattr(lean, "_generate", fake_generate)
+
+    result = lean.generate_one_article(
+        seed_context="crm-sales: site:acme.com",
+        topic=topic,
+        approved_domains=["acme.com"],
+        fetcher=lambda url, domains: {
+            "source_url": url,
+            "checked_at": "2026-12-30T00:00:00+00:00",
+            "content": (
+                "Acme official pricing page describes its software plans, billing "
+                "options, feature limits, seat allowances, annual payment terms, "
+                "and account administration details for customers evaluating it."
+            ),
+        },
+        api_key="test-key",
+    )
+
+    assert len(calls) == 1
+    assert result["model_stages"] == 1
+    assert result["maximum_api_attempts"] == 3
+    assert result["topic"] == topic
+
+
 def test_generate_records_raw_model_output_and_token_usage(monkeypatch, tmp_path):
     class Usage:
         prompt_token_count = 321

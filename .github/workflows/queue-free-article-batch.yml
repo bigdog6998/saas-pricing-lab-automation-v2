@@ -9,7 +9,7 @@ on:
         type: boolean
         default: true
       approve_paid_generation:
-        description: "Explicitly approve paid Gemini Flash-Lite topic, research, writing, review, and repair calls for this run."
+        description: "Explicitly approve paid Gemini Flash-Lite topic selection and article writing for this run."
         required: true
         type: boolean
         default: false
