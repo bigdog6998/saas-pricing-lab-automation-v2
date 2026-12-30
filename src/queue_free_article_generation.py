@@ -1,12 +1,9 @@
-"""Queue-free topic generation connected to the full evidence-led article pipeline.
+"""Small queue-free article path: choose a topic, verify a source, and write.
 
-A fresh topic is generated for each attempt. The existing research, evidence,
-fact-check, specialist review, repair, duplicate, and quality gates remain the
-single authority for article approval. This module never publishes to WordPress.
+Posting is intentionally separate. This module never writes to WordPress.
 """
 from __future__ import annotations
 
-import hashlib
 import os
 import re
 
@@ -22,7 +19,6 @@ from .lean_article_pipeline import (
     load_seed_context,
 )
 from .official_sources import validate_source_url
-from .quality_checks import find_duplicate_articles
 from .source_discovery import validate_discovered_source_url
 
 
@@ -137,20 +133,12 @@ def generate_fresh_topic(
     return topic, [domain], vendor_domain
 
 
-def _stable_topic_id(title: str) -> str:
-    """Use a deterministic safe ID so interrupted work can resume its checkpoint."""
-    digest = hashlib.sha256(title.strip().casefold().encode("utf-8")).hexdigest()[:32]
-    return "fresh-" + digest
-
-
 def generate_verified_article(
     *,
     existing_titles: list[str] | None = None,
     existing_articles: list[dict] | None = None,
     seed_context: str | None = None,
     api_key: str | None = None,
-    progress_path=None,
-    word_target: int = 2200,
 ) -> dict:
     """Run the simple three-part path: research one source, write, return for posting.
 
