@@ -257,9 +257,9 @@ def _price_claims(text: str) -> list[tuple]:
         if not matches:
             continue
         lowered = line.casefold()
-        if re.search(r"\b(?:per\s+month|monthly|/\s*(?:mo|month))\b", lowered):
+        if re.search(r"\b(?:per\s+month|each\s+month|monthly|/\s*(?:mo|month))\b", lowered):
             period = "monthly"
-        elif re.search(r"\b(?:per\s+year|yearly|annually|annual|/\s*(?:yr|year))\b", lowered):
+        elif re.search(r"\b(?:per\s+year|each\s+year|yearly|annually|annual|per\s+annum|/\s*(?:yr|year))\b", lowered):
             period = "annual"
         elif re.search(r"\b(?:per\s+week|weekly|/\s*(?:wk|week))\b", lowered):
             period = "weekly"
