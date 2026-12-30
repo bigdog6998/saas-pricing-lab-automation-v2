@@ -21289,6 +21289,32 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "use-pricing-plans-and-offers-as-a-provider-snowflake-fa4038319054",
+      "title": "Use pricing plans and offers as a provider | Snowflake ...",
+      "primary_keyword": "use pricing plans and offers as a provider snowflake",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-30T22:10:40.346091+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.snowflake.com/en/user-guide/collaboration/listings/pricing-plans-offers/providers-pricing-plans-offers"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "usage-based-billing-comparison-togai-b794b6679d33",
+      "title": "Usage-Based Billing Comparison | Togai",
+      "primary_keyword": "usage based billing comparison togai",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-30T22:13:22.304410+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.togai.com/togai-alternatives/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
