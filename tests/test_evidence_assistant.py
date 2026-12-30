@@ -168,6 +168,10 @@ def test_non_factual_guidance_blocks_audit_even_when_other_sentences_are_support
     assert "CLAIM-LEVEL RESEARCH LEDGER" in client.captured["prompt"]
     assert "POST-REPAIR CHECK" in client.captured["prompt"]
     assert "matching DIRECT claim-ledger entry" in client.captured["prompt"]
+    assert "PRICING CLAIM CHECK — REQUIRED" in client.captured["prompt"]
+    assert "monthly display requires an annual commitment" in client.captured["prompt"]
+    assert "seat/user/account/usage basis" in client.captured["prompt"]
+    assert "never approve it from a matching number alone" in client.captured["prompt"]
     assert "ask/check/confirm whether a vendor" in client.captured["prompt"]
     assert " ".join(client.captured["prompt"].split()).find("never disguise a factual claim as editorial prose") >= 0
     assert "otherwise say that no supported replacement is available" in client.captured["prompt"]
