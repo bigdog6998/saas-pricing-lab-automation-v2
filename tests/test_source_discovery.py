@@ -1160,3 +1160,22 @@ def test_search_provider_access_challenge_opens_circuit_breaker(monkeypatch):
     source_discovery._search_engine_urls("third query", limit=12)
     assert len(calls) == second_count
     source_discovery._SEARCH_PROVIDER_FAILURES.clear()
+
+def test_discovery_accepts_empty_publisher_catalogue_for_open_web(monkeypatch):
+    monkeypatch.setattr(
+        source_discovery,
+        "_search_engine_urls",
+        lambda query, limit=12: ["https://independent.example/saas-pricing-study"],
+    )
+    result = source_discovery.discover_official_source_urls(
+        topic_id="open-web-pricing",
+        title="SaaS pricing research",
+        research_prompt="Find useful, directly relevant SaaS pricing evidence.",
+        seed_urls=[],
+        approved_domains=[],
+        max_sources=5,
+        target_sources=1,
+        target_domains=1,
+        target_independent_domains=0,
+    )
+    assert result == ["https://independent.example/saas-pricing-study"]
