@@ -266,7 +266,12 @@ def _audit_batch_with_bounded_split(
             and not isinstance(result.get(key, 0), bool)
             and result.get(key, 0) >= 0
         )
-        if coverage_errors and len(sentences) > 1:
+        missing_only = (
+            result.get("coverage_missing_count", 0) > 0
+            and result.get("coverage_unexpected_count", 0) == 0
+            and result.get("coverage_duplicate_count", 0) == 0
+        )
+        if missing_only and len(sentences) > 1:
             midpoint = len(sentences) // 2
             print(
                 "Evidence review sentence coverage did not match its input batch. "
@@ -303,6 +308,13 @@ def _audit_batch_with_bounded_split(
                 and retry.get(key, 0) >= 0
             )
             if retry_coverage_errors < coverage_errors:
+                return [retry]
+            if retry.get("coverage_missing_count", 0) > 0:
+                retry["errors"] = sorted(set(
+                    retry.get("errors", [])
+                    + ["Evidence review did not account for every article sentence."]
+                ))
+                retry["passed"] = False
                 return [retry]
         return [result]
     except ValueError as error:
