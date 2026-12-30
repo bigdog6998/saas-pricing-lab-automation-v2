@@ -999,15 +999,9 @@ def _pricing_conflicts_omitted_from_article(article, source_quality_audit):
         plan = conflict.get("plan")
         amounts = conflict.get("amounts", [])
         currency = str(conflict.get("currency", "USD")).upper()
-        period = str(conflict.get("billing_period", "")).casefold()
         if not isinstance(plan, str) or not plan.strip() or not isinstance(amounts, list) or not amounts:
             return False
         plan_pattern = re.compile(r"\b" + re.escape(plan.strip()) + r"\b", re.IGNORECASE)
-        period_pattern = None
-        if period in {"monthly", "month"}:
-            period_pattern = re.compile(r"\b(?:monthly|month|per month)\b|/mo\b", re.IGNORECASE)
-        elif period in {"annual", "annually", "yearly", "year"}:
-            period_pattern = re.compile(r"\b(?:annual|annually|yearly|year|per year)\b|/yr\b", re.IGNORECASE)
 
         for amount in amounts:
             if not isinstance(amount, (int, float)) or isinstance(amount, bool):
@@ -1022,9 +1016,10 @@ def _pricing_conflicts_omitted_from_article(article, source_quality_audit):
             for paragraph in paragraphs:
                 if not plan_pattern.search(paragraph):
                     continue
-                if not amount_pattern.search(paragraph):
-                    continue
-                if period_pattern is None or period_pattern.search(paragraph):
+                if amount_pattern.search(paragraph):
+                    # Conservative by design: if the plan and any disputed
+                    # currency amount appear together, do not choose one of
+                    # the competing figures or infer a different price basis.
                     return False
     return True
 
