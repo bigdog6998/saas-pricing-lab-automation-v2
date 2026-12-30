@@ -105,8 +105,8 @@ def generate_fresh_topic(
     existing_titles: list[str] | None = None,
     seed_context: str | None = None,
     api_key: str | None = None,
-) -> tuple[dict, list[str], str]:
-    """Generate and validate one fresh topic without drafting an article."""
+) -> tuple[dict, list[str], str | None, list[str]]:
+    """Generate a topic and attach relevant catalogue URLs as untrusted research candidates."""
     titles = list(existing_titles or [])[-200:]
     context = seed_context if seed_context is not None else load_seed_context()
     key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
