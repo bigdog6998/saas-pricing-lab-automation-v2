@@ -119,6 +119,41 @@ def test_generate_fresh_topic_accepts_safe_vendor_domain_outside_seed_examples(m
     assert vendor_domain == "vendor.example"
 
 
+
+def test_generate_fresh_topic_prefers_vendor_pricing_page_when_available(monkeypatch, tmp_path):
+    class DummyClient:
+        def close(self):
+            pass
+
+    monkeypatch.setattr(generation.genai, "Client", lambda **kwargs: DummyClient())
+    monkeypatch.setattr(generation, "gemini_http_options", lambda: None)
+    monkeypatch.setattr(
+        generation,
+        "_generate",
+        lambda *args, **kwargs: (
+            __import__("json").dumps(TOPIC),
+            "gemini-3.5-flash-lite",
+        ),
+    )
+    monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(tmp_path / "debug.jsonl"))
+    monkeypatch.setattr(
+        generation,
+        "discover_official_source_urls",
+        lambda **kwargs: [
+            "https://independent-research.example/saas-pricing-study",
+            "https://vendor.example/pricing/current",
+        ],
+    )
+
+    topic, approved_domains, vendor_domain = generation.generate_fresh_topic(
+        seed_context="Compare current SaaS pricing with credible research.",
+        api_key="test-key",
+    )
+
+    assert topic["source_url"] == "https://vendor.example/pricing/current"
+    assert approved_domains == ["vendor.example"]
+    assert vendor_domain == "vendor.example"
+
 def test_generate_fresh_topic_accepts_safe_independent_source_domain(monkeypatch, tmp_path):
     class DummyClient:
         def close(self):
