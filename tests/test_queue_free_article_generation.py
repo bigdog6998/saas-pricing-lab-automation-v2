@@ -87,7 +87,7 @@ def test_generate_verified_article_passes_existing_articles_to_writer(monkeypatc
 
 
 
-def test_generate_fresh_topic_accepts_safe_vendor_domain_outside_seed_examples(monkeypatch, tmp_path):
+def test_generate_fresh_topic_uses_model_url_as_untrusted_fetch_candidate(monkeypatch, tmp_path):
     class DummyClient:
         def close(self):
             pass
@@ -103,10 +103,11 @@ def test_generate_fresh_topic_accepts_safe_vendor_domain_outside_seed_examples(m
         ),
     )
     monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(tmp_path / "debug.jsonl"))
+    discovery_call = {}
     monkeypatch.setattr(
         generation,
         "discover_official_source_urls",
-        lambda **kwargs: ["https://vendor.example/pricing/current"],
+        lambda **kwargs: discovery_call.update(kwargs) or kwargs["seed_urls"],
     )
 
     topic, approved_domains, vendor_domain = generation.generate_fresh_topic(
@@ -114,7 +115,8 @@ def test_generate_fresh_topic_accepts_safe_vendor_domain_outside_seed_examples(m
         api_key="test-key",
     )
 
-    assert topic["source_url"] == "https://vendor.example/pricing/current"
+    assert topic["source_url"] == TOPIC["source_url"]
+    assert discovery_call["seed_urls"] == [TOPIC["source_url"]]
     assert approved_domains == ["vendor.example"]
     assert vendor_domain == "vendor.example"
 

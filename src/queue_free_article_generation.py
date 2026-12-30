@@ -122,14 +122,16 @@ def generate_fresh_topic(
             "error": str(error)[:1000],
         })
         raise
-    # Use real search-engine results to locate the page. The model-proposed
-    # URL supplies the vendor domain only; it is never accepted as a source by
-    # itself, so a plausible but nonexistent URL cannot enter the article.
+    # Treat the model-proposed URL only as a candidate, never as evidence.
+    # Discovery validates its HTTPS shape; generate_one_article then fetches
+    # the actual page and applies the normal content and factual quality gates.
+    # This also avoids making an article depend on search-engine HTML access
+    # when the topic already includes a direct publisher URL.
     candidates = discover_official_source_urls(
         topic_id=topic["title"][:120],
         title=f'"{topic["vendor_name"]}" {topic["title"]}',
         research_prompt=topic["research_prompt"],
-        seed_urls=[],
+        seed_urls=[topic["source_url"]],
         # The publisher catalogue classifies sources; it is not a domain
         # allowlist. Every candidate still passes HTTPS/SSRF checks and is
         # fetched and quality-checked before its evidence can be used.

@@ -522,16 +522,17 @@ unclassified: it may still provide useful evidence, but it does not satisfy
 the independent-publisher minimum. Prefer recognized independent publishers
 when that minimum is required.
 
-The research policy is seeking approximately {target_sources} useful pages
-across at least {target_domains} publisher domains, including {target_independent_domains}
-independent publisher domains. These are discovery targets,
-not permission to select weak or irrelevant pages. Use grounded web search to
-identify up to {MAX_DISCOVERY_CANDIDATES} additional, distinct, directly
-relevant pages from any suitable public publisher. Return a broad reserve of
-specific page URLs across available publisher types because some pages may
-block automated retrieval or contain too little readable text. Candidate
-selection is not evidence acceptance; the application fetches every selected
-page and counts only successfully retrieved, quality-checked content.
+The minimum discovery target is one useful candidate URL. More sources
+are welcome when readily available, but source count, publisher diversity,
+and independent-publisher classification are soft preferences, never
+requirements for an article to proceed. Do not keep searching merely to fill
+a quota. Use grounded web search opportunistically to identify additional,
+distinct, directly relevant pages from any suitable public publisher. A
+single candidate is enough to move to the fetch-and-evidence stage. Candidate
+selection is not evidence acceptance; the application must fetch the page
+and count only successfully retrieved, readable, relevant content as
+evidence. If the page cannot be fetched or does not support the topic, skip
+that candidate and try another when practical.
 
 Infer which source types the topic actually needs. Depending on the subject,
 these may include primary documents, government and regulatory material,
@@ -610,11 +611,11 @@ def discover_official_source_urls(
         or not 5 <= max_sources <= 10
     ):
         raise ValueError("The source discovery limit must be between five and ten.")
-    target_sources = max_sources if target_sources is None else target_sources
-    target_domains = min(3, max_sources) if target_domains is None else target_domains
+    target_sources = 1 if target_sources is None else target_sources
+    target_domains = 1 if target_domains is None else target_domains
     vendor_domains = [] if vendor_domains is None else vendor_domains
     target_independent_domains = (
-        target_domains if target_independent_domains is None
+        0 if target_independent_domains is None
         else target_independent_domains
     )
     if not isinstance(vendor_domains, list) or not all(
@@ -725,11 +726,10 @@ def discover_official_source_urls(
         )
         return DiscoveryResult(selected, report)
 
-    if len(selected) >= max_sources or (
-        len(selected) >= target_sources
-        and len(report["selected_domains"]) >= target_domains
-        and len(report["selected_independent_domains"]) >= target_independent_domains
-    ):
+    # Discovery targets are minimums for proceeding, not a reason to stop
+    # collecting useful reserve candidates. Continue until the configured
+    # candidate cap so the fetch stage can replace pages that fail retrieval.
+    if len(selected) >= max_sources:
         return finish()
 
     # Discover URLs from an actual search index rather than asking an LLM
