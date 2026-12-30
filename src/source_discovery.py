@@ -605,11 +605,36 @@ def discover_official_source_urls(
     ]
     search_errors = []
     candidates = []
-    for query in search_queries:
-        try:
-            candidates.extend(_search_engine_urls(query, limit=15))
-        except Exception as error:
-            search_errors.append(f"{type(error).__name__}: {str(error)[:160]}")
+
+    def run_search_pass(queries, attempt_number, label):
+        pass_candidates = []
+        pass_errors = []
+        for query in queries:
+            try:
+                pass_candidates.extend(_search_engine_urls(query, limit=15))
+            except Exception as error:
+                pass_errors.append(
+                    f"{type(error).__name__}: {str(error)[:160]}"
+                )
+        report["attempts"].append({
+            "attempt": attempt_number,
+            "model": "duckduckgo-html-search",
+            "diagnostic_code": (
+                f"{label}_results_found" if pass_candidates
+                else f"{label}_no_results"
+            ),
+            "grounded_candidates": len(pass_candidates),
+            "search_queries": queries,
+            "search_errors": pass_errors[:3],
+        })
+        return pass_candidates, pass_errors
+
+    primary_candidates, primary_errors = run_search_pass(
+        search_queries, 1, "primary_search"
+    )
+    candidates.extend(primary_candidates)
+    search_errors.extend(primary_errors)
+
     unique_candidates = []
     candidate_seen = set(seen)
     for url in candidates:
@@ -619,6 +644,36 @@ def discover_official_source_urls(
             unique_candidates.append(url)
         if len(unique_candidates) >= MAX_DISCOVERY_CANDIDATES:
             break
+
+    # If configured seeds all failed or the first search pass found no usable
+    # publisher URLs, run a second, vendor/domain-targeted search pass. This
+    # does not invent URLs: every candidate still comes from a search result
+    # and must pass the normal HTTPS, SSRF, fetch, and content checks.
+    fallback_search_queries = []
+    if not unique_candidates:
+        for domain in vendor_domains[:4]:
+            fallback_search_queries.extend([
+                f"site:{domain} pricing plans billing",
+                f"site:{domain} official pricing fees usage limits",
+            ])
+        if not fallback_search_queries:
+            fallback_search_queries = [
+                f'{title.strip()} official vendor pricing page',
+                f'{title.strip()} billing plans fees official website',
+                f'{research_prompt.strip()[:180]} pricing official source',
+            ]
+        fallback_candidates, fallback_errors = run_search_pass(
+            fallback_search_queries[:8], 2, "fallback_search"
+        )
+        candidates.extend(fallback_candidates)
+        search_errors.extend(fallback_errors)
+        for url in fallback_candidates:
+            canonical = _canonical_url(url)
+            if canonical not in candidate_seen:
+                candidate_seen.add(canonical)
+                unique_candidates.append(url)
+            if len(unique_candidates) >= MAX_DISCOVERY_CANDIDATES:
+                break
 
     chosen = _select_candidates(
         selected,
@@ -634,7 +689,7 @@ def discover_official_source_urls(
     report["candidate_records"] = [
         {
             "candidate_id": hashlib.sha256(url.encode("utf-8")).hexdigest(),
-            "attempt": 1,
+            "attempt": 2 if fallback_search_queries and url in candidates[len(primary_candidates):] else 1,
             "model": "duckduckgo-html-search",
             "url": url[:2048],
             "publisher_domain": source_domain(url),
@@ -646,17 +701,6 @@ def discover_official_source_urls(
     allow_legacy_gemini_fallback = (
         os.getenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "").strip().lower() == "true"
     )
-    if not (allow_legacy_gemini_fallback and not unique_candidates):
-        report["attempts"].append({
-            "attempt": 1,
-            "model": "duckduckgo-html-search",
-            "diagnostic_code": (
-                "search_results_found" if unique_candidates else "no_search_results"
-            ),
-            "grounded_candidates": len(unique_candidates),
-            "search_queries": search_queries,
-            "search_errors": search_errors[:3],
-        })
     if not allow_legacy_gemini_fallback:
         # Production fails closed rather than asking a language model to
         # fabricate a publisher path when search coverage is insufficient.
