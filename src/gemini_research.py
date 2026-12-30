@@ -589,7 +589,7 @@ EXISTING RESEARCH BRIEF:
         fields = {}
         for line in response_text.strip().splitlines():
             match = re.match(
-                r"^\\s*(DECISION|CORE|GAPS)\\s*:\\s*(.*?)\\s*$",
+                r"^\s*(DECISION|CORE|GAPS)\s*:\s*(.*?)\s*$",
                 line, re.IGNORECASE,
             )
             if match:
