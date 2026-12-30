@@ -333,7 +333,7 @@ def _apply_repair_patches(
                 or not isinstance(reason, str) or not reason.strip()
             ):
                 raise ValueError("Repair agent returned an incomplete patch.")
-            if original == replacement:
+            if original.strip() == replacement.strip():
                 raise ValueError("Repair agent returned a no-op patch.")
             normalized_original = _normalise_repair_target(original)
             matching_numbers = [
@@ -362,31 +362,16 @@ def _apply_repair_patches(
                     f"reported_finding={finding_number} matched_finding={matched_number}"
                 )
                 finding_number = matched_number
-            # Resolve repeated sentence text by canonical article position.
-            # A stable ID identifies one occurrence even when identical prose
-            # appears more than once in the article.
+            # Resolve the sentence ID against the original article first.
+            # The ID's article sentence is the verbatim source span; model
+            # whitespace or punctuation normalization must not block a unique match.
             target_normalized = _normalise_repair_target(targets[matched_number])
             if normalized_original != target_normalized:
                 raise ValueError("Repair patch must replace the complete exact sentence.")
-            # Prefer the model's exact span when it is present (needed for
-            # URL-placeholder normalization). If the model changed only
-            # presentation details such as case or whitespace, resolve the
-            # span from the fact-checker's canonical sentence instead. Never
-            # use model-rephrased text as the source of truth for article offsets.
-            canonical_target = targets[matched_number]
-            span_text = original if original in article else canonical_target
-            positions = []
-            cursor = 0
-            while True:
-                position = article.find(span_text, cursor)
-                if position < 0:
-                    break
-                positions.append(position)
-                cursor = position + len(span_text)
+            article_items = article_sentences(article)
             if supplied_sentence_id:
-                article_items = article_sentences(article)
                 sentence_id_match = re.fullmatch(
-                    r"sentence-(\d{5})-([0-9a-f]{12})",
+                    r"sentence-(\\d{5})-([0-9a-f]{12})",
                     supplied_sentence_id,
                 )
                 if not sentence_id_match:
@@ -394,18 +379,36 @@ def _apply_repair_patches(
                 sentence_position = int(sentence_id_match.group(1))
                 if sentence_position > len(article_items):
                     raise ValueError("Repair patch sentence ID is outside the original article.")
-                if sentence_identity(
-                    sentence_position, article_items[sentence_position - 1]
-                ) != supplied_sentence_id:
+                exact_article_sentence = article_items[sentence_position - 1]
+                if sentence_identity(sentence_position, exact_article_sentence) != supplied_sentence_id:
                     raise ValueError("Repair patch stable sentence ID does not match the original article.")
-                # finding_number indexes the actionable findings, not the
-                # original article. Use the position encoded in the stable ID
-                # to locate repeated sentence text in the article.
+                if _normalise_repair_target(exact_article_sentence) != target_normalized:
+                    raise ValueError("Repair patch sentence ID does not match the actionable target.")
+                span_text = exact_article_sentence
+                positions = []
+                cursor = 0
+                while True:
+                    position = article.find(span_text, cursor)
+                    if position < 0:
+                        break
+                    positions.append(position)
+                    cursor = position + len(span_text)
                 occurrence = sum(
                     1 for sentence in article_items[:sentence_position]
                     if _normalise_repair_target(sentence) == target_normalized
                 ) - 1
             else:
+                # Without a stable sentence ID, require one unique normalized
+                # sentence occurrence and resolve it from the canonical target.
+                span_text = original if original in article else targets[matched_number]
+                positions = []
+                cursor = 0
+                while True:
+                    position = article.find(span_text, cursor)
+                    if position < 0:
+                        break
+                    positions.append(position)
+                    cursor = position + len(span_text)
                 occurrence = sum(
                     1 for number, sentence in targets.items()
                     if number < matched_number
