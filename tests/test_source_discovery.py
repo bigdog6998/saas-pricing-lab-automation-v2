@@ -1089,3 +1089,36 @@ def test_search_provider_circuit_breaker_skips_repeat_blocked_providers(monkeypa
     source_discovery._search_engine_urls("third query", limit=12)
     assert len(calls) == second_count
     source_discovery._SEARCH_PROVIDER_FAILURES.clear()
+
+
+def test_zero_result_search_response_does_not_open_provider_circuit_breaker(monkeypatch):
+    monkeypatch.undo()
+    source_discovery._SEARCH_PROVIDER_FAILURES.clear()
+    calls = []
+
+    class EmptyResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self, size):
+            return b"<html><body>No matching results</body></html>"
+
+    class EmptyOpener:
+        def open(self, request, timeout):
+            calls.append(request.full_url)
+            return EmptyResponse()
+
+    monkeypatch.setattr(
+        "urllib.request.build_opener",
+        lambda *args, **kwargs: EmptyOpener(),
+    )
+    source_discovery._search_engine_urls("first query", limit=12)
+    first_count = len(calls)
+    source_discovery._search_engine_urls("second query", limit=12)
+    assert first_count == len(source_discovery._SEARCH_ENGINE_ENDPOINTS)
+    assert len(calls) == first_count * 2
+    assert source_discovery._SEARCH_PROVIDER_FAILURES == {}
+    source_discovery._SEARCH_PROVIDER_FAILURES.clear()
