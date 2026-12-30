@@ -153,7 +153,22 @@ Return only the article in Markdown. No preamble or review notes.
 """
 
 
-def _generate(client, prompt: str, primary_model: str, fallback_model: str) -> tuple[str, str]:
+def append_generation_diagnostic(record: dict) -> None:
+    """Append bounded, non-secret generation diagnostics to the run artifact."""
+    path_value = os.getenv(
+        "QUEUE_FREE_DEBUG_PATH",
+        "artifacts/queue_free_attempt_debug.jsonl",
+    )
+    path = Path(path_value)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+
+
+def _generate(
+    client, prompt: str, primary_model: str, fallback_model: str,
+    *, stage: str = "generation",
+) -> tuple[str, str]:
     response, model = generate_content_with_fallback(
         client,
         prompt,
@@ -164,9 +179,43 @@ def _generate(client, prompt: str, primary_model: str, fallback_model: str) -> t
         fallback_max_attempts=1,
     )
     text = getattr(response, "text", None)
+    usage = getattr(response, "usage_metadata", None)
+    usage_fields = {
+        "prompt_tokens": "prompt_token_count",
+        "output_tokens": "candidates_token_count",
+        "total_tokens": "total_token_count",
+        "thinking_tokens": "thoughts_token_count",
+    }
+    usage_data = {}
+    for label, attribute in usage_fields.items():
+        value = getattr(usage, attribute, None) if usage is not None else None
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            usage_data[label] = value
     if not isinstance(text, str) or not text.strip():
-        raise RuntimeError("Gemini returned an empty response.")
-    return text.strip(), model
+        append_generation_diagnostic({
+            "stage": stage,
+            "model": model,
+            "status": "empty_response",
+            "usage": usage_data,
+            "raw_output": "",
+        })
+        raise RuntimeError(f"Gemini returned an empty response during {stage}.")
+    output = text.strip()
+    append_generation_diagnostic({
+        "stage": stage,
+        "model": model,
+        "status": "response_received",
+        "response_chars": len(output),
+        "usage": usage_data,
+        "raw_output": output[:20000],
+        "raw_output_truncated": len(output) > 20000,
+    })
+    print(
+        f"[GENERATION DIAGNOSTIC] stage={stage} model={model} "
+        f"response_chars={len(output)} usage={usage_data} "
+        f"raw_output_preview={output[:1600]!r}"
+    )
+    return output, model
 
 
 def source_copy_overlap(article: str, source_text: str) -> float:
@@ -273,7 +322,7 @@ def generate_one_article(
     try:
         topic_text, topic_model = _generate(
             client, build_topic_prompt(seed_context, existing_titles),
-            primary_model.strip(), fallback_model.strip(),
+            primary_model.strip(), fallback_model.strip(), stage="topic_generation",
         )
         topic = _clean_json_response(topic_text)
         required = ("title", "primary_keyword", "research_prompt", "vendor_name", "source_url")
@@ -314,7 +363,7 @@ def generate_one_article(
             client,
             build_article_prompt(topic, source["source_url"], source_content),
             primary_model.strip(),
-            fallback_model.strip(),
+            fallback_model.strip(), stage="article_generation",
         )
     finally:
         client.close()

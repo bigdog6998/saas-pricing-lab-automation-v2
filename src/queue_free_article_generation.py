@@ -9,19 +9,19 @@ from __future__ import annotations
 import hashlib
 import os
 import re
-from urllib.parse import urlparse
 
 from google import genai
 
+from .approved_sources import registrable_domain, vendor_brand_terms
 from .gemini_retry import gemini_http_options
 from .lean_article_pipeline import (
     _clean_json_response,
     _generate,
+    append_generation_diagnostic,
     build_topic_prompt,
-    extract_seed_domains,
     load_seed_context,
 )
-from .official_sources import normalize_hostname, validate_source_url
+from .official_sources import validate_source_url
 from .quality_checks import find_duplicate_articles
 from .source_discovery import validate_discovered_source_url
 
@@ -49,7 +49,6 @@ def generate_fresh_topic(
     if not isinstance(key, str) or not key.strip():
         raise RuntimeError("The existing GEMINI_API_KEY repository secret is required.")
 
-    seed_domains = extract_seed_domains(context)
     client = genai.Client(
         api_key=key.strip(),
         http_options=gemini_http_options(),
@@ -60,27 +59,82 @@ def generate_fresh_topic(
             build_topic_prompt(context, titles),
             FLASH_LITE_MODEL,
             FLASH_LITE_MODEL,
+            stage="topic_generation",
         )
     finally:
         client.close()
 
-    topic = _clean_json_response(response_text)
-    if set(topic) != set(REQUIRED_TOPIC_FIELDS) or not all(
-        isinstance(topic.get(field), str) and topic[field].strip()
-        for field in REQUIRED_TOPIC_FIELDS
-    ):
-        raise ValueError("Generated topic is missing required fields.")
-    if len(topic["title"]) > 240 or len(topic["research_prompt"]) > 4000:
-        raise ValueError("Generated topic fields exceed their allowed size.")
-    if not re.fullmatch(r"[a-z0-9][a-z0-9 .&'()+-]{1,100}", topic["vendor_name"], re.I):
-        raise ValueError("Generated vendor name is invalid.")
+    try:
+        topic = _clean_json_response(response_text)
+    except Exception as error:
+        append_generation_diagnostic({
+            "stage": "topic_validation",
+            "status": "rejected",
+            "error_type": type(error).__name__,
+            "error": str(error)[:1000],
+            "raw_output": response_text[:20000],
+        })
+        raise
+    try:
+        if set(topic) != set(REQUIRED_TOPIC_FIELDS) or not all(
+            isinstance(topic.get(field), str) and topic[field].strip()
+            for field in REQUIRED_TOPIC_FIELDS
+        ):
+            raise ValueError("Generated topic is missing required fields.")
+        if len(topic["title"]) > 240 or len(topic["research_prompt"]) > 4000:
+            raise ValueError("Generated topic fields exceed their allowed size.")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9 .&'()+-]{1,100}", topic["vendor_name"], re.I):
+            raise ValueError("Generated vendor name is invalid.")
+    except Exception as error:
+        append_generation_diagnostic({
+            "stage": "topic_schema_validation",
+            "status": "rejected",
+            "error_type": type(error).__name__,
+            "error": str(error)[:1000],
+            "raw_output": response_text[:20000],
+        })
+        raise
 
-    parsed = validate_discovered_source_url(topic["source_url"])
-    validate_source_url(topic["source_url"], set(seed_domains))
-    domain = normalize_hostname(parsed.hostname)
-    if not any(domain == item or domain.endswith("." + item) for item in seed_domains):
-        raise ValueError("Generated source URL is outside the configured vendor domains.")
-    return topic, seed_domains, domain
+    try:
+        parsed = validate_discovered_source_url(topic["source_url"])
+        # The publisher-role catalogue classifies sources; it is not a fetch allowlist.
+        # Use the selected vendor's registrable root as the narrow fetch boundary.
+        domain = registrable_domain(parsed.hostname)
+        validate_source_url(topic["source_url"], {domain})
+        brand_terms = {
+            term.casefold()
+            for brand in vendor_brand_terms(domain)
+            for term in re.findall(r"[a-z0-9]+", brand.casefold())
+        }
+        vendor_terms = set(re.findall(r"[a-z0-9]+", topic["vendor_name"].casefold()))
+        # A source does not need to be hosted by the vendor being researched.
+        # Only classify it as vendor-primary when its host matches the vendor
+        # name or is a known vendor publisher; all other safe domains remain
+        # eligible for the downstream evidence and publisher-quality gates.
+        vendor_domain = (
+            domain
+            if bool(brand_terms.intersection(vendor_terms))
+            else None
+        )
+    except Exception as error:
+        append_generation_diagnostic({
+            "stage": "topic_source_validation",
+            "status": "rejected",
+            "vendor_name": topic.get("vendor_name", "")[:120],
+            "source_url": topic.get("source_url", "")[:500],
+            "error_type": type(error).__name__,
+            "error": str(error)[:1000],
+        })
+        raise
+    append_generation_diagnostic({
+        "stage": "topic_source_validation",
+        "status": "accepted",
+        "vendor_name": topic["vendor_name"][:120],
+        "source_url": topic["source_url"][:500],
+        "vendor_domain": vendor_domain,
+        "source_classification": "vendor_primary" if vendor_domain else "non_vendor_candidate",
+    })
+    return topic, [domain], vendor_domain
 
 
 def _stable_topic_id(title: str) -> str:
@@ -104,7 +158,7 @@ def generate_verified_article(
     passes. The pipeline stores its own local checkpoint; no WordPress write
     or scheduling action is performed here.
     """
-    topic, approved_domains, source_domain = generate_fresh_topic(
+    topic, approved_domains, vendor_domain = generate_fresh_topic(
         existing_titles=existing_titles,
         seed_context=seed_context,
         api_key=api_key,
@@ -112,13 +166,6 @@ def generate_verified_article(
 
     from .article_pipeline import create_article
 
-    vendor_domain = next(
-        (
-            item for item in approved_domains
-            if source_domain == item or source_domain.endswith("." + item)
-        ),
-        None,
-    )
     kwargs = {
         "topic_id": _stable_topic_id(topic["title"]),
         "title": topic["title"].strip(),

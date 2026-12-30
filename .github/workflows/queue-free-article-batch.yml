@@ -43,6 +43,7 @@ jobs:
       QUEUE_FREE_TARGET_ARTICLES: ${{ inputs.target_articles }}
       QUEUE_FREE_MAX_ATTEMPTS: ${{ inputs.max_attempts }}
       QUEUE_FREE_OUTPUT_PATH: artifacts/queue_free_articles.jsonl
+      QUEUE_FREE_DEBUG_PATH: artifacts/queue_free_attempt_debug.jsonl
       QUEUE_FREE_PROGRESS_PATH: data/progress.json
       GEMINI_SITE_ID: saas-pricing-lab
       AUTOMATION_ENABLED: "false"
@@ -193,6 +194,7 @@ jobs:
           path: |
             artifacts/queue_free_articles.jsonl
             artifacts/queue_free_batch_summary.json
+            artifacts/queue_free_attempt_debug.jsonl
             data/progress.json
             data/topics.json
             data/research/**
