@@ -726,11 +726,10 @@ def discover_official_source_urls(
         )
         return DiscoveryResult(selected, report)
 
-    if len(selected) >= max_sources or (
-        len(selected) >= target_sources
-        and len(report["selected_domains"]) >= target_domains
-        and len(report["selected_independent_domains"]) >= target_independent_domains
-    ):
+    # Discovery targets are minimums for proceeding, not a reason to stop
+    # collecting useful reserve candidates. Continue until the configured
+    # candidate cap so the fetch stage can replace pages that fail retrieval.
+    if len(selected) >= max_sources:
         return finish()
 
     # Discover URLs from an actual search index rather than asking an LLM
