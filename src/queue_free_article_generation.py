@@ -9,7 +9,6 @@ from __future__ import annotations
 import hashlib
 import os
 import re
-from urllib.parse import urlparse
 
 from google import genai
 
