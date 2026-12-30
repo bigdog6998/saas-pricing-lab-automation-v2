@@ -195,7 +195,7 @@ def generate_fresh_topic(
     # the actual page and applies the normal content and factual quality gates.
     # This also avoids making an article depend on search-engine HTML access
     # when the topic already includes a direct publisher URL.
-    catalog_urls = _catalog_source_candidates(topic, limit=9)
+    catalog_urls = _catalog_source_candidates(topic, limit=3)
     discovery_seed_urls = [topic["source_url"], *catalog_urls]
     candidates = discover_official_source_urls(
         topic_id=topic["title"][:120],
@@ -269,16 +269,24 @@ def generate_verified_article(
         seed_context=seed_context,
         api_key=api_key,
     )
-    result = lean_article_pipeline.generate_one_article(
-        seed_context=seed_context,
-        existing_titles=existing_titles,
-        existing_articles=existing_articles,
-        topic=topic,
-        approved_domains=approved_domains,
-        vendor_domain=_vendor_domain,
-        candidate_source_urls=candidate_urls,
-        api_key=api_key,
-    )
+    try:
+        result = lean_article_pipeline.generate_one_article(
+            seed_context=seed_context,
+            existing_titles=existing_titles,
+            existing_articles=existing_articles,
+            topic=topic,
+            approved_domains=approved_domains,
+            vendor_domain=_vendor_domain,
+            candidate_source_urls=candidate_urls,
+            api_key=api_key,
+        )
+    except Exception as error:
+        # Let the batch runner avoid paying to retry this same failed topic.
+        try:
+            error.attempted_topic_title = topic.get("title", "")
+        except Exception:
+            pass
+        raise
     article = result.get("article")
     quality = result.get("quality")
     source = result.get("source", {})
