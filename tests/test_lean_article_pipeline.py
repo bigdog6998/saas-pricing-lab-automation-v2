@@ -235,6 +235,42 @@ def test_quality_check_accepts_matching_plan_period_and_seat_basis():
     assert report["passed"] is True
 
 
+def test_generate_one_article_accepts_independent_publisher_evidence(monkeypatch):
+    class DummyClient:
+        def close(self):
+            pass
+
+    topic = {
+        "title": "Acme Software Pricing Guide",
+        "primary_keyword": "Acme pricing",
+        "research_prompt": "Explain Acme's documented pricing model.",
+        "vendor_name": "Acme",
+        "source_url": "https://independent.example/research/acme-pricing",
+    }
+    monkeypatch.setattr(lean.genai, "Client", lambda **kwargs: DummyClient())
+    monkeypatch.setattr(
+        lean, "_generate",
+        lambda *args, **kwargs: (_article(topic["title"]), "gemini-3.5-flash-lite"),
+    )
+    result = lean.generate_one_article(
+        topic=topic,
+        approved_domains=["independent.example"],
+        vendor_domain=None,
+        fetcher=lambda url, domains: {
+            "source_url": url,
+            "checked_at": "2026-12-30T00:00:00+00:00",
+            "content": (
+                "Independent research examines Acme software pricing, plan "
+                "structures, billing options, feature limits, seat allowances, "
+                "and account administration for business customers."
+            ),
+        },
+        api_key="test-key",
+    )
+    assert result["quality"]["passed"] is True
+    assert result["source"]["source_url"] == topic["source_url"]
+
+
 def test_generate_one_article_reuses_topic_and_makes_only_one_writer_call(monkeypatch):
     class DummyClient:
         def close(self):
