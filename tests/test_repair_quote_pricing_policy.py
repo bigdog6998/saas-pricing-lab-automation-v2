@@ -2,7 +2,7 @@ from src.quotation_policy import QUOTATION_INTEGRITY_POLICY
 
 
 def test_shared_repair_policy_requires_exact_quote_and_price_verification():
-    policy = QUOTATION_INTEGRITY_POLICY.lower()
+    policy = " ".join(QUOTATION_INTEGRITY_POLICY.lower().split())
 
     assert "whitespace-only formatting differences" in policy
     assert "pricing-integrity rule" in policy
@@ -15,7 +15,7 @@ def test_shared_repair_policy_requires_exact_quote_and_price_verification():
 
 
 def test_repair_policy_requires_readable_safe_fallback_instead_of_invented_facts():
-    policy = QUOTATION_INTEGRITY_POLICY.lower()
+    policy = " ".join(QUOTATION_INTEGRITY_POLICY.lower().split())
 
     assert "readable neutral connective prose" in policy
     assert "adds no factual assertion" in policy
