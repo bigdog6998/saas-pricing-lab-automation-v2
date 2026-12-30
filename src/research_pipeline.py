@@ -1983,7 +1983,7 @@ def research_official_source(
         if len(repaired_brief) > MAX_RESEARCH_CONTENT:
             raise ValueError("Recovered research brief exceeds the allowed size.")
         result["research"] = repaired_brief
-        research_readiness = validate_research_readiness(result["research"])
+        research_readiness = validate_research_readiness(result["research"], title=title, prompt=prompt)
 
     quote_repair_attempts = 0
     quote_repair_diagnostics = []
