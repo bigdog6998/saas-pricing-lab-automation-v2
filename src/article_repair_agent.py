@@ -385,18 +385,23 @@ def _apply_repair_patches(
                 if _normalise_repair_target(exact_article_sentence) != target_normalized:
                     raise ValueError("Repair patch sentence ID does not match the actionable target.")
                 span_text = exact_article_sentence
-                positions = []
-                cursor = 0
-                while True:
-                    position = article.find(span_text, cursor)
-                    if position < 0:
-                        break
-                    positions.append(position)
-                    cursor = position + len(span_text)
+                # article_sentences() may normalize line breaks or repeated
+                # whitespace. Match the exact sentence content with flexible
+                # whitespace while retaining the original article offsets.
+                # The stable sentence ID determines which repeated occurrence
+                # is intended; the regex must still resolve to one exact span.
+                pieces = [re.escape(piece) for piece in span_text.split()]
+                if not pieces:
+                    raise ValueError("Repair patch sentence ID resolves to empty article text.")
+                span_pattern = re.compile(r"\\s+".join(pieces))
+                positions = [
+                    (match.start(), match.end())
+                    for match in span_pattern.finditer(article)
+                ]
                 occurrence = sum(
                     1 for sentence in article_items[:sentence_position]
                     if _normalise_repair_target(sentence) == target_normalized
-                ) - 1
+                )
             else:
                 # Legacy reports may not carry sentence IDs. Resolve their
                 # source span directly; escaped-newline and older formats need
