@@ -135,7 +135,7 @@ def test_candidate_provenance_records_selected_duplicate_and_unsafe_urls(monkeyp
     assert len(records) <= source_discovery.MAX_DISCOVERY_PROVENANCE_RECORDS
 
 
-def test_discovery_holds_when_fewer_than_five_official_pages_are_found(monkeypatch):
+def test_one_seed_meets_soft_default_discovery_target_without_extra_search(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
     monkeypatch.setattr(
@@ -154,10 +154,11 @@ def test_discovery_holds_when_fewer_than_five_official_pages_are_found(monkeypat
         seed_urls=["https://vendor.example/pricing"],
         approved_domains=["vendor.example"],
     )
-    assert urls == [
-        "https://vendor.example/pricing",
-        "https://vendor.example/features",
-    ]
+    assert urls == ["https://vendor.example/pricing"]
+    assert urls.report["target_met"] is True
+    assert urls.report["target_sources"] == 1
+    assert urls.report["target_domains"] == 1
+    assert urls.report["target_independent_domains"] == 0
 
 
 def test_discovery_does_not_count_search_snippets_or_text_urls(monkeypatch):
