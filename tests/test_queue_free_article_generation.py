@@ -103,6 +103,7 @@ def test_generate_fresh_topic_uses_model_url_as_untrusted_fetch_candidate(monkey
         ),
     )
     monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(tmp_path / "debug.jsonl"))
+    monkeypatch.setattr(generation, "_catalog_source_candidates", lambda *args, **kwargs: [])
     discovery_call = {}
     monkeypatch.setattr(
         generation,
@@ -139,6 +140,7 @@ def test_generate_fresh_topic_prefers_vendor_pricing_page_when_available(monkeyp
         ),
     )
     monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(tmp_path / "debug.jsonl"))
+    monkeypatch.setattr(generation, "_catalog_source_candidates", lambda *args, **kwargs: [])
     monkeypatch.setattr(
         generation,
         "discover_official_source_urls",
@@ -181,6 +183,7 @@ def test_generate_fresh_topic_accepts_safe_independent_source_domain(monkeypatch
         ),
     )
     monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(tmp_path / "debug.jsonl"))
+    monkeypatch.setattr(generation, "_catalog_source_candidates", lambda *args, **kwargs: [])
     monkeypatch.setattr(
         generation,
         "discover_official_source_urls",
