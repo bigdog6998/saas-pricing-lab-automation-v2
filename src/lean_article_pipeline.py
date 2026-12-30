@@ -109,8 +109,10 @@ Existing article titles to avoid:
 
 Return ONLY one JSON object with exactly these string fields:
 title, primary_keyword, research_prompt, vendor_name, source_url.
-The source_url must be a direct public HTTPS URL on the vendor's own website,
-not a search result, redirect, affiliate link, or third-party review.
+The source_url must be a relevant direct public HTTPS publisher page. Prefer
+an official vendor page for exact plan and pricing details; an independent
+publisher is acceptable for relevant supporting evidence. Do not use a search
+result, redirect, affiliate link, or generic third-party review directory.
 The research_prompt must state what the reader needs to understand and what
 facts should be checked. Do not invent prices or product details.
 """
