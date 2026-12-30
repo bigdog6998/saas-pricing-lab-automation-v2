@@ -31,7 +31,7 @@ WordPress future posts are dated in UTC and published by WordPress when their sc
 - Target site is `https://saaspricinglab.com`.
 
 ## Batch size
-The workflow accepts up to 25 articles per run to keep runs manageable. Repeat batches to build a backlog of 100–1,000. The schedule spacing applies across articles created within each batch; a later batch starts its schedule 15 minutes after that run begins.
+The workflow accepts up to 25 articles per run to keep runs manageable. Repeat batches to build a backlog of 100–1,000. It checks the latest 1,000 WordPress posts and starts each new scheduled batch after the last queued future post.
 
 ## Local syntax check
 ```bash
