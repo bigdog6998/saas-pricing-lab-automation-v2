@@ -19947,12 +19947,14 @@
       "primary_keyword": "atlassian backup and restore pricing",
       "category": "work-management",
       "discovered_at": "2026-12-29T18:35:59.884720+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.atlassian.com/platform/infrastructure/backup/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.atlassian.com/platform/infrastructure/backup/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "github-copilot-licenses-github-docs-b526e20c93a7",
@@ -20462,6 +20464,60 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "i-m-curious-about-the-differences-in-billing-methods-for-the-db39054de2fe",
+      "title": "I’m curious about the differences in billing methods for the ...",
+      "primary_keyword": "i m curious about the differences in billing methods for the",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-30T00:42:53.795772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.figma.com/ask-the-community-7/i-m-curious-about-the-differences-in-billing-methods-for-the-plans-25031"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-plan-billing-frequency-canva-help-centre-4dbf844a0675",
+      "title": "Change plan billing frequency - Canva Help Centre",
+      "primary_keyword": "change plan billing frequency canva help centre",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-30T00:42:53.795772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.canva.com/en_gb/help/switch-pro-subscription/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "annual-subscriptions-don-t-support-usage-billing-749a6782c2f8",
+      "title": "Annual subscriptions don’t support usage billing.",
+      "primary_keyword": "annual subscriptions don t support usage billing",
+      "category": "commerce",
+      "discovered_at": "2026-12-30T00:42:53.795772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.shopify.com/t/annual-subscriptions-don-t-support-usage-billing-check-if-we-can-send-it-monthly-even-for-annual/53120"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "docs-stripe-billing-official-subscriptions-usage-based-pricing-models-2d9d40133733",
+      "title": "Docs Stripe Billing official subscriptions usage-based pricing models",
+      "primary_keyword": "docs stripe billing official subscriptions usage based pricing models",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-30T00:44:17.802469+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/billing"
+      ],
+      "official_source_urls": [
+        "https://docs.stripe.com/billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
