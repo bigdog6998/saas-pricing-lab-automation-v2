@@ -23,7 +23,11 @@ from .gemini_retry import (
     GeminiRunUnavailableError,
 )
 from .run_deadline import ArticleDeadlineExceeded
-from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
+from .research_guardrails import (
+    evaluate_research_sources,
+    source_content_is_duplicate,
+    pricing_only_review_can_continue as _pricing_only_review_can_continue,
+)
 from .quotation_matching import quote_matches_source
 from .approved_sources import (
     expand_approved_domains,
@@ -45,7 +49,7 @@ from .official_sources import (
 
 
 CACHE_DIR = Path("data/research")
-MAX_SOURCE_CONTENT = 30000
+MAX_SOURCE_CONTENT = 60000
 MAX_COMBINED_SOURCE_CONTENT = 100000
 MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
@@ -114,38 +118,6 @@ class ResearchSourceQualityError(ValueError):
             f"research and drafting. {self.summary}"
         )
 
-
-
-def _pricing_only_review_can_continue(audit):
-    """Allow Gemini to adjudicate pricing-only review findings, never other gate failures.
-
-    The complete deterministic audit is passed to the research model. This does
-    not resolve or suppress a contradiction: the writer must reconcile it from
-    the fetched evidence or omit the disputed claim.
-    """
-    if not isinstance(audit, dict) or audit.get("status") != "review":
-        return False
-    injection = audit.get("prompt_injection", {})
-    if not isinstance(injection, dict) or injection.get("detected"):
-        return False
-    if audit.get("distinct_domain_count", 0) < audit.get("minimum_domain_count", 1):
-        return False
-    if audit.get("independent_domain_count", 0) < audit.get("minimum_independent_domain_count", 0):
-        return False
-    pricing = audit.get("pricing_verification", {})
-    if not isinstance(pricing, dict) or any(pricing.get(key) for key in (
-        "stale_retrieval_sources",
-        "stale_publisher_date_signal_sources",
-        "future_publisher_date_signal_sources",
-    )):
-        return False
-    version = audit.get("product_version_verification", {})
-    if not isinstance(version, dict) or version.get("conflict_detected"):
-        return False
-    return bool(
-        audit.get("contradictions")
-        or audit.get("same_source_price_variants")
-    )
 
 
 def _exclude_stale_publisher_date_sources(source_records, audit):
@@ -1681,6 +1653,20 @@ def research_official_source(
         print(f"[RESEARCH SOURCE QUALITY GATE] {diagnostic_summary}")
         raise ResearchSourceQualityError(source_quality_audit, diagnostic_summary)
     if pricing_review_for_writer:
+        pricing_diagnostics = {
+            "compared_source_urls": sorted({
+                item.get("source_url") for item in source_records
+                if isinstance(item, dict) and isinstance(item.get("source_url"), str)
+            }),
+            "contradictions": source_quality_audit.get("contradictions", []),
+            "same_source_price_variants": source_quality_audit.get("same_source_price_variants", []),
+            "plan_price_facts": source_quality_audit.get("plan_price_facts", []),
+            "add_on_price_statements": source_quality_audit.get("add_on_price_statements", []),
+        }
+        print(
+            "[PRICING ADJUDICATION INPUT] "
+            + json.dumps(pricing_diagnostics, ensure_ascii=False, separators=(",", ":"))[:12000]
+        )
         print(
             "[RESEARCH SOURCE QUALITY GATE] status=review; continuing to Gemini "
             "for claim-level pricing adjudication. The contradiction remains "
