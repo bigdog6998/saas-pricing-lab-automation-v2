@@ -20,6 +20,7 @@ from .lean_article_pipeline import (
 )
 from .official_sources import validate_source_url
 from .source_discovery import discover_official_source_urls, validate_discovered_source_url
+from .topic_idea_catalog import load_catalog
 
 
 FLASH_LITE_MODEL = "gemini-3.5-flash-lite"
@@ -32,13 +33,80 @@ REQUIRED_TOPIC_FIELDS = (
 )
 
 
+_CATALOG_STOP_WORDS = {
+    "and", "the", "for", "with", "from", "what", "how", "which",
+    "into", "your", "their", "about", "guide", "explained", "breakdown",
+    "pricing", "price", "plans", "plan", "software", "saas", "2026", "2027",
+}
+
+
+def _catalog_source_candidates(topic: dict, limit: int = 9) -> list[str]:
+    """Find existing URL leads relevant to a freshly generated topic.
+
+    The idea catalogue is a source pool, not a topic queue: Gemini still chooses
+    the article topic. Catalogue URLs are only untrusted research candidates
+    and must pass the normal URL, fetch, relevance, and evidence checks.
+    """
+    try:
+        ideas = load_catalog().get("ideas", [])
+    except (OSError, TypeError, ValueError):
+        return []
+
+    def tokens(value):
+        return {
+            token for token in re.findall(r"[a-z0-9]+", str(value).casefold())
+            if len(token) >= 3 and token not in _CATALOG_STOP_WORDS
+        }
+
+    topic_terms = tokens(" ".join((
+        topic.get("title", ""),
+        topic.get("primary_keyword", ""),
+        topic.get("research_prompt", ""),
+        topic.get("vendor_name", ""),
+    )))
+    ranked = []
+    for index, idea in enumerate(ideas):
+        idea_terms = tokens(" ".join((
+            idea.get("title", ""),
+            idea.get("primary_keyword", ""),
+            idea.get("category", ""),
+        )))
+        overlap = topic_terms & idea_terms
+        # Require at least two meaningful matching terms to avoid feeding
+        # unrelated catalogue pages into a new article's research.
+        if len(overlap) < 2:
+            continue
+        urls = list(idea.get("official_source_urls", [])) + list(
+            idea.get("candidate_source_urls", [])
+        )
+        ranked.append((len(overlap), len(overlap) / max(1, len(idea_terms)), -index, urls))
+
+    ranked.sort(reverse=True)
+    result = []
+    seen = set()
+    for _count, _ratio, _position, urls in ranked:
+        for url in urls:
+            try:
+                parsed = validate_discovered_source_url(url)
+                canonical = parsed._replace(query="", fragment="").geturl().rstrip("/")
+            except (TypeError, ValueError):
+                continue
+            if canonical in seen:
+                continue
+            seen.add(canonical)
+            result.append(url)
+            if len(result) >= limit:
+                return result
+    return result
+
+
 def generate_fresh_topic(
     *,
     existing_titles: list[str] | None = None,
     seed_context: str | None = None,
     api_key: str | None = None,
-) -> tuple[dict, list[str], str]:
-    """Generate and validate one fresh topic without drafting an article."""
+) -> tuple[dict, list[str], str | None, list[str]]:
+    """Generate a topic and attach relevant catalogue URLs as untrusted research candidates."""
     titles = list(existing_titles or [])[-200:]
     context = seed_context if seed_context is not None else load_seed_context()
     key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
@@ -127,16 +195,18 @@ def generate_fresh_topic(
     # the actual page and applies the normal content and factual quality gates.
     # This also avoids making an article depend on search-engine HTML access
     # when the topic already includes a direct publisher URL.
+    catalog_urls = _catalog_source_candidates(topic, limit=9)
+    discovery_seed_urls = [topic["source_url"], *catalog_urls]
     candidates = discover_official_source_urls(
         topic_id=topic["title"][:120],
         title=f'"{topic["vendor_name"]}" {topic["title"]}',
         research_prompt=topic["research_prompt"],
-        seed_urls=[topic["source_url"]],
+        seed_urls=discovery_seed_urls,
         # The publisher catalogue classifies sources; it is not a domain
         # allowlist. Every candidate still passes HTTPS/SSRF checks and is
         # fetched and quality-checked before its evidence can be used.
         approved_domains=[],
-        max_sources=5,
+        max_sources=10,
         target_sources=1,
         target_domains=1,
         target_independent_domains=0,
@@ -173,7 +243,11 @@ def generate_fresh_topic(
         "vendor_domain": vendor_domain,
         "source_classification": "vendor_primary" if vendor_domain else "non_vendor_candidate",
     })
-    return topic, [selected_domain], vendor_domain
+    candidate_urls = list(ordered_candidates)
+    return topic, sorted({
+        registrable_domain(validate_discovered_source_url(url).hostname)
+        for url in candidate_urls
+    }), vendor_domain, candidate_urls
 
 
 def generate_verified_article(
@@ -190,7 +264,7 @@ def generate_verified_article(
     """
     from . import lean_article_pipeline
 
-    topic, approved_domains, _vendor_domain = generate_fresh_topic(
+    topic, approved_domains, _vendor_domain, candidate_urls = generate_fresh_topic(
         existing_titles=existing_titles,
         seed_context=seed_context,
         api_key=api_key,
@@ -202,6 +276,7 @@ def generate_verified_article(
         topic=topic,
         approved_domains=approved_domains,
         vendor_domain=_vendor_domain,
+        candidate_source_urls=candidate_urls,
         api_key=api_key,
     )
     article = result.get("article")
