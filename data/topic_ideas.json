@@ -21248,6 +21248,47 @@
         "https://docs.recurly.com/recurly-subscriptions/v2.29/docs/billing-models"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "package-pricing-build-it-in-chargebee-bd41aa3ddf51",
+      "title": "Package Pricing: Build It in Chargebee",
+      "primary_keyword": "package pricing build it in chargebee",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-30T20:22:15.096597+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/billing/usage-based/build-package-pricing-recipe/"
+      ],
+      "official_source_urls": [
+        "https://www.chargebee.com/billing/usage-based/build-package-pricing-recipe/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "thoughts-on-fin-pricing-community-intercom-7a92026b9f97",
+      "title": "Thoughts on Fin Pricing? | Community - Intercom",
+      "primary_keyword": "thoughts on fin pricing community intercom",
+      "category": "customer-support",
+      "discovered_at": "2026-12-30T20:22:15.096597+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.intercom.com/ask-the-intercom-team-about-fin-54/thoughts-on-fin-pricing-4479"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "managing-infrastructure-costs-as-your-company-grows-7d8c70b3f7df",
+      "title": "Managing infrastructure costs as your company grows",
+      "primary_keyword": "managing infrastructure costs as your company grows",
+      "category": "customer-support",
+      "discovered_at": "2026-12-30T20:22:15.096597+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.intercom.com/blog/managing-infrastructure-costs"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
