@@ -717,6 +717,17 @@ def validate_research_readiness(research_text: str) -> dict:
     if not isinstance(research_text, str) or not research_text.strip():
         raise ValueError("Research brief is empty.")
 
+    # Gemini occasionally wraps otherwise valid Markdown in a single code
+    # fence. Remove only an outer fence; keep all inner Markdown untouched.
+    research_text = research_text.strip()
+    fenced = re.fullmatch(
+        r"```(?:markdown|md|text)?\\s*\\n([\\s\\S]*?)\\n```",
+        research_text,
+        flags=re.IGNORECASE,
+    )
+    if fenced:
+        research_text = fenced.group(1).strip()
+
     section = re.search(
         r"(?ims)^##\s+Research Readiness\s*$([\s\S]*?)(?=^##\s+|\Z)",
         research_text,
