@@ -269,7 +269,6 @@ def _audit_batch_with_bounded_split(
         missing_only = (
             result.get("coverage_missing_count", 0) > 0
             and result.get("coverage_unexpected_count", 0) == 0
-            and result.get("coverage_duplicate_count", 0) == 0
         )
         if missing_only and len(sentences) > 1:
             midpoint = len(sentences) // 2
