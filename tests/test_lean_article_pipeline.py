@@ -235,6 +235,50 @@ def test_quality_check_accepts_matching_plan_period_and_seat_basis():
     assert report["passed"] is True
 
 
+def test_generate_one_article_reuses_topic_and_makes_only_one_writer_call(monkeypatch):
+    class DummyClient:
+        def close(self):
+            pass
+
+    topic = {
+        "title": "Acme Software Pricing Guide",
+        "primary_keyword": "Acme pricing",
+        "research_prompt": "Explain the documented Acme software pricing model.",
+        "vendor_name": "Acme",
+        "source_url": "https://acme.com/pricing",
+    }
+    article = _article(topic["title"])
+    calls = []
+    monkeypatch.setattr(lean.genai, "Client", lambda **kwargs: DummyClient())
+
+    def fake_generate(client, prompt, primary_model, fallback_model, **kwargs):
+        calls.append(prompt)
+        return article, "gemini-3.5-flash-lite"
+
+    monkeypatch.setattr(lean, "_generate", fake_generate)
+
+    result = lean.generate_one_article(
+        seed_context="crm-sales: site:acme.com",
+        topic=topic,
+        approved_domains=["acme.com"],
+        fetcher=lambda url, domains: {
+            "source_url": url,
+            "checked_at": "2026-12-30T00:00:00+00:00",
+            "content": (
+                "Acme official pricing page describes its software plans, billing "
+                "options, feature limits, seat allowances, annual payment terms, "
+                "and account administration details for customers evaluating it."
+            ),
+        },
+        api_key="test-key",
+    )
+
+    assert len(calls) == 1
+    assert result["model_stages"] == 1
+    assert result["maximum_api_attempts"] == 3
+    assert result["topic"] == topic
+
+
 def test_generate_records_raw_model_output_and_token_usage(monkeypatch, tmp_path):
     class Usage:
         prompt_token_count = 321
