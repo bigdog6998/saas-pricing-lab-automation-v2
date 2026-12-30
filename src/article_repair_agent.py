@@ -470,16 +470,22 @@ def _apply_repair_patches(
         occupied.append((first, end))
         validated.append((first, end, replacement))
         validated_numbers.add(finding_number)
+    if rejected_count:
+        raise ValueError(
+            "Repair patch batch rejected atomically; "
+            f"accepted={len(validated)} rejected={rejected_count}; "
+            f"first_error={first_rejection_message or 'invalid patch'}"
+        )
+    missing_numbers = set(targets) - validated_numbers
+    if missing_numbers:
+        raise ValueError(
+            "Repair patch batch is incomplete; missing finding numbers: "
+            + ", ".join(str(number) for number in sorted(missing_numbers))
+        )
     if patches and not validated:
         raise ValueError(
             first_rejection_message
             or f"No repair patches passed validation; rejected_patch_count={rejected_count}."
-        )
-    if rejected_count:
-        print(
-            "[REPAIR PATCH SUMMARY] "
-            f"accepted={len(validated)} rejected={rejected_count}; "
-            "independent post-repair gates remain mandatory."
         )
     revised = article
     for first, end, replacement in sorted(validated, reverse=True):
@@ -707,27 +713,30 @@ to rewrite, polish, or restructure unaffected content.
   narrower correction is directly established by the supplied evidence, replace
   only that exact span with the narrow verified wording. Never guess or use
   model memory, common practice, or inference as evidence.
-- FACTUAL-REPLACEMENT-FIRST RULE — REQUIRED FOR EVERY ACTIONABLE SENTENCE:
-  You must return a valid patch for every numbered actionable finding, including
-  every sentence classified as non_factual/general guidance. Replace that exact
-  sentence with a concise, useful factual statement relevant to the same reader
-  question, supported by a matching DIRECT claim-ledger entry and exact fetched
-  source excerpt. The replacement may use a different fact from the original
-  sentence when that fact is genuinely relevant and directly established.
-  Preserve the fact's complete meaning, scope, conditions, and qualifications,
-  and attach the matching source citation. Do not leave non-factual guidance
-  in place as the final replacement and do not use generic advice, connective
-  prose, filler, promotional language, or "factual-sounding" unsupported text.
-  If the approved evidence contains no relevant factual replacement, remove
-  only that exact sentence with an empty replacement. Removal is the last
-  resort, after checking all supplied DIRECT entries for a relevant fact.
-  For failed quotations, use an original unquoted paraphrase only when the
-  underlying meaning is directly supported; otherwise find another relevant
-  DIRECT fact or remove the sentence. Never present a paraphrase as source wording.
-  The downstream independent evidence audit and fact-checker must verify every
-  replacement; a replacement is not approved because the repair model wrote it.
-  Keep every patch inside the exact sentence belonging to its numbered finding.
-  Do not alter supported factual sentences or unrelated article text.
+- SAFE-REPLACEMENT RULE — REQUIRED FOR EVERY ACTIONABLE SENTENCE:
+  Return one valid patch for every numbered actionable finding. First, use a
+  concise relevant factual replacement only when a matching DIRECT claim-ledger
+  entry and its exact fetched source excerpt establish the complete replacement.
+  Preserve the exact amount, currency, product and plan, billing period, seat
+  basis, pricing basis, region, promotion/add-on status, and every "starting at",
+  range, eligibility, or other qualification. Never round, estimate, convert,
+  combine, or transfer a price between different pricing scopes. A price may
+  appear in a replacement only when that same price and its complete scope are
+  established by the matching DIRECT evidence for this finding.
+  For quotations, never retain or reconstruct quoted wording. Verify the
+  original wording exactly against its fetched source (whitespace formatting
+  alone may differ), then paraphrase the supported meaning in original words
+  without widening its scope. If the quote or price cannot be verified, do not
+  approximate it or replace it with a nearby plan's value.
+  If no relevant DIRECT factual replacement exists, use brief, readable neutral
+  connective wording that adds no factual assertion and does not imply a price,
+  feature, policy, or vendor fact. Remove the sentence only when no neutral
+  wording fits without making the passage misleading or ungrammatical.
+  Never use invented facts, promotional language, generic filler presented as
+  evidence, or unsupported factual-sounding prose. The downstream independent
+  evidence audit and fact-checker must verify every factual replacement; a
+  repair-model assertion is never proof. Keep each patch inside its exact
+  numbered sentence and do not alter supported or unrelated article text.
 - Do not rewrite, rephrase, polish, summarize, expand, shorten, restructure,
   reorganize, regenerate, or create any article content outside those minimal
   patches. Do not create replacement sections or new explanations.
@@ -738,11 +747,16 @@ to rewrite, polish, or restructure unaffected content.
   it is a different fact from the failed wording; it is not permission to invent
   or introduce unrelated material.
 - For original quotations, do not retain quotation marks in published prose.
-  If the underlying claim is directly supported, replace the quote with an
-  original, unquoted paraphrase that preserves the DIRECT evidence scope and
-  citation. If it is not supported, use another relevant DIRECT factual
-  replacement or remove the sentence and misleading attribution. Never present
-  paraphrase as source wording.
+  Verify the original quote against its exact fetched source wording (allow
+  whitespace-only formatting differences). If its meaning is directly
+  supported, use an original unquoted paraphrase with the same scope and
+  citation. Otherwise use a relevant DIRECT fact, neutral non-factual wording,
+  or remove the misleading attribution. Never present paraphrase as a quote.
+- For every repaired pricing sentence, preserve the exact amount, currency,
+  product/plan, billing period, seat basis, pricing basis, and qualifications
+  from the matching DIRECT evidence. If any part cannot be verified, omit the
+  price and use neutral wording or a relevant supported fact. Do not substitute
+  another plan's, period's, seat type's, region's, promotional, or add-on price.
 - Return only the compact JSON patch object specified below. Every patch must
   include finding_number and sentence_id copied from the same actionable finding.
   Every original_text must be copied character-for-character from the original
@@ -779,8 +793,9 @@ diagnostics. You must process it before editing:
    establishes. Never guess.
 3. Supported factual findings are not sent as editable targets; the patch
    validator makes them immutable. General-advice/non-factual findings are
-   actionable and must be replaced with relevant DIRECT factual information or
-   removed only when no suitable fact exists in the supplied evidence.
+   actionable and should receive relevant DIRECT facts when available. If none
+   exists, use readable neutral connective wording with no factual assertion;
+   remove the sentence only when neutral wording cannot preserve readability.
 4. Do not skip, dismiss, override, or relabel an actionable finding because it
    is awkward, reduces word count, or conflicts with your preferred wording.
 5. Before returning patches, account for every actionable finding and ensure
