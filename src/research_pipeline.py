@@ -338,7 +338,7 @@ def source_content_quality_problem(content: str, source_url: str = "") -> str | 
             source_host = ""
         source_root = ".".join(source_host.split(".")[-2:]) if source_host else ""
         external_pricing_hosts = re.findall(
-            r"(?i)(?:https?://)?(?:www\\.)?([a-z0-9-]+(?:\\.[a-z0-9-]+)+)/(?:pricing|plans|billing)(?:[/?#\\s]|$)",
+            r"(?i)(?:https?://)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)/(?:pricing|plans|billing)(?:[/?#\s]|$)",
             text,
         )
         for external_host in external_pricing_hosts:
@@ -349,7 +349,7 @@ def source_content_quality_problem(content: str, source_url: str = "") -> str | 
                 external_root
                 and external_root != source_root
                 and len(brand) >= 4
-                and len(re.findall(r"(?i)\\b" + re.escape(brand) + r"\\b", text)) >= 3
+                and len(re.findall(r"(?i)\b" + re.escape(brand) + r"\b", text)) >= 3
             ):
                 return (
                     "publisher page contains a dominant unrelated vendor pricing "
@@ -1132,7 +1132,7 @@ def _replace_repaired_claim_entry(
             if canonical_url(item["url"]) != expected_source:
                 continue
             if not re.search(
-                r"(?im)^Evidence status\\s*:\\s*DIRECT\\s*$",
+                r"(?im)^Evidence status\s*:\s*DIRECT\s*$",
                 item["entry"],
             ):
                 continue
