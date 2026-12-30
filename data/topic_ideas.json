@@ -21134,6 +21134,34 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "service-collection-pricing-free-and-paid-plans-atlassian-9c66396dd71e",
+      "title": "Service Collection Pricing: Free and Paid Plans | Atlassian",
+      "primary_keyword": "service collection pricing free and paid plans atlassian",
+      "category": "work-management",
+      "discovered_at": "2026-12-30T12:55:36.733755+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.atlassian.com/collections/service/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.atlassian.com/collections/service/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-case-form-never-appears-on-workers-paid-need-a-ee292fd39446",
+      "title": "Billing case form never appears on Workers Paid — need a ...",
+      "primary_keyword": "billing case form never appears on workers paid need a",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-30T13:00:04.765670+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.cloudflare.com/t/billing-case-form-never-appears-on-workers-paid-need-a-credit-for-a-d1-overage/950740"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
