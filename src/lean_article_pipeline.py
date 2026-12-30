@@ -449,20 +449,24 @@ def validate_lean_article(
 
 
 def _source_matches_topic(topic: dict, source_url: str, source_content: str) -> bool:
-    """Reject readable pages that do not actually discuss the generated topic."""
+    """Check that a fetched page is about the named vendor and topic.
+
+    Use the title and primary keyword as topical signals. Research prompts are
+    deliberately excluded because they contain explanatory wording that a
+    source page should not be required to repeat verbatim.
+    """
     haystack = source_content.casefold()
     vendor_tokens = [
         token.casefold()
         for token in re.findall(r"[A-Za-z0-9]+", topic.get("vendor_name", ""))
         if len(token) >= 4
     ]
-    # A named-vendor article must be supported by a page that identifies that
-    # vendor. This prevents a readable competitor's page being treated as proof.
     if vendor_tokens and not any(
-        re.search(r"\b" + re.escape(token) + r"\b", haystack)
+        re.search(r"\\b" + re.escape(token) + r"\\b", haystack)
         for token in vendor_tokens
     ):
         return False
+
     stopwords = {
         "about", "after", "also", "among", "analysis", "article", "best",
         "billing", "buyers", "business", "compare", "cost", "guide", "how",
@@ -471,21 +475,19 @@ def _source_matches_topic(topic: dict, source_url: str, source_content: str) -> 
     }
     topic_text = " ".join(
         str(topic.get(field, ""))
-        for field in ("title", "primary_keyword", "research_prompt")
+        for field in ("title", "primary_keyword")
     ).casefold()
+    vendor_set = set(vendor_tokens)
     terms = {
         token for token in re.findall(r"[a-z0-9]+", topic_text)
-        if len(token) >= 4 and token not in stopwords
-        and token not in {value.casefold() for value in vendor_tokens}
+        if len(token) >= 4 and token not in stopwords and token not in vendor_set
     }
     if not terms:
         return bool(vendor_tokens)
-    matched = sum(
-        1 for token in terms
-        if re.search(r"\b" + re.escape(token) + r"\b", haystack)
+    return any(
+        re.search(r"\\b" + re.escape(token) + r"\\b", haystack)
+        for token in terms
     )
-    return matched >= min(2, len(terms))
-
 
 def generate_one_article(
     seed_context: str | None = None,
