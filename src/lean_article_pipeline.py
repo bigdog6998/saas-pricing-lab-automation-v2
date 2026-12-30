@@ -299,6 +299,8 @@ def generate_one_article(
     existing_titles: list[str] | None = None,
     existing_articles: list[dict] | None = None,
     *,
+    topic: dict | None = None,
+    approved_domains: list[str] | None = None,
     fetcher=None,
     api_key: str | None = None,
 ) -> dict:
@@ -318,29 +320,32 @@ def generate_one_article(
     primary_model = "gemini-3.5-flash-lite"
     fallback_model = primary_model
 
-    client = genai.Client(api_key=key.strip(), http_options=gemini_http_options())
-    try:
-        topic_text, topic_model = _generate(
-            client, build_topic_prompt(seed_context, existing_titles),
-            primary_model.strip(), fallback_model.strip(), stage="topic_generation",
-        )
-        topic = _clean_json_response(topic_text)
-        required = ("title", "primary_keyword", "research_prompt", "vendor_name", "source_url")
-        if set(topic) != set(required) or not all(
-            isinstance(topic.get(field), str) and topic[field].strip()
-            for field in required
-        ):
-            raise ValueError("Generated topic is missing required fields.")
-        if len(topic["title"]) > 240 or len(topic["research_prompt"]) > 4000:
-            raise ValueError("Generated topic fields exceed their allowed size.")
-        parsed = validate_discovered_source_url(topic["source_url"])
-        seed_domains = extract_seed_domains(seed_context)
-        validate_source_url(topic["source_url"], set(seed_domains))
-        domain = normalize_hostname(parsed.hostname)
-        if not re.search(r"^[a-z0-9][a-z0-9 .&'()+-]{1,100}$", topic["vendor_name"], re.I):
-            raise ValueError("Generated vendor name is invalid.")
-        page_fetcher = fetcher or fetch_official_page
-        source = page_fetcher(topic["source_url"], seed_domains)
+    topic_model = "not-run"
+    if topic is None:
+        client = genai.Client(api_key=key.strip(), http_options=gemini_http_options())
+        try:
+            topic_text, topic_model = _generate(
+                client, build_topic_prompt(seed_context, existing_titles),
+                primary_model.strip(), fallback_model.strip(), stage="topic_generation",
+            )
+            topic = _clean_json_response(topic_text)
+        finally:
+            client.close()
+    required = ("title", "primary_keyword", "research_prompt", "vendor_name", "source_url")
+    if not isinstance(topic, dict) or set(topic) != set(required) or not all(
+        isinstance(topic.get(field), str) and topic[field].strip()
+        for field in required
+    ):
+        raise ValueError("Generated topic is missing required fields.")
+    if len(topic["title"]) > 240 or len(topic["research_prompt"]) > 4000:
+        raise ValueError("Generated topic fields exceed their allowed size.")
+    parsed = validate_discovered_source_url(topic["source_url"])
+    source_domains = approved_domains or extract_seed_domains(seed_context)
+    validate_source_url(topic["source_url"], set(source_domains))
+    if not re.search(r"^[a-z0-9][a-z0-9 .&'()+-]{1,100}$", topic["vendor_name"], re.I):
+        raise ValueError("Generated vendor name is invalid.")
+    page_fetcher = fetcher or fetch_official_page
+    source = page_fetcher(topic["source_url"], source_domains)
         if (
             not isinstance(source, dict)
             or not isinstance(source.get("content"), str)
@@ -359,6 +364,8 @@ def generate_one_article(
         page_text = source_content.casefold()
         if vendor_tokens and not any(token in page_text for token in vendor_tokens):
             raise ValueError("Fetched page does not appear to identify the proposed vendor.")
+    client = genai.Client(api_key=key.strip(), http_options=gemini_http_options())
+    try:
         article_text, article_model = _generate(
             client,
             build_article_prompt(topic, source["source_url"], source_content),
@@ -384,7 +391,7 @@ def generate_one_article(
         },
         "models": {"topic": topic_model, "article": article_model},
         "quality": quality,
-        "model_stages": 2,
-        "maximum_api_attempts": 6,
+        "model_stages": 2 if topic_model != "not-run" else 1,
+        "maximum_api_attempts": 6 if topic_model != "not-run" else 3,
         "published": False,
     }
