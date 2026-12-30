@@ -91,6 +91,12 @@ _SEARCH_ENGINE_ENDPOINTS = (
      {"search.yahoo.com", "yahoo.com"}),
     ("ask", "https://www.ask.com/web", "q",
      {"www.ask.com", "ask.com"}),
+    ("brave", "https://search.brave.com/search", "q",
+     {"search.brave.com", "brave.com"}),
+    ("mojeek", "https://www.mojeek.com/search", "q",
+     {"www.mojeek.com", "mojeek.com"}),
+    ("ecosia", "https://www.ecosia.org/search", "q",
+     {"www.ecosia.org", "ecosia.org"}),
 )
 
 
