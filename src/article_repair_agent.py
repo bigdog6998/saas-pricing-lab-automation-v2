@@ -428,8 +428,11 @@ def _apply_repair_patches(
                 raise ValueError(
                     "Repair patch does not identify one unique exact span in the original article."
                 )
-            first = positions[occurrence]
-            end = first + len(span_text)
+            if supplied_sentence_id:
+                first, end = positions[occurrence]
+            else:
+                first = positions[occurrence]
+                end = first + len(span_text)
             # When a sentence is removed, consume one adjacent horizontal
             # space so the surviving sentences do not acquire a doubled gap.
             # Preserve paragraph and line boundaries exactly.
