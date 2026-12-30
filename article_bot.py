@@ -117,6 +117,35 @@ def word_count(value):
     return len(re.findall(r"\b[\w’'-]+\b", plain))
 
 
+def comparable_text(value):
+    # Normalize only HTML entities and whitespace; never change words, numbers, or punctuation.
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", value))
+    return re.sub(r"\s+", " ", plain).strip()
+
+
+def source_contains_exact(phrase, sources):
+    target = comparable_text(phrase)
+    return bool(target) and any(target in comparable_text(source["text"]) for source in sources)
+
+
+def extract_quoted_passages(value):
+    passages = []
+    # HTML blockquotes are treated as quotations even without quote marks.
+    passages.extend(re.findall(r"(?is)<blockquote\b[^>]*>(.*?)</blockquote>", value))
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", value))
+    # Paired double quotation marks and explicit single-quoted passages.
+    patterns = [
+        r"“([^”]{3,})”",
+        r"\u201c([^\u201d]{3,})\u201d",
+        r'"([^"\n]{3,})"',
+        r"‘([^’]{3,})’",
+        r"'([^'\n]{12,})'",
+    ]
+    for pattern in patterns:
+        passages.extend(re.findall(pattern, plain))
+    return [comparable_text(p) for p in passages if comparable_text(p)]
+
+
 def build_article(previous_titles):
     prompt = f"""
 You are the SaaS Pricing Lab researcher and writer. Find ONE fresh, specific, useful SaaS pricing topic.
@@ -124,8 +153,8 @@ Avoid these existing article titles/topics: {json.dumps(previous_titles[-100:])}
 Search the open web. Use at least one strong, directly relevant source; prefer 3 or more independent sources when available. No fixed publisher allowlist.
 Write a practical, original article in plain English, at least 300 words. Do not pad.
 Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
-CRITICAL PRICE RULE: avoid specific prices unless you can reproduce the exact source wording verbatim, including currency, amount, plan, billing period and qualifiers. Never normalize, paraphrase, round, infer, or convert prices. If unsure, omit the price.
-Quotes must be exact source wording; preferably use none.
+ABSOLUTE PRICE RULE: every price and every part of a price claim must be copied word-for-word exactly as it appears in one of the cited sources, including currency, amount, plan name, billing period, seat basis, qualifiers and surrounding wording. Do not normalize, paraphrase, round, infer, convert, or combine details from different sources. If you cannot copy the exact source wording, omit the price claim entirely.
+ABSOLUTE QUOTE RULE: every direct quote, including text in quotation marks or blockquotes, must be copied word-for-word exactly from one cited source. Do not fix grammar, shorten, stitch together, or paraphrase inside quotation marks. Prefer no quotes if exact wording cannot be verified.
 Return ONLY JSON with keys: topic, title, slug, excerpt, html, sources.
 html must contain article paragraphs and h2 headings, not an h1. sources must be an array of objects with title and url. Include 3+ sources if available, and use only URLs actually found in your research.
 """
@@ -150,15 +179,18 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
     body = clean_html(article.get("html", ""))
     if word_count(body) < MIN_WORDS:
         raise RuntimeError(f"Article is too short ({word_count(body)} words; minimum {MIN_WORDS})")
-    # Never accept a price string unless that exact string occurs in fetched source text.
-    source_text = " ".join(s["text"] for s in verified)
-    plain_body = html.unescape(re.sub("<[^>]+>", " ", body))
+    # Every price-bearing sentence and every explicit quotation must occur verbatim
+    # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
+    plain_body = comparable_text(body)
     price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
     for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
-        if price_pattern.search(sentence) and re.sub(r"\s+", " ", sentence).strip() not in source_text:
-            raise RuntimeError("A sentence containing a price is not reproduced verbatim from a fetched source")
+        if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
+            raise RuntimeError("Price claim is not copied word-for-word from one fetched source; remove or quote the exact source wording")
+    for quote in extract_quoted_passages(body):
+        if not source_contains_exact(quote, verified):
+            raise RuntimeError("Direct quote or blockquote is not copied word-for-word from one fetched source; remove it or correct it exactly")
     audit_prompt = f"""
-Check this SaaS pricing article against the fetched source text. Fail any material factual claim not supported by the sources, any inaccurate or invented quotation, and any price wording that is not exactly present in a source. Do not demand a fixed number of sources. Neutral advice and clearly framed analysis are allowed.
+Check this SaaS pricing article against the fetched source text. ABSOLUTE RULE: every price claim must reproduce the complete price-bearing wording exactly as it appears in one individual source, including currency, amount, plan, billing period, seat basis and qualifiers. Every direct quotation and blockquote must also be word-for-word exact from one individual source. No paraphrasing, rounding, normalization, inference, stitching sources together, or quote editing is allowed. Fail any price or quote that is not exact, even if its meaning is correct. Also fail material factual claims unsupported by sources. Do not demand a fixed number of sources. Neutral advice and clearly framed analysis are allowed.
 ARTICLE:
 {body[:18000]}
 SOURCES:
