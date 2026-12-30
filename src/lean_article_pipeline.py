@@ -151,7 +151,7 @@ TITLE: {topic['title']}
 PRIMARY KEYWORD: {topic['primary_keyword']}
 RESEARCH QUESTION: {topic['research_prompt']}
 VENDOR: {topic['vendor_name']}
-OFFICIAL SOURCE URL: {source_url}
+RESEARCH SOURCE URL: {source_url}
 
 DETERMINISTIC PRICE EVIDENCE EXTRACTED FROM THE SOURCE:
 {price_evidence}
@@ -450,7 +450,7 @@ def validate_lean_article(
 
 def _source_matches_topic(topic: dict, source_url: str, source_content: str) -> bool:
     """Reject readable pages that do not actually discuss the generated topic."""
-    haystack = f"{source_url} {source_content}".casefold()
+    haystack = source_content.casefold()
     vendor_tokens = [
         token.casefold()
         for token in re.findall(r"[A-Za-z0-9]+", topic.get("vendor_name", ""))
