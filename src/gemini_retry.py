@@ -1,7 +1,10 @@
+import json
 import math
+import os
 import socket
 import time
 
+from pathlib import Path
 from typing import Callable, TypeVar
 
 from .ai_controls import assert_not_stopped, reserve_gemini_request
@@ -246,6 +249,46 @@ def _log_response_usage(model, response):
     print(f"[GEMINI USAGE] model={str(model)[:80]} " + " ".join(values))
 
 
+def _append_queue_free_response_diagnostic(model, response):
+    """Capture bounded raw outputs only when the queue-free debug artifact is enabled."""
+    path_value = os.getenv("QUEUE_FREE_DEBUG_PATH", "").strip()
+    if not path_value:
+        return
+    usage = getattr(response, "usage_metadata", None)
+    usage_fields = {
+        "prompt_tokens": "prompt_token_count",
+        "output_tokens": "candidates_token_count",
+        "total_tokens": "total_token_count",
+        "thinking_tokens": "thoughts_token_count",
+    }
+    usage_data = {}
+    for label, attribute in usage_fields.items():
+        value = getattr(usage, attribute, None) if usage is not None else None
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            usage_data[label] = value
+    raw = getattr(response, "text", None)
+    raw = raw if isinstance(raw, str) else ""
+    record = {
+        "stage": "gemini_api_call",
+        "model": str(model)[:100],
+        "status": "response_received" if raw else "no_text_candidate",
+        "response_chars": len(raw),
+        "usage": usage_data,
+        "raw_output": raw[:20000],
+        "raw_output_truncated": len(raw) > 20000,
+    }
+    try:
+        path = Path(path_value)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(record, ensure_ascii=False) + "\\n")
+    except OSError as error:
+        print(
+            "[GENERATION DIAGNOSTIC] unable to persist model output: "
+            f"{type(error).__name__}"
+        )
+
+
 def _budgeted_generate(client, model, prompt, config=None):
     assert_not_stopped()
     bounded_config = _bounded_generation_config(config, model)
@@ -256,6 +299,7 @@ def _budgeted_generate(client, model, prompt, config=None):
         config=bounded_config,
     )
     _log_response_usage(model, response)
+    _append_queue_free_response_diagnostic(model, response)
     return response
 
 
