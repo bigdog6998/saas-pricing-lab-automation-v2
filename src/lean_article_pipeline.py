@@ -263,16 +263,11 @@ def _price_claims(text: str) -> list[tuple]:
     """
     claims = []
     previous_context = ""
-    plan_labels = {
-        "free", "starter", "basic", "standard", "pro", "professional",
-        "plus", "premium", "business", "enterprise", "team", "growth",
-        "scale", "advanced", "ultimate", "essential", "core",
-    }
     for line in text.splitlines():
         stripped = line.strip()
         matches = list(_PRICE_PATTERN.finditer(line))
         if not matches:
-            normalized = re.sub(r"\\s+", " ", stripped.casefold()).strip(" :|-")
+            normalized = re.sub(r"\s+", " ", stripped.casefold()).strip(" :|-")
             plan_label = re.fullmatch(
                 r"(free|starter|basic|standard|pro|professional|plus|premium|"
                 r"business|enterprise|team|growth|scale|advanced|ultimate|"
@@ -280,7 +275,7 @@ def _price_claims(text: str) -> list[tuple]:
                 normalized,
             )
             billing_label = re.fullmatch(
-                r"(?:billed|billing|paid|payment)\\s+annually|annual billing|"
+                r"(?:billed|billing|paid|payment)\s+annually|annual billing|"
                 r"annual commitment|monthly billing",
                 normalized,
             )
