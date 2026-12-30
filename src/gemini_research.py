@@ -537,7 +537,7 @@ def complete_research_readiness(
 
 Use ONLY the supplied research brief. The brief already contains the source-attributed findings and exact evidence excerpts; do not invent facts or fill evidence gaps. The deterministic pipeline separately verifies every DIRECT quotation against the complete fetched source text after this recovery decision.
 Return exactly one JSON object and no Markdown, code fence, introduction, or extra fields:
-{"decision":"READY","core_questions_covered":"concrete questions answered by the evidence","critical_gaps":"material unanswered questions, or none"}
+{{"decision":"READY","core_questions_covered":"concrete questions answered by the evidence","critical_gaps":"material unanswered questions, or none"}}
 
 The object must contain exactly these three string fields. decision must be exactly READY or HOLD.
 
