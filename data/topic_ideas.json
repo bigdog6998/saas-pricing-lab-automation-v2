@@ -21162,6 +21162,21 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "virtual-machine-licensing-faq-microsoft-azure-d730122cf474",
+      "title": "Virtual Machine Licensing FAQ | Microsoft Azure",
+      "primary_keyword": "virtual machine licensing faq microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-30T14:32:18.700804+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/licensing-faq/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/licensing-faq/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
