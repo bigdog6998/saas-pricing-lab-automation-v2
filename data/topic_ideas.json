@@ -20665,6 +20665,36 @@
         "https://docs.stripe.com/invoicing/products-prices"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "mastering-hybrid-pricing-usage-based-billing-chargebee-b05ff7baea1e",
+      "title": "Mastering Hybrid Pricing: Usage-Based Billing - Chargebee",
+      "primary_keyword": "mastering hybrid pricing usage based billing chargebee",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-30T02:19:36.488752+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/resources/guides/hybrid-pricing-usage-based-subscription-billing-guide/"
+      ],
+      "official_source_urls": [
+        "https://www.chargebee.com/resources/guides/hybrid-pricing-usage-based-subscription-billing-guide/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "conversational-ai-solutions-pricing-twilio-291c84d6e09a",
+      "title": "Conversational AI solutions pricing | Twilio",
+      "primary_keyword": "conversational ai solutions pricing twilio",
+      "category": "marketing",
+      "discovered_at": "2026-12-30T02:19:36.488752+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.twilio.com/en-us/products/conversational-ai/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.twilio.com/en-us/products/conversational-ai/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
