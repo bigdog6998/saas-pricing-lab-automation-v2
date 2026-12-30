@@ -365,3 +365,52 @@ def test_quality_check_does_not_carry_unrelated_text_into_price_context():
     )
     assert report["passed"] is False
     assert any("Pricing details do not match" in error for error in report["errors"])
+
+
+def test_generate_one_article_tries_next_source_when_first_fetch_fails(monkeypatch):
+    from src import lean_article_pipeline
+
+    class DummyClient:
+        def close(self):
+            pass
+
+    monkeypatch.setattr(lean_article_pipeline.genai, "Client", lambda **kwargs: DummyClient())
+    monkeypatch.setattr(lean_article_pipeline, "gemini_http_options", lambda: None)
+    monkeypatch.setattr(
+        lean_article_pipeline,
+        "_generate",
+        lambda *args, **kwargs: (
+            "# Vendor X pricing\n\nBuyers can compare the available service options by reviewing their own requirements and confirming current terms with the provider.",
+            "gemini-3.5-flash-lite",
+        ),
+    )
+    calls = []
+
+    def fetcher(url, domains):
+        calls.append(url)
+        if url == TOPIC["source_url"]:
+            raise ValueError("page too large")
+        return {
+            "source_url": url,
+            "checked_at": "2026-12-30T00:00:00Z",
+            "content": (
+                "Vendor X provides several service options for business customers. "
+                "The public page describes account setup, support availability, "
+                "usage administration, and plan selection details for buyers."
+            ),
+        }
+
+    result = lean_article_pipeline.generate_one_article(
+        topic=dict(TOPIC),
+        approved_domains=["vendor.example", "research.example"],
+        candidate_source_urls=["https://research.example/vendor-x-pricing"],
+        fetcher=fetcher,
+        api_key="test-key",
+    )
+
+    assert calls == [
+        TOPIC["source_url"],
+        "https://research.example/vendor-x-pricing",
+    ]
+    assert result["source"]["source_url"] == "https://research.example/vendor-x-pricing"
+    assert result["quality"]["passed"] is True
