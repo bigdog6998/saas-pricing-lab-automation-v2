@@ -20723,6 +20723,32 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "cloud-pricing-tables-atlassian-5da64aa11599",
+      "title": "Cloud Pricing Tables | Atlassian",
+      "primary_keyword": "cloud pricing tables atlassian",
+      "category": "work-management",
+      "discovered_at": "2026-12-30T02:58:18.877258+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.atlassian.com/licensing/future-pricing/cloud/list/pricing-tables"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "price-reduction-aws-news-blog-4424142c9cdb",
+      "title": "Price Reduction | AWS News Blog",
+      "primary_keyword": "price reduction aws news blog",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-30T03:00:55.410442+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/blogs/aws/category/price-reduction/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
