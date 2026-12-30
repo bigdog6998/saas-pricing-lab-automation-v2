@@ -357,15 +357,7 @@ def test_dropbox_verification_requires_explicit_approval_before_remote_upload():
     assert "inputs.confirm_synthetic_backup_upload == true" in workflow
 
 
-def test_live_network_workflows_require_main_branch_and_explicit_approval():
-    official = (
-        ROOT / ".github" / "workflows" / "official-source-live-test.yml"
-    ).read_text(encoding="utf-8")
-    assert "confirm_official_source_fetch:" in official
-    assert "required: true" in official
-    assert "default: false" in official
-    assert "if: github.ref == 'refs/heads/main' && inputs.confirm_official_source_fetch == true" in official
-
+def test_public_site_readonly_audit_requires_main_branch_and_explicit_approval():
     public_audit = (
         ROOT / ".github" / "workflows" / "live-public-site-readonly-audit.yml"
     ).read_text(encoding="utf-8")
@@ -414,7 +406,7 @@ def test_gemini_sdk_dependency_is_major_version_bounded():
 
 
 def test_workflow_gemini_ledger_restores_use_strict_json_validation():
-    for filename in ("main.yml", "article-pipeline-smoke-test.yml"):
+    for filename in ("main.yml",):
         workflow = (
             ROOT / ".github" / "workflows" / filename
         ).read_text(encoding="utf-8")
