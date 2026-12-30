@@ -218,7 +218,7 @@ def test_quality_check_rejects_monthly_price_when_source_says_annual():
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
     )
     assert report["passed"] is False
-    assert any("Pricing details do not match" in error for error in report["errors"])
+    assert any("Price wording is not an exact verbatim match" in error for error in report["errors"])
 
 
 def test_quality_check_rejects_wrong_seat_basis_for_same_price():
@@ -228,7 +228,7 @@ def test_quality_check_rejects_wrong_seat_basis_for_same_price():
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
     )
     assert report["passed"] is False
-    assert any("Pricing details do not match" in error for error in report["errors"])
+    assert any("Price wording is not an exact verbatim match" in error for error in report["errors"])
 
 
 def test_quality_check_rejects_price_assigned_to_wrong_plan():
@@ -238,11 +238,11 @@ def test_quality_check_rejects_price_assigned_to_wrong_plan():
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
     )
     assert report["passed"] is False
-    assert any("Pricing details do not match" in error for error in report["errors"])
+    assert any("Price wording is not an exact verbatim match" in error for error in report["errors"])
 
 
 def test_quality_check_accepts_only_exact_matching_price_wording():
-    article = _article() + "\\n\\nPro plan: $20 per seat per month."
+    article = _article() + "\n\nPro plan: $20 per seat per month."
     source = "Pro plan: $20 per seat per month."
     report = lean.validate_lean_article(
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
@@ -251,7 +251,7 @@ def test_quality_check_accepts_only_exact_matching_price_wording():
 
 
 def test_quality_check_rejects_semantically_equivalent_price_wording():
-    article = _article() + "\\n\\nThe Pro plan costs $20 per user each month."
+    article = _article() + "\n\nThe Pro plan costs $20 per user each month."
     source = "Pro plan: $20 per seat per month."
     report = lean.validate_lean_article(
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
@@ -374,9 +374,9 @@ def test_generate_records_raw_model_output_and_token_usage(monkeypatch, tmp_path
 
 def test_quality_check_matches_verbatim_price_text_after_adjacent_plan_heading():
     article = _article() + (
-        "\\n\\nProfessional Plan\\nStarting at $19.99 per month when billed annually."
+        "\n\nProfessional Plan\nStarting at $19.99 per month when billed annually."
     )
-    source = "Professional Plan\\nStarting at $19.99 per month when billed annually."
+    source = "Professional Plan\nStarting at $19.99 per month when billed annually."
     report = lean.validate_lean_article(
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
     )
@@ -389,7 +389,7 @@ def test_quality_check_does_not_carry_unrelated_text_into_price_context():
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
     )
     assert report["passed"] is False
-    assert any("Pricing details do not match" in error for error in report["errors"])
+    assert any("Price wording is not an exact verbatim match" in error for error in report["errors"])
 
 
 TOPIC = {
@@ -467,7 +467,7 @@ def test_article_prompt_includes_deterministic_price_evidence_allowlist():
     assert "plan=professional" in prompt
     assert "period=monthly" in prompt
     assert "commitment=annual_commitment" in prompt
-    assert "Do not add any numeric price that is absent from this extracted list." in " ".join(prompt.split())
+    assert "Do not add any numeric price that is absent from the extracted list." in " ".join(prompt.split())
 
 
 def test_article_prompt_forbids_prices_when_source_has_no_extracted_price():
