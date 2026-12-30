@@ -282,7 +282,9 @@ def _price_claims(text: str) -> list[tuple]:
             r"\b(?:promo(?:tional)?|discount(?:ed)?|introductory|limited[- ]time|first month)\b",
             lowered,
         ) else "standard"
-        starting = bool(re.search(r"\b(?:starting\s+at|starts\s+at|starting\s+from)\b", lowered))
+        starting = bool(re.search(r"\b(?:starting\s+at|starts\s+at|starting\s+from)\b", lowered)) or (
+            len(matches) == 1 and bool(re.search(r"\bfrom\b", lowered))
+        )
         price_range = len(matches) > 1 or bool(re.search(r"(?:\bprice\s+range\b|\bfrom\b.*\bto\b|[–—])", lowered))
         for match in matches:
             currency = match.group("currency").upper()
