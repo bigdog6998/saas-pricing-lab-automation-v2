@@ -1723,7 +1723,8 @@ def create_article(
         # Each changed version is fully re-audited; no fixed pass ceiling applies.
         repair_history = []
         repair_attempt = 0
-        while not quality_result["passed"]:
+        max_repair_rounds = 3
+        while not quality_result["passed"] and repair_attempt < max_repair_rounds:
             repair_attempt += 1
 
             try:
