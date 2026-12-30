@@ -750,8 +750,7 @@ to rewrite, polish, or restructure unaffected content.
   citation. Otherwise use another relevant DIRECT fact or remove the misleading attribution. Never present paraphrase as a quote.
 - For every repaired pricing sentence, preserve the exact amount, currency,
   product/plan, billing period, seat basis, pricing basis, and qualifications
-  from the matching DIRECT evidence. If any part cannot be verified, omit the
-  price and use neutral wording or a relevant supported fact. Do not substitute
+  from the matching DIRECT evidence. If any part cannot be verified, replace the sentence only with another relevant DIRECT-supported fact; if none exists, remove the exact failed sentence. Do not substitute
   another plan's, period's, seat type's, region's, promotional, or add-on price.
 - Return only the compact JSON patch object specified below. Every patch must
   include finding_number and sentence_id copied from the same actionable finding.
