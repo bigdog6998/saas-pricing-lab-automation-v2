@@ -1522,9 +1522,107 @@ def research_official_source(
                 and distinct_independent_source_domain_count(source_records) >= research_policy["target_independent_domains"]
             ):
                 break
+        # If the search index supplied URLs but every one failed retrieval,
+        # run a second domain-targeted discovery pass that excludes the failed
+        # candidates. This is keyed to accepted evidence, not candidate count.
+        if not source_records and discovered_urls:
+            print(
+                "[SOURCE DISCOVERY FALLBACK] accepted=0 after first-pass URL fetches; "
+                "running a fresh vendor-targeted query pass."
+            )
+            try:
+                fallback_result = discover_official_source_urls(
+                    topic_id=topic_id,
+                    title=title,
+                    research_prompt=prompt,
+                    seed_urls=verified_seed_urls,
+                    approved_domains=normalized_domains,
+                    max_sources=MAX_RESEARCH_SOURCES,
+                    target_sources=research_policy["target_sources"],
+                    target_domains=research_policy["target_domains"],
+                    target_independent_domains=research_policy["target_independent_domains"],
+                    vendor_domains=normalized_vendor_domains,
+                    force_fallback=True,
+                    exclude_urls=discovered_urls,
+                )
+                fallback_urls = list(fallback_result)
+                fallback_report = getattr(fallback_result, "report", {})
+                discovery_report["attempts"].extend(
+                    fallback_report.get("attempts", [])
+                    if isinstance(fallback_report, dict) else []
+                )
+                discovery_report["candidate_records"].extend(
+                    fallback_report.get("candidate_records", [])
+                    if isinstance(fallback_report, dict) else []
+                )
+                discovery_report["candidate_count"] = (
+                    discovery_report.get("candidate_count", 0)
+                    + fallback_report.get("candidate_count", 0)
+                    if isinstance(fallback_report, dict) else discovery_report.get("candidate_count", 0)
+                )
+                discovery_report["fallback_used"] = True
+                discovery_report["fallback_after_zero_accepted"] = True
+                for candidate_url in fallback_urls:
+                    try:
+                        from .source_discovery import validate_discovered_source_url
+                        parsed_candidate = validate_discovered_source_url(candidate_url)
+                        candidate_domain = normalize_hostname(parsed_candidate.hostname)
+                        fetch_domains = sorted(set(fetch_domains) | {candidate_domain})
+                        canonical_candidate_url = canonical_source_url(candidate_url)
+                    except (TypeError, ValueError):
+                        fetch_failure_count += 1
+                        continue
+                    already_fetched_urls = {
+                        canonical_source_url(item["source_url"])
+                        for item in source_records
+                    }
+                    if (
+                        canonical_candidate_url in attempted_requested_urls
+                        or canonical_candidate_url in already_fetched_urls
+                    ):
+                        continue
+                    if len(attempted_requested_urls) >= MAX_RESEARCH_SOURCES:
+                        break
+                    discovery_candidate_count += 1
+                    candidate_outcome = fetch_candidate(candidate_url)
+                    candidate_id = hashlib.sha256(
+                        candidate_url.encode("utf-8", errors="replace")
+                    ).hexdigest()
+                    for candidate_record in discovery_report.get("candidate_records", []):
+                        if candidate_record.get("candidate_id") == candidate_id:
+                            candidate_record["fetch_outcome"] = candidate_outcome or "not_attempted"
+                            break
+                    if (
+                        len(source_records) >= research_policy["target_sources"]
+                        and distinct_source_domain_count(source_records) >= research_policy["target_domains"]
+                        and distinct_independent_source_domain_count(source_records) >= research_policy["target_independent_domains"]
+                    ):
+                        break
+            except (
+                EmergencyStopError,
+                GeminiBudgetExceeded,
+                GeminiAuthenticationError,
+                GeminiConfigurationError,
+                GeminiRunUnavailableError,
+                ArticleDeadlineExceeded,
+            ):
+                raise
+            except Exception as error:
+                reason = "".join(
+                    character for character in str(error)
+                    if character.isprintable()
+                )[:200]
+                discovery_report["fallback_after_zero_accepted_error"] = (
+                    f"{type(error).__name__}: {reason}"
+                )
+                print(
+                    "[SOURCE DISCOVERY FALLBACK] secondary query pass failed: "
+                    f"{type(error).__name__}: {reason}"
+                )
+
         for candidate_record in discovery_report.get("candidate_records", []):
             if (
-                candidate_record.get("outcome") == "selected"
+                candidate_record.get("outcome") in {"selected", "eligible"}
                 and "fetch_outcome" not in candidate_record
             ):
                 candidate_record["fetch_outcome"] = "not_attempted"
