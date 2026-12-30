@@ -123,6 +123,7 @@ KNOWN_VENDOR_PUBLISHER_DOMAINS = frozenset({
 })
 
 VENDOR_DOMAIN_BRAND_ALIASES = {
+    "openai.com": frozenset({"openai", "chatgpt"}),
     "newrelic.com": frozenset({"new relic", "newrelic"}),
     "airtable.com": frozenset({"airtable"}),
     "notion.com": frozenset({"notion"}),
