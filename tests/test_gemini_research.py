@@ -204,6 +204,8 @@ def test_readiness_recovery_uses_strict_plain_text_protocol(monkeypatch):
     )
 
     assert "Decision: READY" in result
+    assert "\\n" not in result
+    assert "\nDecision: READY\n" in result
     assert "Core questions covered: What plans and prices are documented?" in result
     assert "Critical gaps: Independent market comparison is not covered." in result
     assert "Return exactly one JSON object" in fake_client.received_prompt

@@ -568,6 +568,10 @@ def discover_official_source_urls(
     exclude_urls: list = None,
 ) -> list:
     """Return seeds plus grounded candidates with bounded retry and diagnostics."""
+    # Provider failures are scoped to one topic discovery, not the whole Python
+    # process. A blocked engine should be skipped for later queries on this
+    # topic, but must be retried for a different topic with a fresh query.
+    _SEARCH_PROVIDER_FAILURES.clear()
     if not isinstance(seed_urls, list):
         raise ValueError("Seed source URLs must be supplied as a list.")
     if vendor_domains is None:
