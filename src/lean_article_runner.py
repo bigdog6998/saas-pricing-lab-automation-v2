@@ -138,7 +138,7 @@ def run_article_batch(
                     json.dumps(
                         {"stage": "batch_attempt", "status": "failed", **failure},
                         ensure_ascii=False,
-                    ) + "\\n"
+                    ) + "\n"
                 )
             consecutive_failures += 1
             if consecutive_failures >= max_consecutive_failures:
