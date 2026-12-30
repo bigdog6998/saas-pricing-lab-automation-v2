@@ -187,6 +187,7 @@ def generate_verified_article(
         existing_articles=existing_articles,
         topic=topic,
         approved_domains=approved_domains,
+        vendor_domain=_vendor_domain,
         api_key=api_key,
     )
     article = result.get("article")
