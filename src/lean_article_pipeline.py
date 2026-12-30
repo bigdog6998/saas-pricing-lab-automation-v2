@@ -373,7 +373,7 @@ def _price_claims(text: str) -> list[tuple]:
     r"(?:USD|EUR|GBP|CAD|AUD|NZD|[$€£])\s*"
     r"\d[\d,]*(?:\.\d{1,2})?"
     r"(?:\s*(?:/\s*(?:mo|month|yr|year|wk|week)|per\s+"
-    r"(?:month|year|week|user|seat|member|license|account|workspace)))?"
+    r"(?:month|year|week|user|seat|member|license|account|workspace)))*"
     r"(?:\s*,?\s*(?:billed|when billed|if billed)\s+"
     r"(?:annually|yearly|monthly))?",
     re.IGNORECASE,
