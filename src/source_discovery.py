@@ -716,7 +716,6 @@ def discover_official_source_urls(
             "model": "multi-search-engine-html",
             "search_providers": provider_diagnostics,
             "diagnostic_code": (
-            "diagnostic_code": (
                 f"{label}_results_found" if pass_candidates
                 else f"{label}_no_results"
             ),
