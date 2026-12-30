@@ -20518,6 +20518,45 @@
         "https://docs.stripe.com/billing"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "statement-billing-vs-invoice-billing-what-s-the-difference-660fccba6f15",
+      "title": "Statement Billing vs Invoice Billing: What’s the Difference",
+      "primary_keyword": "statement billing vs invoice billing what s the difference",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-30T00:48:58.225079+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.pandadoc.com/blog/invoice-billing-vs-statement-billing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "got-upgraded-to-annual-billing-cycle-webflow-won-t-refund-me-c291c3aba14c",
+      "title": "Got upgraded to annual billing cycle, Webflow won't refund me",
+      "primary_keyword": "got upgraded to annual billing cycle webflow won t refund me",
+      "category": "design-content",
+      "discovered_at": "2026-12-30T00:50:12.369662+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.webflow.com/ask-answer/post/got-upgraded-to-annual-billing-cycle-webflow-won-t-refund-me-FxBMy6vzSc0B6SW"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "client-billing-from-annual-to-monthly-community-webflow-com-57b9aa950722",
+      "title": "Client billing from annual to monthly - community.webflow.com",
+      "primary_keyword": "client billing from annual to monthly community webflow com",
+      "category": "design-content",
+      "discovered_at": "2026-12-30T00:50:12.369662+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.webflow.com/ask-answer/post/client-billing-from-annual-to-monthly-tJnkaOqQjIAyaot"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
