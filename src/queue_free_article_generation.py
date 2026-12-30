@@ -152,79 +152,55 @@ def generate_verified_article(
     progress_path=None,
     word_target: int = 2200,
 ) -> dict:
-    """Generate a topic, then run it through the complete existing article pipeline.
+    """Run the simple three-part path: research one source, write, return for posting.
 
-    The returned article is accepted only when every existing quality gate
-    passes. The pipeline stores its own local checkpoint; no WordPress write
-    or scheduling action is performed here.
+    The posting stage is deliberately separate. This function never writes to
+    WordPress, schedules, or publishes anything.
     """
-    topic, approved_domains, vendor_domain = generate_fresh_topic(
+    from . import lean_article_pipeline
+
+    topic, approved_domains, _vendor_domain = generate_fresh_topic(
         existing_titles=existing_titles,
         seed_context=seed_context,
         api_key=api_key,
     )
-
-    from .article_pipeline import create_article
-
-    kwargs = {
-        "topic_id": _stable_topic_id(topic["title"]),
-        "title": topic["title"].strip(),
-        "research_prompt": topic["research_prompt"].strip(),
-        "source_url": topic["source_url"].strip(),
-        "approved_domains": approved_domains,
-        "primary_keyword": topic["primary_keyword"].strip(),
-        "word_target": word_target,
-        "vendor_domains": [vendor_domain] if vendor_domain else [],
-    }
-    if progress_path is not None:
-        kwargs["progress_path"] = progress_path
-
-    result = create_article(**kwargs)
-    if not isinstance(result, dict):
-        raise ValueError("The full article pipeline returned an invalid result.")
+    result = lean_article_pipeline.generate_one_article(
+        seed_context=seed_context,
+        existing_titles=existing_titles,
+        existing_articles=existing_articles,
+        topic=topic,
+        approved_domains=approved_domains,
+        api_key=api_key,
+    )
+    article = result.get("article")
     quality = result.get("quality")
-    article_record = result.get("article")
-    article_text = article_record.get("article") if isinstance(article_record, dict) else None
+    source = result.get("source", {})
+    if not isinstance(article, str) or not article.strip():
+        raise ValueError("The writer returned no article.")
     if not isinstance(quality, dict) or quality.get("passed") is not True:
-        raise ValueError("The full evidence-led article pipeline did not approve this article.")
-    if not isinstance(article_text, str) or not article_text.strip():
-        raise ValueError("The full article pipeline returned no article text.")
+        raise ValueError("The writer's article did not pass the factual quality checks.")
+    if not isinstance(source, dict) or not source.get("source_url"):
+        raise ValueError("Research did not return a verified source.")
 
-    batch_corpus = []
-    for index, record in enumerate(existing_articles or [], start=1):
-        if not isinstance(record, dict):
-            continue
-        prior_text = record.get("article") or record.get("content")
-        if not isinstance(prior_text, str) or not prior_text.strip():
-            continue
-        prior_id = record.get("topic_id") or record.get("article_id") or f"batch-item-{index}"
-        batch_corpus.append({"topic_id": str(prior_id), "article": prior_text})
-    batch_duplicates = find_duplicate_articles(article_text, batch_corpus)
-    if batch_duplicates:
-        raise ValueError(
-            "Generated article duplicates existing batch content: "
-            + ", ".join(batch_duplicates[:10])
-        )
-
-    research = result.get("research") if isinstance(result.get("research"), dict) else {}
     return {
-        "topic": {
-            **topic,
-            "title": result.get("title", topic["title"]),
-        },
-        "article": article_text,
+        "topic": topic,
+        "article": article,
         "quality": quality,
-        "research": research,
+        "research": {
+            "source_urls": [source["source_url"]],
+            "sources": [source],
+            "source_count": 1,
+        },
         "source": {
-            "source_urls": research.get("source_urls", []),
-            "source_count": len(research.get("sources", [])),
+            "source_urls": [source["source_url"]],
+            "source_count": 1,
         },
         "models": {
             "topic": FLASH_LITE_MODEL,
-            "research": research.get("model_config", {}),
-            "writer": article_record.get("model") if isinstance(article_record, dict) else None,
+            "writer": result.get("models", {}).get("article"),
         },
         "published": False,
         "wordpress_written": False,
-        "pipeline": "full_evidence_led_article_pipeline",
+        "pipeline": "simple_research_write_post",
     }
+}
