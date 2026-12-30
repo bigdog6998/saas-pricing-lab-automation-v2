@@ -57,7 +57,12 @@ class DiscoveryResult(list):
 
 
 class _SearchResultParser(HTMLParser):
-    """Extract direct publisher links from a search engine results page."""
+    """Extract candidate links from common Google/Bing/Yahoo/Ask/DDG markup."""
+
+    RESULT_CLASS_TOKENS = {
+        "result__a", "b_algo", "ac-algo", "algo", "dd-algo",
+        "web-result", "result-link", "algo-sr",
+    }
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -67,77 +72,133 @@ class _SearchResultParser(HTMLParser):
         if tag.lower() != "a":
             return
         values = dict(attrs)
-        classes = str(values.get("class", "")).split()
+        classes = set(str(values.get("class", "")).split())
         href = values.get("href")
-        if href and "result__a" in classes:
+        if href and classes.intersection(self.RESULT_CLASS_TOKENS):
             self.urls.append(href)
 
 
-def _search_engine_urls(query, limit=12):
-    """Retrieve real publisher URLs from DuckDuckGo's HTML search endpoint.
+_SEARCH_ENGINE_ENDPOINTS = (
+    ("duckduckgo", "https://html.duckduckgo.com/html/", "q",
+     {"html.duckduckgo.com", "duckduckgo.com"}),
+    ("google", "https://www.google.com/search", "q",
+     {"www.google.com", "google.com"}),
+    ("bing", "https://www.bing.com/search", "q",
+     {"www.bing.com", "bing.com"}),
+    ("yahoo", "https://search.yahoo.com/search", "p",
+     {"search.yahoo.com", "yahoo.com"}),
+    ("ask", "https://www.ask.com/web", "q",
+     {"www.ask.com", "ask.com"}),
+)
 
-    This is a search-results source, not an LLM URL-generation step. The
-    search host is fixed, TLS-verified, DNS-pinned, and redirects are limited
-    to DuckDuckGo hosts. Every extracted publisher URL is independently
-    checked by the existing HTTPS/SSRF validator before it is returned.
+
+def _search_engine_urls(query, limit=12):
+    """Query multiple independent search engines and return safe URL candidates.
+
+    Providers are attempted independently. A block, timeout, or markup change
+    on one engine never prevents trying the others. Search snippets are not
+    treated as evidence; publisher pages must still be fetched and audited.
     """
     from urllib.request import ProxyHandler, Request, build_opener
     from .run_deadline import remaining_timeout_seconds
 
-    search_url = "https://html.duckduckgo.com/html/?" + urlencode({"q": query})
-    request = Request(
-        search_url,
-        headers={
-            "User-Agent": (
-                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-            ),
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            "Accept-Language": "en-US,en;q=0.9",
-        },
-    )
-    opener = build_opener(
-        ProxyHandler({}),
-        PinnedHTTPSHandler(context=ssl.create_default_context()),
-        ApprovedRedirectHandler({"html.duckduckgo.com", "duckduckgo.com"}),
-    )
-    with opener.open(request, timeout=remaining_timeout_seconds(12)) as response:
-        body = response.read(2 * 1024 * 1024 + 1)
-    if len(body) > 2 * 1024 * 1024:
-        raise ValueError("Search results page exceeded the 2 MiB safety limit.")
-
-    parser = _SearchResultParser()
-    parser.feed(body.decode("utf-8", errors="replace"))
-    parser.close()
-
     results = []
     seen = set()
-    for href in parser.urls:
-        candidate = href
-        if candidate.startswith("//"):
-            candidate = "https:" + candidate
-        try:
-            parsed_link = urlparse(candidate)
-            link_host = parsed_link.hostname
-        except ValueError:
-            continue
-        if link_host in {"duckduckgo.com", "www.duckduckgo.com"}:
-            params = parse_qs(parsed_link.query, keep_blank_values=True)
-            targets = params.get("uddg", [])
-            if len(targets) != 1:
-                continue
-            candidate = targets[0]
-        try:
-            parsed = validate_discovered_source_url(candidate)
-        except (TypeError, ValueError):
-            continue
-        canonical = _canonical_url(candidate)
-        if canonical not in seen:
-            seen.add(canonical)
-            results.append(parsed._replace(query="", fragment="").geturl())
+    errors = []
+    for provider, endpoint, query_key, allowed_hosts in _SEARCH_ENGINE_ENDPOINTS:
         if len(results) >= limit:
             break
+        search_url = endpoint + "?" + urlencode({query_key: query, "count": min(limit, 20)})
+        request = Request(
+            search_url,
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+                ),
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "en-US,en;q=0.9",
+            },
+        )
+        try:
+            opener = build_opener(
+                ProxyHandler({}),
+                PinnedHTTPSHandler(context=ssl.create_default_context()),
+                ApprovedRedirectHandler(allowed_hosts),
+            )
+            with opener.open(request, timeout=remaining_timeout_seconds(8)) as response:
+                body = response.read(2 * 1024 * 1024 + 1)
+            if len(body) > 2 * 1024 * 1024:
+                raise ValueError("Search results page exceeded the 2 MiB safety limit.")
+
+            parser = _SearchResultParser()
+            parser.feed(body.decode("utf-8", errors="replace"))
+            parser.close()
+            provider_count = 0
+            for href in parser.urls:
+                candidate = href
+                if candidate.startswith("//"):
+                    candidate = "https:" + candidate
+                try:
+                    parsed_link = urlparse(candidate)
+                    link_host = (parsed_link.hostname or "").lower().rstrip(".")
+                except ValueError:
+                    continue
+
+                # Unwrap only known search-engine redirect formats.
+                if provider == "duckduckgo" and link_host.endswith("duckduckgo.com"):
+                    targets = parse_qs(parsed_link.query, keep_blank_values=True).get("uddg", [])
+                    if len(targets) != 1:
+                        continue
+                    candidate = targets[0]
+                elif provider == "google" and link_host in {"google.com", "www.google.com"}:
+                    targets = parse_qs(parsed_link.query, keep_blank_values=True).get("url", [])
+                    if len(targets) == 1:
+                        candidate = targets[0]
+                    elif not parsed_link.path.startswith("/url"):
+                        continue
+                elif provider == "bing" and link_host.endswith("bing.com"):
+                    targets = parse_qs(parsed_link.query, keep_blank_values=True).get("url", [])
+                    if len(targets) == 1:
+                        candidate = targets[0]
+                    else:
+                        continue
+                elif provider == "yahoo" and link_host.endswith("yahoo.com"):
+                    targets = parse_qs(parsed_link.query, keep_blank_values=True).get("RU", [])
+                    if len(targets) == 1:
+                        candidate = targets[0]
+                    else:
+                        continue
+                elif provider == "ask" and link_host.endswith("ask.com"):
+                    continue
+
+                try:
+                    parsed = validate_discovered_source_url(candidate)
+                except (TypeError, ValueError):
+                    continue
+                canonical = _canonical_url(candidate)
+                if canonical not in seen:
+                    seen.add(canonical)
+                    results.append(parsed._replace(query="", fragment="").geturl())
+                    provider_count += 1
+                if len(results) >= limit:
+                    break
+            print(
+                f"[SOURCE SEARCH] provider={provider} candidates={provider_count}"
+            )
+        except Exception as error:
+            reason = "".join(ch for ch in str(error) if ch.isprintable())[:160]
+            errors.append(f"{provider}:{type(error).__name__}:{reason}")
+            print(
+                f"[SOURCE SEARCH] provider={provider} unavailable; "
+                f"continuing with next engine ({type(error).__name__})."
+            )
+
+    _search_engine_urls.last_errors = errors
     return results
+
+
+_search_engine_urls.last_errors = []
 
 
 def validate_discovered_source_url(url):
