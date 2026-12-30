@@ -371,7 +371,7 @@ def _apply_repair_patches(
             if supplied_sentence_id:
                 article_items = article_sentences(article)
                 sentence_id_match = re.fullmatch(
-                    r"sentence-(\\d{5})-([0-9a-f]{12})",
+                    r"sentence-(\d{5})-([0-9a-f]{12})",
                     supplied_sentence_id,
                 )
                 if not sentence_id_match:
