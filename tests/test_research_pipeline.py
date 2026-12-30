@@ -3150,6 +3150,7 @@ def test_source_quality_rejects_unrelated_vendor_pricing_page_contamination():
     problem = research_pipeline.source_content_quality_problem(
         content,
         "https://stripe.com/billing",
+        ["stripe.com"],
     )
     assert problem is not None
     assert "unrelated vendor pricing page" in problem
@@ -3163,4 +3164,5 @@ def test_source_quality_allows_normal_external_pricing_links():
     assert research_pipeline.source_content_quality_problem(
         content,
         "https://stripe.com/billing",
+        ["stripe.com"],
     ) is None
