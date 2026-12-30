@@ -721,7 +721,7 @@ def validate_research_readiness(research_text: str) -> dict:
     # fence. Remove only an outer fence; keep all inner Markdown untouched.
     research_text = research_text.strip()
     fenced = re.fullmatch(
-        r"```(?:markdown|md|text)?\\s*\\n([\\s\\S]*?)\\n```",
+        r"```(?:markdown|md|text)?\s*\n([\s\S]*?)\n```",
         research_text,
         flags=re.IGNORECASE,
     )
