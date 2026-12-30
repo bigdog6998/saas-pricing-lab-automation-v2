@@ -396,19 +396,16 @@ def _apply_repair_patches(
                 # "[source link]". Resolve that placeholder back to the URL
                 # in the original article while preserving exact offsets.
                 pattern_parts = []
-                cursor = 0
-                for link_match in re.finditer(r"\[source link\]", span_text, re.IGNORECASE):
-                    plain = span_text[cursor:link_match.start()]
-                    if plain:
-                        pattern_parts.append(re.sub(r"\s+", lambda _: r"\s+", re.escape(plain)))
-                    pattern_parts.append(r"https?://[^\s)\]]+")
-                    cursor = link_match.end()
-                tail = span_text[cursor:]
-                if tail:
-                    pattern_parts.append(re.sub(r"\s+", lambda _: r"\s+", re.escape(tail)))
+                for chunk in re.split(r"(\\[source link\\])", span_text, flags=re.IGNORECASE):
+                    if not chunk:
+                        continue
+                    if chunk.casefold() == "[source link]":
+                        pattern_parts.append(r"https?://[^\\s)\\]]+")
+                    else:
+                        pattern_parts.extend(re.escape(piece) for piece in chunk.split())
                 if not pattern_parts:
-                    pattern_parts.append(re.sub(r"\s+", lambda _: r"\s+", re.escape(span_text)))
-                span_pattern = re.compile("".join(pattern_parts), re.IGNORECASE)
+                    raise ValueError("Repair patch sentence ID resolves to empty article text.")
+                span_pattern = re.compile(r"\\s+".join(pattern_parts), re.IGNORECASE)
                 positions = [
                     (match.start(), match.end())
                     for match in span_pattern.finditer(article)
