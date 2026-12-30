@@ -36,8 +36,13 @@ from .approved_sources import (
 )
 
 
-DISCOVERY_POLICY_VERSION = 7
+DISCOVERY_POLICY_VERSION = 8
 MAX_DISCOVERY_CANDIDATES = 40
+# Search providers that return no usable candidates or a network/access error
+# twice in one process are skipped for the remainder of that run. This avoids
+# repeating the same blocked request for every research sub-query.
+_SEARCH_PROVIDER_FAILURES = {}
+_SEARCH_PROVIDER_FAILURE_LIMIT = 2
 MAX_DISCOVERY_ATTEMPTS = 5
 MAX_DISCOVERY_PROVENANCE_RECORDS = MAX_DISCOVERY_CANDIDATES * MAX_DISCOVERY_ATTEMPTS
 BLOCKED_DISCOVERY_HOSTS = {
@@ -120,6 +125,9 @@ def _search_engine_urls(query, limit=12):
     for provider, endpoint, query_key, allowed_hosts in _SEARCH_ENGINE_ENDPOINTS:
         if len(results) >= limit:
             break
+        if _SEARCH_PROVIDER_FAILURES.get(provider, 0) >= _SEARCH_PROVIDER_FAILURE_LIMIT:
+            print(f"[SOURCE SEARCH] provider={provider} skipped=circuit_open")
+            continue
         search_url = endpoint + "?" + urlencode({query_key: query, "count": min(limit, 20)})
         request = Request(
             search_url,
@@ -138,7 +146,7 @@ def _search_engine_urls(query, limit=12):
                 PinnedHTTPSHandler(context=ssl.create_default_context()),
                 ApprovedRedirectHandler(allowed_hosts),
             )
-            with opener.open(request, timeout=remaining_timeout_seconds(4)) as response:
+            with opener.open(request, timeout=remaining_timeout_seconds(2)) as response:
                 body = response.read(2 * 1024 * 1024 + 1)
             if len(body) > 2 * 1024 * 1024:
                 raise ValueError("Search results page exceeded the 2 MiB safety limit.")
@@ -202,12 +210,21 @@ def _search_engine_urls(query, limit=12):
                 "status": "success",
                 "candidate_count": provider_count,
             })
+            if provider_count == 0:
+                _SEARCH_PROVIDER_FAILURES[provider] = (
+                    _SEARCH_PROVIDER_FAILURES.get(provider, 0) + 1
+                )
+            else:
+                _SEARCH_PROVIDER_FAILURES.pop(provider, None)
             print(
                 f"[SOURCE SEARCH] provider={provider} candidates={provider_count}"
             )
         except Exception as error:
             reason = "".join(ch for ch in str(error) if ch.isprintable())[:160]
             errors.append(f"{provider}:{type(error).__name__}:{reason}")
+            _SEARCH_PROVIDER_FAILURES[provider] = (
+                _SEARCH_PROVIDER_FAILURES.get(provider, 0) + 1
+            )
             provider_results.append({
                 "provider": provider,
                 "status": "unavailable",
