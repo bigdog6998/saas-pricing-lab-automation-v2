@@ -331,8 +331,10 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert retry_settings[0]["allow_fallback"] is False
     assert "BOUNDED SECOND-PASS REPAIR WRITER — TARGETED REPAIR, NOT A FULL-ARTICLE REWRITE" in prompts[0]
     assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
-    assert "FACTUAL-REPLACEMENT-FIRST RULE" in prompts[0]
+    assert "SAFE-REPLACEMENT RULE" in prompts[0]
     assert "relevant DIRECT factual" in prompts[0]
+    assert "exact amount, currency, product and plan, billing period" in prompts[0]
+    assert "remove the exact failed sentence" in prompts[0]
     assert "do not use generic advice, connective" in prompts[0].lower()
     assert "Replacement candidate:' hint" in prompts[0]
     assert "downstream independent evidence audit and fact-checker" in prompts[0]
