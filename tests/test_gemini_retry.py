@@ -1,3 +1,4 @@
+import json
 import socket
 
 import pytest
@@ -597,3 +598,39 @@ def test_gemini_usage_ledger_storage_error_is_a_global_budget_stop(monkeypatch, 
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(blocker / "ledger.json"))
     with pytest.raises(GeminiBudgetExceeded, match="storage is unavailable"):
         reserve_gemini_request("test-model", "test prompt")
+
+
+def test_queue_free_mode_captures_bounded_output_from_all_gemini_stages(monkeypatch, tmp_path):
+    from src.gemini_retry import generate_content_with_fallback
+
+    debug_path = tmp_path / "queue-free-debug.jsonl"
+    monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(debug_path))
+    raw_output = "generated-content-" * 2000
+
+    class FakeModels:
+        def generate_content(self, model, contents, config=None):
+            usage = type("Usage", (), {
+                "prompt_token_count": 100,
+                "candidates_token_count": 200,
+                "total_token_count": 300,
+            })()
+            return type("Response", (), {
+                "text": raw_output,
+                "usage_metadata": usage,
+            })()
+
+    class FakeClient:
+        models = FakeModels()
+
+    generate_content_with_fallback(
+        FakeClient(), "prompt", "primary-model", "fallback-model",
+        sleep=lambda delay: None,
+    )
+
+    record = json.loads(debug_path.read_text(encoding="utf-8").splitlines()[0])
+    assert record["stage"] == "gemini_api_call"
+    assert record["response_chars"] == len(raw_output)
+    assert len(record["raw_output"]) == 20000
+    assert record["raw_output_truncated"] is True
+    assert record["usage"]["prompt_tokens"] == 100
+    assert record["usage"]["output_tokens"] == 200
