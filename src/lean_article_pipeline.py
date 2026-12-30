@@ -254,13 +254,38 @@ _PRICE_PLAN_NAMES = (
 
 
 def _price_claims(text: str) -> list[tuple]:
-    """Extract price and its nearby plan, billing, and qualification context."""
+    """Extract price context, including an immediately preceding plan/billing label.
+
+    HTML extraction preserves table and block boundaries, but some publishers
+    render a plan heading or annual-billing label as a separate adjacent block.
+    Carry only a narrowly recognized label into the next price row; never carry
+    arbitrary page text across rows.
+    """
     claims = []
+    previous_context = ""
     for line in text.splitlines():
+        stripped = line.strip()
         matches = list(_PRICE_PATTERN.finditer(line))
         if not matches:
+            normalized = re.sub(r"\s+", " ", stripped.casefold()).strip(" :|-")
+            plan_label = re.fullmatch(
+                r"(free|starter|basic|standard|pro|professional|plus|premium|"
+                r"business|enterprise|team|growth|scale|advanced|ultimate|"
+                r"essential|core)(?:\s+(?:plan|tier))?",
+                normalized,
+            )
+            billing_label = re.fullmatch(
+                r"(?:billed|billing|paid|payment)\s+annually|annual billing|"
+                r"annual commitment|monthly billing",
+                normalized,
+            )
+            previous_context = stripped if (
+                len(stripped) <= 100 and (plan_label or billing_label)
+            ) else ""
             continue
-        lowered = line.casefold()
+        context_line = " ".join(part for part in (previous_context, line) if part)
+        previous_context = ""
+        lowered = context_line.casefold()
         if re.search(r"\b(?:per\s+month|each\s+month|monthly|/\s*(?:mo|month))\b", lowered):
             period = "monthly"
         elif re.search(r"\b(?:per\s+year|each\s+year|yearly|annually|annual|per\s+annum|/\s*(?:yr|year))\b", lowered):
