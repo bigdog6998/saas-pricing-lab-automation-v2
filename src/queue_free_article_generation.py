@@ -140,8 +140,20 @@ def generate_fresh_topic(
         target_independent_domains=0,
         vendor_domains=[vendor_domain] if vendor_domain else [],
     )
+    # When the vendor's own domain is known, prefer its primary pricing
+    # page for exact plan and billing claims. Keep all other grounded candidates
+    # in reserve order so an independent publisher remains a valid fallback.
+    ordered_candidates = list(candidates)
+    if vendor_domain:
+        ordered_candidates.sort(
+            key=lambda url: (
+                registrable_domain(
+                    validate_discovered_source_url(url).hostname
+                ) != vendor_domain
+            )
+        )
     selected_url = next(
-        (url for url in candidates if validate_discovered_source_url(url)),
+        (url for url in ordered_candidates if validate_discovered_source_url(url)),
         None,
     )
     if not selected_url:
