@@ -9,7 +9,7 @@ SHARED QUOTATION-INTEGRITY CONTRACT — ALL PIPELINE STAGES:
    and every pricing statement that was already present and may need repair.
 3. Finished article prose must not retain direct quotations or blockquotes,
    even when the original wording is source-accurate. For each original quote,
-   locate its matching validated source and matching DIRECT ledger entry to
+   locate its matching validated official source and matching DIRECT ledger entry to
    verify the underlying factual meaning. Any source wording used for internal
    quote verification must match the fetched source exactly, apart from
    whitespace-only formatting differences.
