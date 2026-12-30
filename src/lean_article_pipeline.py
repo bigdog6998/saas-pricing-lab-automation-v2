@@ -139,7 +139,7 @@ def _format_price_evidence(source_text: str) -> str:
             f"range={'yes' if price_range else 'no'}",
         ]
         lines.append(f"- {currency} {amount}; " + "; ".join(qualifiers))
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def build_article_prompt(topic: dict, source_url: str, source_content: str) -> str:
