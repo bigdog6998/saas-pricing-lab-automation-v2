@@ -3054,6 +3054,8 @@ def test_pricing_only_source_review_is_allowed_to_reach_writer_but_other_reviews
 
     pricing_review = {
         "status": "review",
+        "source_count": 2,
+        "minimum_source_count": 1,
         "prompt_injection": {"detected": False},
         "distinct_domain_count": 2,
         "minimum_domain_count": 2,
