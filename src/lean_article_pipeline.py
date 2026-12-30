@@ -271,7 +271,7 @@ def _price_claims(text: str) -> list[tuple]:
             plan_label = re.fullmatch(
                 r"(free|starter|basic|standard|pro|professional|plus|premium|"
                 r"business|enterprise|team|growth|scale|advanced|ultimate|"
-                r"essential|core)(?:\\s+(?:plan|tier))?",
+                r"essential|core)(?:\s+(?:plan|tier))?",
                 normalized,
             )
             billing_label = re.fullmatch(
