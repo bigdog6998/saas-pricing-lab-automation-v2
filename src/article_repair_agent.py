@@ -390,10 +390,22 @@ def _apply_repair_patches(
                 # whitespace while retaining the original article offsets.
                 # The stable sentence ID determines which repeated occurrence
                 # is intended; the regex must still resolve to one exact span.
-                pieces = [re.escape(piece) for piece in span_text.split()]
-                if not pieces:
+                if not span_text.strip():
                     raise ValueError("Repair patch sentence ID resolves to empty article text.")
-                span_pattern = re.compile(r"\s+".join(pieces))
+                # Evidence sentence splitting replaces literal URLs with
+                # "[source link]". Resolve that placeholder back to the URL
+                # in the original article while preserving exact offsets.
+                pattern_parts = []
+                for chunk in re.split(r"(\[source link\])", span_text, flags=re.IGNORECASE):
+                    if not chunk:
+                        continue
+                    if chunk.casefold() == "[source link]":
+                        pattern_parts.append(r"https?://[^\s)\]]+")
+                    else:
+                        pattern_parts.extend(re.escape(piece) for piece in chunk.split())
+                if not pattern_parts:
+                    raise ValueError("Repair patch sentence ID resolves to empty article text.")
+                span_pattern = re.compile(r"\s+".join(pattern_parts), re.IGNORECASE)
                 positions = [
                     (match.start(), match.end())
                     for match in span_pattern.finditer(article)

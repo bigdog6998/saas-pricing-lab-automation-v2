@@ -3109,3 +3109,60 @@ Critical gaps: Independent corroboration is not available.
     result = research_pipeline.validate_research_readiness(brief)
     assert result["decision"] == "READY"
     assert "Current plan pricing" in result["core_questions_covered"]
+
+
+def test_research_readiness_holds_when_requested_pricing_details_remain_critical_gaps():
+    brief = """## Research Readiness
+Decision: READY
+Core questions covered: Subscription purchasing options and usage-based billing.
+Critical gaps: Exact transaction fees and specific pricing tiers are not stated.
+"""
+    with pytest.raises(ValueError, match="requested pricing details remain critical gaps"):
+        research_pipeline.validate_research_readiness(
+            brief,
+            title="Stripe Billing exact pricing tiers and transaction fees",
+            prompt="Verify exact transaction fees, pricing tiers, and monthly costs.",
+        )
+
+
+def test_research_readiness_allows_gaps_outside_a_narrowed_topic_scope():
+    brief = """## Research Readiness
+Decision: READY
+Core questions covered: Subscription pricing options and billing basis.
+Critical gaps: Geographic tax exclusions and independent corroboration are not available.
+"""
+    result = research_pipeline.validate_research_readiness(
+        brief,
+        title="Subscription pricing options",
+        prompt="Explain the available subscription pricing options.",
+    )
+    assert result["decision"] == "READY"
+
+
+def test_source_quality_rejects_unrelated_vendor_pricing_page_contamination():
+    content = """Stripe Billing | Recurring Payments & Subscription Solutions
+    Monetize faster with Stripe Billing.
+    queried.com/pricing
+    Queried Products Pricing Contact
+    Starter Professional Enterprise
+    Queried billing plans and Queried pricing details.
+    """
+    problem = research_pipeline.source_content_quality_problem(
+        content,
+        "https://stripe.com/billing",
+        ["stripe.com"],
+    )
+    assert problem is not None
+    assert "unrelated vendor pricing page" in problem
+
+
+def test_source_quality_allows_normal_external_pricing_links():
+    content = """Stripe Billing
+    Manage subscription billing and pricing with Stripe.
+    See partner documentation at https://example.com/pricing for details.
+    """
+    assert research_pipeline.source_content_quality_problem(
+        content,
+        "https://stripe.com/billing",
+        ["stripe.com"],
+    ) is None

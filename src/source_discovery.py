@@ -150,9 +150,23 @@ def _search_engine_urls(query, limit=12):
                 body = response.read(2 * 1024 * 1024 + 1)
             if len(body) > 2 * 1024 * 1024:
                 raise ValueError("Search results page exceeded the 2 MiB safety limit.")
+            decoded_body = body.decode("utf-8", errors="replace")
+            lowered_body = decoded_body.casefold()
+            access_challenge_markers = (
+                "verify you are human",
+                "unusual traffic",
+                "automated queries",
+                "complete the captcha",
+                "access denied",
+                "request blocked",
+                "robot check",
+                "security challenge",
+            )
+            if any(marker in lowered_body for marker in access_challenge_markers):
+                raise ValueError("Search provider returned an access-challenge page.")
 
             parser = _SearchResultParser()
-            parser.feed(body.decode("utf-8", errors="replace"))
+            parser.feed(decoded_body)
             parser.close()
             provider_count = 0
             for href in parser.urls:
@@ -210,12 +224,10 @@ def _search_engine_urls(query, limit=12):
                 "status": "success",
                 "candidate_count": provider_count,
             })
-            if provider_count == 0:
-                _SEARCH_PROVIDER_FAILURES[provider] = (
-                    _SEARCH_PROVIDER_FAILURES.get(provider, 0) + 1
-                )
-            else:
-                _SEARCH_PROVIDER_FAILURES.pop(provider, None)
+            # A reachable search engine returning zero matching links is
+            # not a provider outage. Only transport/access errors should open
+            # the per-topic circuit breaker.
+            _SEARCH_PROVIDER_FAILURES.pop(provider, None)
             print(
                 f"[SOURCE SEARCH] provider={provider} candidates={provider_count}"
             )

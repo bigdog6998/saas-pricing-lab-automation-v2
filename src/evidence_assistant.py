@@ -266,10 +266,30 @@ def _audit_batch_with_bounded_split(
             and not isinstance(result.get(key, 0), bool)
             and result.get(key, 0) >= 0
         )
-        if coverage_errors and coverage_retry < 1:
+        missing_only = (
+            result.get("coverage_missing_count", 0) > 0
+            and result.get("coverage_unexpected_count", 0) == 0
+        )
+        if missing_only and len(sentences) > 1:
+            midpoint = len(sentences) // 2
             print(
                 "Evidence review sentence coverage did not match its input batch. "
-                "Retrying that batch once against the original canonical sentence list."
+                "Splitting the batch to isolate the affected sentence(s)."
+            )
+            results = []
+            for smaller_batch in (sentences[:midpoint], sentences[midpoint:]):
+                results.extend(_audit_batch_with_bounded_split(
+                    smaller_batch,
+                    research_record,
+                    preflight_report=preflight_report,
+                    split_depth=split_depth + 1,
+                    audit_stage=audit_stage,
+                ))
+            return results
+        if coverage_errors and coverage_retry < 1:
+            print(
+                "Evidence review still missed a single-sentence batch. "
+                "Retrying that sentence once."
             )
             retry = _audit_article_claims_single_batch(
                 article, research_record, preflight_report=preflight_report,
@@ -287,6 +307,13 @@ def _audit_batch_with_bounded_split(
                 and retry.get(key, 0) >= 0
             )
             if retry_coverage_errors < coverage_errors:
+                return [retry]
+            if retry.get("coverage_missing_count", 0) > 0:
+                retry["errors"] = sorted(set(
+                    retry.get("errors", [])
+                    + ["Evidence review did not account for every article sentence."]
+                ))
+                retry["passed"] = False
                 return [retry]
         return [result]
     except ValueError as error:
