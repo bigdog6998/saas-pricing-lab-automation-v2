@@ -500,12 +500,14 @@
       "primary_keyword": "service cloud customer service software pricing salesforce",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.salesforce.com/service/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.salesforce.com/service/pricing/?bc=OTH"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pricing-comparison-zoho-subscriptions-b342eb395c2d",
@@ -571,12 +573,14 @@
       "primary_keyword": "pricing plans zoho analytics",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.zoho.com/analytics/pricing.html"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.zoho.com/analytics/pricing.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "mailchimp-pricing-plans-get-started-today-mailchimp-c769189e0026",
@@ -715,12 +719,14 @@
       "primary_keyword": "sales pricing salesforce",
       "category": "crm-sales",
       "discovered_at": "2026-12-25T23:14:58.290008+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.salesforce.com/sales/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.salesforce.com/sales/pricing/?bc=OTH"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "sales-add-on-features-and-pricing-salesforce-40498fd55d33",
@@ -1446,12 +1452,14 @@
       "primary_keyword": "license usage and capacity adobe experience platform",
       "category": "marketing",
       "discovered_at": "2026-12-26T00:50:53.536126+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://experienceleague.adobe.com/en/docs/experience-platform/landing/license/capacity"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://experienceleague.adobe.com/en/docs/experience-platform/landing/license/capacity"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "billing-for-data-feed-buyers-adobe-audience-manager-3c217b06f3cf",
@@ -4897,12 +4905,14 @@
       "primary_keyword": "azure files pricing",
       "category": "cloud-infrastructure",
       "discovered_at": "2026-12-26T11:40:25.248637+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://azure.microsoft.com/pricing/details/storage/files/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/storage/files/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pricing-linux-virtual-machines-microsoft-azure-572277cb2c54",
@@ -5349,12 +5359,14 @@
       "primary_keyword": "postman api platform pricing",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-27T11:18:26.178125+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://postman.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.postman.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "konghq-kong-api-management-pricing-10c017f75736",
@@ -5362,12 +5374,14 @@
       "primary_keyword": "konghq kong api management pricing",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-27T11:18:26.178125+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://konghq.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://konghq.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "mulesoft-integration-platform-pricing-a10eddd4ada2",
@@ -6181,12 +6195,14 @@
       "primary_keyword": "monday com work management pricing",
       "category": "work-management",
       "discovered_at": "2026-12-28T05:18:59.904236+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://monday.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://monday.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "linear-team-pricing-1231d5bc250a",
