@@ -21231,6 +21231,21 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-models-docs-recurly-com-db416d5bba97",
+      "title": "Pricing models - docs.recurly.com",
+      "primary_keyword": "pricing models docs recurly com",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-30T19:48:37.420710+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/v2.29/docs/billing-models"
+      ],
+      "official_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/v2.29/docs/billing-models"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
