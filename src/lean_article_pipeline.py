@@ -97,8 +97,10 @@ def build_topic_prompt(seed_context: str, existing_titles: list[str]) -> str:
     titles = "\n".join(f"- {item[:250]}" for item in existing_titles)
     return f"""Choose ONE fresh, useful SaaS software topic for SaaS Pricing Lab.
 The seed categories below are inspiration only, not an approved topic queue.
-Create a specific buyer-focused topic that can be supported by one current
-official vendor page. Prefer a useful angle not already covered by the titles.
+Create a specific buyer-focused topic that can be supported by one current,
+credible source. Prefer official vendor pages for exact pricing; use relevant
+independent publishers when they provide better supporting evidence. Prefer a
+useful angle not already covered by the titles.
 Do not choose affiliate, promotional, generic listicle, or unsupported topics.
 
 Broad topic seed categories and example search intents:
