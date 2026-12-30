@@ -12,7 +12,7 @@ import re
 
 from google import genai
 
-from .approved_sources import registrable_domain, vendor_brand_terms
+from .approved_sources import KNOWN_VENDOR_PUBLISHER_DOMAINS, registrable_domain, vendor_brand_terms
 from .gemini_retry import gemini_http_options
 from .lean_article_pipeline import (
     _clean_json_response,
@@ -107,10 +107,16 @@ def generate_fresh_topic(
             for term in re.findall(r"[a-z0-9]+", brand.casefold())
         }
         vendor_terms = set(re.findall(r"[a-z0-9]+", topic["vendor_name"].casefold()))
-        if not brand_terms.intersection(vendor_terms):
-            raise ValueError(
-                "Generated source domain does not match the proposed vendor name."
-            )
+        # A source does not need to be hosted by the vendor being researched.
+        # Only classify it as vendor-primary when its host matches the vendor
+        # name or is a known vendor publisher; all other safe domains remain
+        # eligible for the downstream evidence and publisher-quality gates.
+        vendor_domain = (
+            domain
+            if domain in KNOWN_VENDOR_PUBLISHER_DOMAINS
+            and bool(brand_terms.intersection(vendor_terms))
+            else None
+        )
     except Exception as error:
         append_generation_diagnostic({
             "stage": "topic_source_validation",
@@ -126,9 +132,10 @@ def generate_fresh_topic(
         "status": "accepted",
         "vendor_name": topic["vendor_name"][:120],
         "source_url": topic["source_url"][:500],
-        "vendor_domain": domain,
+        "vendor_domain": vendor_domain,
+        "source_classification": "vendor_primary" if vendor_domain else "non_vendor_candidate",
     })
-    return topic, [domain], domain
+    return topic, [domain], vendor_domain
 
 
 def _stable_topic_id(title: str) -> str:
@@ -152,7 +159,7 @@ def generate_verified_article(
     passes. The pipeline stores its own local checkpoint; no WordPress write
     or scheduling action is performed here.
     """
-    topic, approved_domains, source_domain = generate_fresh_topic(
+    topic, approved_domains, vendor_domain = generate_fresh_topic(
         existing_titles=existing_titles,
         seed_context=seed_context,
         api_key=api_key,
@@ -160,13 +167,6 @@ def generate_verified_article(
 
     from .article_pipeline import create_article
 
-    vendor_domain = next(
-        (
-            item for item in approved_domains
-            if source_domain == item or source_domain.endswith("." + item)
-        ),
-        None,
-    )
     kwargs = {
         "topic_id": _stable_topic_id(topic["title"]),
         "title": topic["title"].strip(),
