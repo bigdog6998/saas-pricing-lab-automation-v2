@@ -368,10 +368,10 @@ def _apply_repair_patches(
             target_normalized = _normalise_repair_target(targets[matched_number])
             if normalized_original != target_normalized:
                 raise ValueError("Repair patch must replace the complete exact sentence.")
-            article_items = article_sentences(article)
             if supplied_sentence_id:
+                article_items = article_sentences(article)
                 sentence_id_match = re.fullmatch(
-                    r"sentence-(\d{5})-([0-9a-f]{12})",
+                    r"sentence-(\\d{5})-([0-9a-f]{12})",
                     supplied_sentence_id,
                 )
                 if not sentence_id_match:
@@ -398,8 +398,9 @@ def _apply_repair_patches(
                     if _normalise_repair_target(sentence) == target_normalized
                 ) - 1
             else:
-                # Without a stable sentence ID, require one unique normalized
-                # sentence occurrence and resolve it from the canonical target.
+                # Legacy reports may not carry sentence IDs. Resolve their
+                # source span directly; escaped-newline and older formats need
+                # not pass through the current prose sentence splitter.
                 span_text = original if original in article else targets[matched_number]
                 positions = []
                 cursor = 0
