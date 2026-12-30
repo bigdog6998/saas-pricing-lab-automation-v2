@@ -1041,6 +1041,8 @@ def _build_pipeline_gate_report(
     article_text=None,
 ):
     """Apply the shared, monotonic gate contract to the final article attempt."""
+    from .research_guardrails import pricing_only_review_can_continue
+
     source_status = source_quality_audit.get("status")
     pricing_review_adjudicated = (
         source_status == "review"
