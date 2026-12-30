@@ -20983,6 +20983,49 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "usage-based-billing-stripe-documentation-5bf6e4555de0",
+      "title": "Usage-based billing | Stripe Documentation",
+      "primary_keyword": "usage based billing stripe documentation",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-30T11:15:09.027836+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/billing/usage-based"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "record-usage-for-billing-stripe-documentation-837d345ebbe6",
+      "title": "Record usage for billing | Stripe Documentation",
+      "primary_keyword": "record usage for billing stripe documentation",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-30T11:15:09.027836+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage"
+      ],
+      "official_source_urls": [
+        "https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "set-the-subscription-billing-renewal-date-stripe-documentation-47007713b479",
+      "title": "Set the subscription billing renewal date | Stripe Documentation",
+      "primary_keyword": "set the subscription billing renewal date stripe documentation",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-30T11:15:09.027836+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle"
+      ],
+      "official_source_urls": [
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
