@@ -21054,6 +21054,32 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "update-your-business-account-from-monthly-to-annual-billing-53421e53b4fa",
+      "title": "Update your Business account from monthly to annual billing",
+      "primary_keyword": "update your business account from monthly to annual billing",
+      "category": "work-management",
+      "discovered_at": "2026-12-30T12:24:28.439376+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.atlassian.com/loom/docs/update-your-business-account-from-monthly-to-annual-billing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "subscription-billing-recurly-glossary-terms-ab05fbb4ca33",
+      "title": "Subscription billing - Recurly glossary terms",
+      "primary_keyword": "subscription billing recurly glossary terms",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-30T12:25:40.842643+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://recurly.com/glossary/subscription-billing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
