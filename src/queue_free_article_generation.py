@@ -138,7 +138,7 @@ def generate_fresh_topic(
         target_sources=1,
         target_domains=1,
         target_independent_domains=0,
-        vendor_domains=[domain],
+        vendor_domains=[vendor_domain] if vendor_domain else [],
     )
     selected_url = next(
         (url for url in candidates if validate_discovered_source_url(url)),
