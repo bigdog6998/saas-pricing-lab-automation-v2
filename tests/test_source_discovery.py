@@ -1029,7 +1029,7 @@ def test_production_discovery_uses_live_search_results_not_llm_urls(monkeypatch)
 
     assert "https://docs.vendor.example/pricing" in result
     assert "https://independent.example/saas-pricing-study" in result
-    assert result.report["attempts"][0]["model"] == "duckduckgo-html-search"
+    assert result.report["attempts"][0]["model"] == "multi-search-engine-html"
 
 
 def test_production_discovery_fails_closed_when_search_has_no_results(monkeypatch):
