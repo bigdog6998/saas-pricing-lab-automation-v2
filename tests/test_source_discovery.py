@@ -211,6 +211,39 @@ def test_discovery_prefers_three_independent_publishers(monkeypatch):
 
 
 
+
+def test_fallback_search_targets_vendor_domain_when_primary_search_is_empty(monkeypatch):
+    calls = []
+
+    def fake_search(query, limit=12):
+        calls.append(query)
+        if query.startswith("site:vendor.example"):
+            return ["https://vendor.example/pricing-details"]
+        return []
+
+    monkeypatch.setattr(source_discovery, "_search_engine_urls", fake_search)
+    result = source_discovery.discover_official_source_urls(
+        topic_id="vendor-pricing",
+        title="Vendor pricing guide",
+        research_prompt="Research the vendor's current pricing and billing terms.",
+        seed_urls=[],
+        approved_domains=["vendor.example"],
+        vendor_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=1,
+        target_domains=1,
+        target_independent_domains=0,
+    )
+
+    assert result == ["https://vendor.example/pricing-details"]
+    assert any(query.startswith("site:vendor.example") for query in calls)
+    assert result.report["fallback_used"] is True
+    assert len(result.report["attempts"]) == 2
+    assert result.report["attempts"][0]["diagnostic_code"] == "primary_search_no_results"
+    assert result.report["attempts"][1]["diagnostic_code"] == "fallback_search_results_found"
+
+
+
 def test_discovery_retries_once_when_first_grounded_search_is_empty(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
