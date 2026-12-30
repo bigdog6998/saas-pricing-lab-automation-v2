@@ -8,6 +8,7 @@ to WordPress.
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from typing import Callable
@@ -126,7 +127,7 @@ def run_article_batch(
                 f"error_type={failure['error_type']} reason={failure['error']!r}"
             )
             debug_path = Path(
-                __import__("os").getenv(
+                os.getenv(
                     "QUEUE_FREE_DEBUG_PATH",
                     "artifacts/queue_free_attempt_debug.jsonl",
                 )
