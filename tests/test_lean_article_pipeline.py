@@ -250,6 +250,35 @@ def test_quality_check_accepts_only_exact_matching_price_wording():
     assert report["passed"] is True
 
 
+def test_quality_check_allows_original_explanation_around_exact_price_phrase():
+    article = _article() + (
+        "\\n\\nProfessional Plan is a useful fit for solo users. "
+        "Starting at $19.99 per month when billed annually."
+    )
+    source = (
+        "Professional Plan: Starting at $19.99 per month when billed annually."
+    )
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is True
+
+
+def test_quality_check_rejects_changed_words_inside_price_phrase():
+    article = _article() + (
+        "\\n\\nProfessional Plan: Starting from $19.99 per month "
+        "when billed annually."
+    )
+    source = (
+        "Professional Plan: Starting at $19.99 per month when billed annually."
+    )
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is False
+    assert any("verbatim match" in error for error in report["errors"])
+
+
 def test_quality_check_rejects_semantically_equivalent_price_wording():
     article = _article() + "\n\nThe Pro plan costs $20 per user each month."
     source = "Pro plan: $20 per seat per month."
