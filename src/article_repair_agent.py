@@ -728,10 +728,7 @@ to rewrite, polish, or restructure unaffected content.
   alone may differ), then paraphrase the supported meaning in original words
   without widening its scope. If the quote or price cannot be verified, do not
   approximate it or replace it with a nearby plan's value.
-  If no relevant DIRECT factual replacement exists, use brief, readable neutral
-  connective wording that adds no factual assertion and does not imply a price,
-  feature, policy, or vendor fact. Remove the sentence only when no neutral
-  wording fits without making the passage misleading or ungrammatical.
+  If no relevant DIRECT factual replacement exists, remove the exact failed sentence. Do not use neutral connective prose, generic advice, or filler as a substitute for missing evidence.
   Never use invented facts, promotional language, generic filler presented as
   evidence, or unsupported factual-sounding prose. The downstream independent
   evidence audit and fact-checker must verify every factual replacement; a
@@ -750,8 +747,7 @@ to rewrite, polish, or restructure unaffected content.
   Verify the original quote against its exact fetched source wording (allow
   whitespace-only formatting differences). If its meaning is directly
   supported, use an original unquoted paraphrase with the same scope and
-  citation. Otherwise use a relevant DIRECT fact, neutral non-factual wording,
-  or remove the misleading attribution. Never present paraphrase as a quote.
+  citation. Otherwise use another relevant DIRECT fact or remove the misleading attribution. Never present paraphrase as a quote.
 - For every repaired pricing sentence, preserve the exact amount, currency,
   product/plan, billing period, seat basis, pricing basis, and qualifications
   from the matching DIRECT evidence. If any part cannot be verified, omit the
@@ -794,8 +790,7 @@ diagnostics. You must process it before editing:
 3. Supported factual findings are not sent as editable targets; the patch
    validator makes them immutable. General-advice/non-factual findings are
    actionable and should receive relevant DIRECT facts when available. If none
-   exists, use readable neutral connective wording with no factual assertion;
-   remove the sentence only when neutral wording cannot preserve readability.
+   exists, remove the exact failed sentence. Do not use neutral wording or generic filler to conceal an evidence gap.
 4. Do not skip, dismiss, override, or relabel an actionable finding because it
    is awkward, reduces word count, or conflicts with your preferred wording.
 5. Before returning patches, account for every actionable finding and ensure
