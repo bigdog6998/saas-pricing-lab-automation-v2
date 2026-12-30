@@ -813,7 +813,7 @@ def discover_official_source_urls(
         {
             "candidate_id": hashlib.sha256(url.encode("utf-8")).hexdigest(),
             "attempt": 2 if fallback_search_queries and url in candidates[len(primary_candidates):] else 1,
-            "model": "duckduckgo-html-search",
+            "model": "multi-search-engine-html",
             "url": url[:2048],
             "publisher_domain": source_domain(url),
             "outcome": "selected" if url in chosen else "reserve",
