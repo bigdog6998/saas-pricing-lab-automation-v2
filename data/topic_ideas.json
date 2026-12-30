@@ -20749,6 +20749,45 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "filter-to-see-recurring-and-one-time-prices-paddle-4680789e8c69",
+      "title": "Filter to see recurring and one-time prices - Paddle",
+      "primary_keyword": "filter to see recurring and one time prices paddle",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-30T03:03:23.262873+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.paddle.com/changelog/2023/recurring-prices-filter-parameter/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-plans-ui-clean-conversion-optimized-section-figma-99924858439e",
+      "title": "Pricing Plans UI – Clean & Conversion-Optimized Section - Figma",
+      "primary_keyword": "pricing plans ui clean conversion optimized section figma",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-30T03:04:36.866534+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.figma.com/community/file/1506310251180559032/pricing-plans-ui-clean-conversion-optimized-section"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-and-plan-prices-for-individual-products-no-bulk-changes-8ff341be2b77",
+      "title": "Change and plan prices for individual products - NO BULK changes",
+      "primary_keyword": "change and plan prices for individual products no bulk changes",
+      "category": "commerce",
+      "discovered_at": "2026-12-30T03:04:36.866534+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.shopify.com/t/change-and-plan-prices-for-individual-products-no-bulk-changes/365279"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
