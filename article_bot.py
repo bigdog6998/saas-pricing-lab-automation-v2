@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Small SaaS Pricing Lab article builder. Uses only the Python standard library."""
+import argparse
+import base64
+import datetime as dt
+import html
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models/"
+SITE = os.getenv("WP_URL", "https://saaspricinglab.com").rstrip("/")
+MIN_WORDS = 300
+
+
+def request_json(url, payload=None, headers=None, timeout=90):
+    data = None if payload is None else json.dumps(payload).encode()
+    req = urllib.request.Request(url, data=data, headers=headers or {}, method="GET" if data is None else "POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            raw = response.read()
+            return json.loads(raw.decode("utf-8", "replace")) if "json" in response.headers.get("Content-Type", "") else raw.decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:1200]
+        raise RuntimeError(f"HTTP {exc.code}: {detail}") from exc
+
+
+def gemini(prompt, search=False):
+    key = os.environ["GEMINI_API_KEY"]
+    body = {
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.35, "maxOutputTokens": 8192, "responseMimeType": "application/json"},
+    }
+    if search:
+        body["tools"] = [{"google_search": {}}]
+    result = request_json(
+        f"{API_ROOT}{MODEL}:generateContent?key={urllib.parse.quote(key)}",
+        body, {"Content-Type": "application/json"}, timeout=180,
+    )
+    candidates = result.get("candidates", [])
+    if not candidates:
+        raise RuntimeError("Gemini returned no candidate")
+    parts = candidates[0].get("content", {}).get("parts", [])
+    text = "".join(p.get("text", "") for p in parts)
+    text = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", text, flags=re.I)
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"Gemini did not return valid JSON: {text[:500]}") from exc
+    chunks = candidates[0].get("groundingMetadata", {}).get("groundingChunks", [])
+    grounded = []
+    for chunk in chunks:
+        web = chunk.get("web", {})
+        if web.get("uri", "").startswith("http"):
+            grounded.append({"title": web.get("title", ""), "url": web["uri"]})
+    return parsed, grounded
+
+
+def page_text(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "SaaSPricingLabResearchBot/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=25) as response:
+            if response.status != 200:
+                return ""
+            raw = response.read(1_500_000).decode("utf-8", "replace")
+    except Exception:
+        return ""
+    raw = re.sub(r"(?is)<(script|style|noscript|svg).*?>.*?</\1>", " ", raw)
+    raw = re.sub(r"(?s)<[^>]+>", " ", raw)
+    return re.sub(r"\s+", " ", html.unescape(raw))[:18000]
+
+
+def wp_auth():
+    user = os.environ["WP_USER"]
+    password = os.environ["WP_APP_PASSWORD"].replace(" ", "")
+    token = base64.b64encode(f"{user}:{password}".encode()).decode()
+    return {"Authorization": f"Basic {token}", "Content-Type": "application/json"}
+
+
+def existing_posts():
+    titles, future_dates = [], []
+    for page in range(1, 11):  # Covers the latest 1,000 posts, including a large queued backlog.
+        url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status=publish,draft,future&_fields=slug,title,date_gmt,status"
+        try:
+            rows = request_json(url, headers=wp_auth(), timeout=45)
+        except RuntimeError as exc:
+            if page > 1 and ("rest_post_invalid_page_number" in str(exc) or "invalid page number" in str(exc).lower()):
+                break
+            raise
+        if not rows:
+            break
+        titles.extend(html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))) for row in rows)
+        for row in rows:
+            if row.get("status") == "future" and row.get("date_gmt"):
+                try:
+                    future_dates.append(dt.datetime.fromisoformat(row["date_gmt"].replace("Z", "+00:00")))
+                except ValueError:
+                    pass
+        if len(rows) < 100:
+            break
+    return titles, max(future_dates, default=None)
+
+
+def clean_html(value):
+    value = re.sub(r"(?is)<script.*?</script>|<style.*?</style>", "", value or "")
+    return value.strip()
+
+
+def word_count(value):
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", value))
+    return len(re.findall(r"\b[\w’'-]+\b", plain))
+
+
+def comparable_text(value):
+    # Normalize only HTML entities and whitespace; never change words, numbers, or punctuation.
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", value))
+    return re.sub(r"\s+", " ", plain).strip()
+
+
+def source_contains_exact(phrase, sources):
+    target = comparable_text(phrase)
+    return bool(target) and any(target in comparable_text(source["text"]) for source in sources)
+
+
+def extract_quoted_passages(value):
+    passages = []
+    # HTML blockquotes are treated as quotations even without quote marks.
+    passages.extend(re.findall(r"(?is)<blockquote\b[^>]*>(.*?)</blockquote>", value))
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", value))
+    # Paired double quotation marks and explicit single-quoted passages.
+    patterns = [
+        r"“([^”]{3,})”",
+        r"\u201c([^\u201d]{3,})\u201d",
+        r'"([^"\n]{3,})"',
+        r"‘([^’]{3,})’",
+        r"'([^'\n]{12,})'",
+    ]
+    for pattern in patterns:
+        passages.extend(re.findall(pattern, plain))
+    return [comparable_text(p) for p in passages if comparable_text(p)]
+
+
+def build_article(previous_titles):
+    prompt = f"""
+You are the SaaS Pricing Lab researcher and writer. Find ONE fresh, specific, useful SaaS pricing topic.
+Avoid these existing article titles/topics: {json.dumps(previous_titles[-100:])}
+Search the open web. Use at least one strong, directly relevant source; prefer 3 or more independent sources when available. No fixed publisher allowlist.
+Write a practical, original article in plain English, at least 300 words. Do not pad.
+Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
+ABSOLUTE PRICE RULE: every price and every part of a price claim must be copied word-for-word exactly as it appears in one of the cited sources, including currency, amount, plan name, billing period, seat basis, qualifiers and surrounding wording. Do not normalize, paraphrase, round, infer, convert, or combine details from different sources. If you cannot copy the exact source wording, omit the price claim entirely.
+ABSOLUTE QUOTE RULE: every direct quote, including text in quotation marks or blockquotes, must be copied word-for-word exactly from one cited source. Do not fix grammar, shorten, stitch together, or paraphrase inside quotation marks. Prefer no quotes if exact wording cannot be verified.
+Return ONLY JSON with keys: topic, title, slug, excerpt, html, sources.
+html must contain article paragraphs and h2 headings, not an h1. sources must be an array of objects with title and url. Include 3+ sources if available, and use only URLs actually found in your research.
+"""
+    article, grounded = gemini(prompt, search=True)
+    sources = article.get("sources", [])
+    # Grounding URLs are authoritative discovery results; merge them without duplicates.
+    seen = {s.get("url") for s in sources if isinstance(s, dict)}
+    for source in grounded:
+        if source["url"] not in seen:
+            sources.append(source)
+            seen.add(source["url"])
+    verified = []
+    for source in sources[:8]:
+        url = source.get("url", "")
+        if url.startswith("https://") or url.startswith("http://"):
+            text = page_text(url)
+            if len(text) > 500:
+                verified.append({"title": source.get("title") or url, "url": url, "text": text})
+    if not verified:
+        raise RuntimeError("No research source could be fetched and checked")
+    article["sources"] = verified
+    body = clean_html(article.get("html", ""))
+    if word_count(body) < MIN_WORDS:
+        raise RuntimeError(f"Article is too short ({word_count(body)} words; minimum {MIN_WORDS})")
+    # Every price-bearing sentence and every explicit quotation must occur verbatim
+    # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
+    plain_body = comparable_text(body)
+    price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
+    for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
+        if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
+            raise RuntimeError("Price claim is not copied word-for-word from one fetched source; remove or quote the exact source wording")
+    for quote in extract_quoted_passages(body):
+        if not source_contains_exact(quote, verified):
+            raise RuntimeError("Direct quote or blockquote is not copied word-for-word from one fetched source; remove it or correct it exactly")
+    audit_prompt = f"""
+Check this SaaS pricing article against the fetched source text. ABSOLUTE RULE: every price claim must reproduce the complete price-bearing wording exactly as it appears in one individual source, including currency, amount, plan, billing period, seat basis and qualifiers. Every direct quotation and blockquote must also be word-for-word exact from one individual source. No paraphrasing, rounding, normalization, inference, stitching sources together, or quote editing is allowed. Fail any price or quote that is not exact, even if its meaning is correct. Also fail material factual claims unsupported by sources. Do not demand a fixed number of sources. Neutral advice and clearly framed analysis are allowed.
+ARTICLE:
+{body[:18000]}
+SOURCES:
+{json.dumps([{"url":s["url"],"text":s["text"][:9000]} for s in verified], ensure_ascii=False)}
+Return ONLY JSON: {{"pass": true or false, "issues": ["brief specific issue"]}}.
+"""
+    audit, _ = gemini(audit_prompt)
+    if audit.get("pass") is not True:
+        raise RuntimeError("Evidence check failed: " + "; ".join(audit.get("issues", [])[:5]))
+    refs = "<h2>Sources</h2><ul>" + "".join(
+        f'<li><a href="{html.escape(s["url"], quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(s["title"])}</a></li>'
+        for s in verified[:8]
+    ) + "</ul>"
+    article["html"] = body + "\n" + refs
+    article["slug"] = re.sub(r"[^a-z0-9-]+", "-", (article.get("slug") or article.get("title", "")).lower()).strip("-")[:90]
+    if not article.get("title") or not article["slug"]:
+        raise RuntimeError("Article title or slug is missing")
+    if article["title"].strip().casefold() in {t.strip().casefold() for t in previous_titles}:
+        raise RuntimeError("Duplicate article title")
+    return article
+
+
+def post_to_wordpress(article, publish_at):
+    status = "future" if publish_at else "draft"
+    payload = {
+        "title": article["title"],
+        "slug": article["slug"],
+        "content": article["html"],
+        "excerpt": article.get("excerpt", ""),
+        "status": status,
+    }
+    if publish_at:
+        # WordPress date_gmt avoids interpreting UTC as the site's local timezone.
+        payload["date_gmt"] = publish_at.astimezone(dt.timezone.utc).isoformat(timespec="seconds")
+    result = request_json(SITE + "/wp-json/wp/v2/posts", payload, wp_auth(), timeout=60)
+    print(f"WordPress {status}: {result.get('link', result.get('id'))}")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--count", type=int, default=1)
+    parser.add_argument("--schedule", action="store_true", help="Create future posts spaced by interval")
+    parser.add_argument("--interval-hours", type=int, default=6)
+    args = parser.parse_args()
+    if not 1 <= args.count <= 25:
+        raise SystemExit("--count must be between 1 and 25 per batch")
+    if not 4 <= args.interval_hours <= 6:
+        raise SystemExit("--interval-hours must be 4, 5, or 6")
+    if args.schedule and os.getenv("ENABLE_SCHEDULING", "false").lower() != "true":
+        raise SystemExit("Scheduling is disabled. Set ENABLE_SCHEDULING=true only after review.")
+    if not os.getenv("GEMINI_API_KEY"):
+        raise SystemExit("Missing existing GEMINI_API_KEY secret")
+    if not os.getenv("WP_USER") or not os.getenv("WP_APP_PASSWORD"):
+        raise SystemExit("Missing existing WP_USER or WP_APP_PASSWORD secret")
+    titles, latest_future = existing_posts()
+    now = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=15)
+    if args.schedule and latest_future:
+        now = max(now, latest_future + dt.timedelta(hours=args.interval_hours))
+    made = 0
+    for index in range(args.count):
+        try:
+            article = build_article(titles)
+            when = now + dt.timedelta(hours=index * args.interval_hours) if args.schedule else None
+            post_to_wordpress(article, when)
+            titles.append(article["title"])
+            made += 1
+            print(f"Completed {made}/{args.count}: {article['title']}")
+        except Exception as exc:
+            print(f"SKIPPED article {index + 1}/{args.count}: {exc}")
+            continue
+        time.sleep(2)
+    print(f"Finished. Created {made}; skipped {args.count - made}.")
+    if made == 0:
+        raise SystemExit("No articles were created")
+
+
+if __name__ == "__main__":
+    main()
