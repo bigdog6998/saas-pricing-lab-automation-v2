@@ -18907,12 +18907,14 @@
       "primary_keyword": "switch your workspace or site plan billing frequency webflow",
       "category": "design-content",
       "discovered_at": "2026-12-29T05:09:05.627530+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.webflow.com/hc/en-us/articles/33961232231571-Switch-your-Workspace-or-Site-plan-billing-frequency"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://help.webflow.com/hc/en-us/articles/33961232231571-Switch-your-Workspace-or-Site-plan-billing-frequency"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "webflow-billing-webflow-help-center-009402c17c1b",
