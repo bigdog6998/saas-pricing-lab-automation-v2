@@ -90,25 +90,35 @@ def wp_auth():
 
 def existing_posts():
     titles, future_dates = [], []
-    for page in range(1, 11):  # Covers the latest 1,000 posts, including a large queued backlog.
-        url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status=publish,draft,future&_fields=slug,title,date_gmt,status"
-        try:
-            rows = request_json(url, headers=wp_auth(), timeout=45)
-        except RuntimeError as exc:
-            if page > 1 and ("rest_post_invalid_page_number" in str(exc) or "invalid page number" in str(exc).lower()):
+    auth = wp_auth()
+    # Published titles are public. For non-public posts, limit the request to
+    # the authenticated account's own drafts/future posts so WordPress does
+    # not reject access to other authors' content.
+    me = request_json(SITE + "/wp-json/wp/v2/users/me?context=edit", headers=auth, timeout=45)
+    author_id = me.get("id")
+    if not author_id:
+        raise RuntimeError("WordPress did not return the authenticated user's ID")
+    for status in ("publish", "draft", "future"):
+        for page in range(1, 11):
+            author_filter = "" if status == "publish" else f"&author={author_id}"
+            url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}{author_filter}&_fields=slug,title,date_gmt,status"
+            try:
+                rows = request_json(url, headers=auth, timeout=45)
+            except RuntimeError as exc:
+                if page > 1 and ("rest_post_invalid_page_number" in str(exc) or "invalid page number" in str(exc).lower()):
+                    break
+                raise
+            if not rows:
                 break
-            raise
-        if not rows:
-            break
-        titles.extend(html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))) for row in rows)
-        for row in rows:
-            if row.get("status") == "future" and row.get("date_gmt"):
-                try:
-                    future_dates.append(dt.datetime.fromisoformat(row["date_gmt"].replace("Z", "+00:00")))
-                except ValueError:
-                    pass
-        if len(rows) < 100:
-            break
+            titles.extend(html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))) for row in rows)
+            for row in rows:
+                if row.get("status") == "future" and row.get("date_gmt"):
+                    try:
+                        future_dates.append(dt.datetime.fromisoformat(row["date_gmt"].replace("Z", "+00:00")))
+                    except ValueError:
+                        pass
+            if len(rows) < 100:
+                break
     return titles, max(future_dates, default=None)
 
 
