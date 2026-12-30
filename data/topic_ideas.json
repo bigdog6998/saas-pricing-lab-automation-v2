@@ -20570,6 +20570,58 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "salesforce-billing-managed-package-best-practices-to-b1bd6de6310c",
+      "title": "Salesforce Billing (Managed Package): Best Practices to ...",
+      "primary_keyword": "salesforce billing managed package best practices to",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-30T01:02:27.655381+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.salesforce.com/s/articleView?id=000389368&language=en_US&type=1"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "cost-and-usage-get-started-with-data-360-development-data-9d06f1382421",
+      "title": "Cost and Usage | Get Started with Data 360 Development | Data ...",
+      "primary_keyword": "cost and usage get started with data 360 development data",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-30T01:02:27.655381+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.salesforce.com/docs/data/data-cloud-dev/guide/dc-cost-usage.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "api-usage-limits-pricing-zoho-9e213cda158f",
+      "title": "API Usage Limits & Pricing - Zoho",
+      "primary_keyword": "api usage limits pricing zoho",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-30T01:02:27.655381+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/analytics/api/v2/api-limits-pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understanding-addons-help-zoho-billing-853f64f20bd8",
+      "title": "Understanding Addons | Help | Zoho Billing",
+      "primary_keyword": "understanding addons help zoho billing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-30T01:02:27.655381+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/uk/billing/help/product-catalog/addons/understanding-addons.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
