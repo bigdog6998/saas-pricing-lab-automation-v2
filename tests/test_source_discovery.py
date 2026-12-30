@@ -1063,6 +1063,9 @@ def test_production_discovery_fails_closed_when_search_has_no_results(monkeypatc
 def test_search_provider_circuit_breaker_skips_repeat_blocked_providers(monkeypatch):
     from urllib.error import URLError
 
+    # Remove the module-level legacy fixture override so this exercises the
+    # real network-provider circuit breaker.
+    monkeypatch.undo()
     source_discovery._SEARCH_PROVIDER_FAILURES.clear()
     calls = []
 
