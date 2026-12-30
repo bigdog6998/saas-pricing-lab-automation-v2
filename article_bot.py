@@ -83,14 +83,18 @@ def wp_auth():
     return {"Authorization": f"Basic {token}", "Content-Type": "application/json"}
 
 
-def existing_titles():
-    url = SITE + "/wp-json/wp/v2/posts?per_page=100&status=publish,draft,future&_fields=slug,title"
-    try:
-        rows = request_json(url, headers=wp_auth(), timeout=45)
-        return [html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))) for row in rows]
-    except Exception as exc:
-        print(f"Note: could not load existing post titles: {exc}")
-        return []
+def existing_posts():
+    url = SITE + "/wp-json/wp/v2/posts?per_page=100&status=publish,draft,future&_fields=slug,title,date_gmt,status"
+    rows = request_json(url, headers=wp_auth(), timeout=45)
+    titles = [html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))) for row in rows]
+    future_dates = []
+    for row in rows:
+        if row.get("status") == "future" and row.get("date_gmt"):
+            try:
+                future_dates.append(dt.datetime.fromisoformat(row["date_gmt"].replace("Z", "+00:00")))
+            except ValueError:
+                pass
+    return titles, max(future_dates, default=None)
 
 
 def clean_html(value):
@@ -138,9 +142,11 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
         raise RuntimeError(f"Article is too short ({word_count(body)} words; minimum {MIN_WORDS})")
     # Never accept a price string unless that exact string occurs in fetched source text.
     source_text = " ".join(s["text"] for s in verified)
-    for match in re.findall(r"(?:\$\s?\d[\d,]*(?:\.\d+)?|\bUSD\s?\d[\d,]*(?:\.\d+)?)", html.unescape(re.sub("<[^>]+>", " ", body))):
-        if match not in source_text:
-            raise RuntimeError(f"Unverified exact price wording: {match}")
+    plain_body = html.unescape(re.sub("<[^>]+>", " ", body))
+    price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
+    for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
+        if price_pattern.search(sentence) and re.sub(r"\s+", " ", sentence).strip() not in source_text:
+            raise RuntimeError("A sentence containing a price is not reproduced verbatim from a fetched source")
     audit_prompt = f"""
 Check this SaaS pricing article against the fetched source text. Fail any material factual claim not supported by the sources, any inaccurate or invented quotation, and any price wording that is not exactly present in a source. Do not demand a fixed number of sources. Neutral advice and clearly framed analysis are allowed.
 ARTICLE:
@@ -160,6 +166,8 @@ Return ONLY JSON: {{"pass": true or false, "issues": ["brief specific issue"]}}.
     article["slug"] = re.sub(r"[^a-z0-9-]+", "-", (article.get("slug") or article.get("title", "")).lower()).strip("-")[:90]
     if not article.get("title") or not article["slug"]:
         raise RuntimeError("Article title or slug is missing")
+    if article["title"].strip().casefold() in {t.strip().casefold() for t in previous_titles}:
+        raise RuntimeError("Duplicate article title")
     return article
 
 
@@ -173,7 +181,8 @@ def post_to_wordpress(article, publish_at):
         "status": status,
     }
     if publish_at:
-        payload["date"] = publish_at.isoformat(timespec="seconds")
+        # WordPress date_gmt avoids interpreting UTC as the site's local timezone.
+        payload["date_gmt"] = publish_at.astimezone(dt.timezone.utc).isoformat(timespec="seconds")
     result = request_json(SITE + "/wp-json/wp/v2/posts", payload, wp_auth(), timeout=60)
     print(f"WordPress {status}: {result.get('link', result.get('id'))}")
 
@@ -194,8 +203,10 @@ def main():
         raise SystemExit("Missing existing GEMINI_API_KEY secret")
     if not os.getenv("WP_USER") or not os.getenv("WP_APP_PASSWORD"):
         raise SystemExit("Missing existing WP_USER or WP_APP_PASSWORD secret")
-    titles = existing_titles()
+    titles, latest_future = existing_posts()
     now = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=15)
+    if args.schedule and latest_future:
+        now = max(now, latest_future + dt.timedelta(hours=args.interval_hours))
     made = 0
     for index in range(args.count):
         try:
