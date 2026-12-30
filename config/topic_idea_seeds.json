@@ -188,7 +188,7 @@
     {
       "id": "buyer-guides",
       "queries": [
-        "site:stripe.com/docs/billing/pricing usage-based billing and per-seat pricing",
+        "site:docs.stripe.com/billing Stripe Billing official subscriptions usage-based pricing models",
         "site:chargebee.com/docs billing metrics and subscription pricing",
         "site:quickbooks.intuit.com accounting software pricing and billing terms",
         "site:learn.microsoft.com/en-us/entra licensing guest users and monthly active users",
