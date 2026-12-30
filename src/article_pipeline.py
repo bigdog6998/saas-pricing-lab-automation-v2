@@ -1422,12 +1422,21 @@ def create_article(
 
     research_record["pipeline_contract"] = pipeline_contract
     # Re-verify even recovered research before any article-writing request.
-    from .research_guardrails import evaluate_research_sources
+    from .research_guardrails import (
+        evaluate_research_sources,
+        pricing_only_review_can_continue,
+    )
     source_quality_audit = evaluate_research_sources(research_record)
-    if source_quality_audit.get("status") != "pass":
+    pricing_review_for_writer = pricing_only_review_can_continue(source_quality_audit)
+    if source_quality_audit.get("status") != "pass" and not pricing_review_for_writer:
         error = ValueError("Research source audit requires review; article drafting is stopped.")
         _record_stage_failure(topic_id, "source_verification", error, checkpoint, current_inputs, progress_path)
         raise error
+    if pricing_review_for_writer:
+        print(
+            "[ARTICLE PIPELINE] Passing narrowly eligible pricing-only review "
+            "to the writer; disputed price claims must be omitted unless reconciled."
+        )
     assistant_research_record = {
         **research_record,
         "source_quality_audit": source_quality_audit,
