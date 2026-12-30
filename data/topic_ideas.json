@@ -20929,6 +20929,47 @@
         "https://www.chargebee.com/billing/usage-based/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-calculator-for-creatives-figma-59c201b85093",
+      "title": "Pricing Calculator for Creatives - Figma",
+      "primary_keyword": "pricing calculator for creatives figma",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-30T10:20:50.709971+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.figma.com/community/file/1636095730995085592/pricing-calculator-for-creatives"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "app-cost-calculator-screens-figma-2e65ac23a1b8",
+      "title": "App-Cost-Calculator-Screens - Figma",
+      "primary_keyword": "app cost calculator screens figma",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-30T10:20:50.709971+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.figma.com/community/file/1346372094942382511/app-cost-calculator-screens"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "set-up-flat-rate-pricing-stripe-documentation-7ee82fb3f820",
+      "title": "Set up flat rate pricing | Stripe Documentation",
+      "primary_keyword": "set up flat rate pricing stripe documentation",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-30T10:22:09.496976+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/subscriptions/pricing-models/flat-rate-pricing"
+      ],
+      "official_source_urls": [
+        "https://docs.stripe.com/subscriptions/pricing-models/flat-rate-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
