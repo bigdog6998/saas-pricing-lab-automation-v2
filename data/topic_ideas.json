@@ -7559,12 +7559,14 @@
       "primary_keyword": "tidio faq features billing security and integrations",
       "category": "support-tools",
       "discovered_at": "2026-12-28T11:58:56.431537+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.tidio.com/faq/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.tidio.com/faq/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "billing-and-subscription-faq-tidio-help-center-a087797fb66b",
@@ -9098,12 +9100,14 @@
       "primary_keyword": "pricing strategy guide 10 types and examples 2026 shopify",
       "category": "commerce",
       "discovered_at": "2026-12-28T12:05:55.116719+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.shopify.com/blog/pricing-strategies"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.shopify.com/blog/pricing-strategies"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "ecommerce-pricing-strategies-types-comparison-8f422a323ab7",
@@ -9208,12 +9212,14 @@
       "primary_keyword": "microsoft 365 enterprise compare plans and pricing",
       "category": "industry-specific",
       "discovered_at": "2026-12-28T12:05:55.116719+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-plans-and-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-plans-and-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "microsoft-365-pricing-for-business-plans-with-teams-fe52dd7e5928",
@@ -9221,12 +9227,14 @@
       "primary_keyword": "microsoft 365 pricing for business plans with teams",
       "category": "industry-specific",
       "discovered_at": "2026-12-28T12:05:55.116719+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.microsoft.com/en-us/microsoft-365/business/with-teams-plans-and-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.microsoft.com/en-us/microsoft-365/business/with-teams-plans-and-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "know-the-real-cost-to-hire-with-our-free-employee-cost-calculator-f08e89e0a8ae",
@@ -12024,12 +12032,14 @@
       "primary_keyword": "office 365 enterprise compare plans and pricing microsoft com",
       "category": "industry-specific",
       "discovered_at": "2026-12-28T19:45:07.430185+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.microsoft.com/en-us/microsoft-365/enterprise/office-365-plans-and-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.microsoft.com/en-us/microsoft-365/enterprise/office-365-plans-and-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "kaspr-review-2027-features-pricing-and-alternatives-6126a40b7759",
@@ -12404,12 +12414,14 @@
       "primary_keyword": "billing replit",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-28T19:48:04.323466+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.replit.com/category/billing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.replit.com/category/billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "effort-based-pricing-recap-replit-c26785c1f13c",
@@ -20830,6 +20842,21 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "embeddable-pricing-table-for-subscriptions-stripe-f58057409597",
+      "title": "Embeddable pricing table for subscriptions - Stripe",
+      "primary_keyword": "embeddable pricing table for subscriptions stripe",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-30T09:46:34.076054+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/payments/checkout/pricing-table"
+      ],
+      "official_source_urls": [
+        "https://docs.stripe.com/payments/checkout/pricing-table"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
