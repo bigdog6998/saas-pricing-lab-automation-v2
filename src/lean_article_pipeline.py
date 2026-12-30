@@ -462,7 +462,7 @@ def _source_matches_topic(topic: dict, source_url: str, source_content: str) -> 
         if len(token) >= 4
     ]
     if vendor_tokens and not any(
-        re.search(r"\\b" + re.escape(token) + r"\\b", haystack)
+        re.search(r"\b" + re.escape(token) + r"\b", haystack)
         for token in vendor_tokens
     ):
         return False
@@ -485,7 +485,7 @@ def _source_matches_topic(topic: dict, source_url: str, source_content: str) -> 
     if not terms:
         return bool(vendor_tokens)
     return any(
-        re.search(r"\\b" + re.escape(token) + r"\\b", haystack)
+        re.search(r"\b" + re.escape(token) + r"\b", haystack)
         for token in terms
     )
 
