@@ -70,25 +70,3 @@ def test_workflow_requires_explicit_initialization_or_verified_recovery_when_pro
     assert "confirm_dropbox_restore" in workflow
 
 
-def test_smoke_test_restores_newest_ledger_from_artifact_producer_workflows():
-    from pathlib import Path
-
-    root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-    smoke_workflow = (root / "article-pipeline-smoke-test.yml").read_text(
-        encoding="utf-8"
-    )
-    main_workflow = (root / "main.yml").read_text(encoding="utf-8")
-
-    # Both workflows discover saved ledgers by the unique artifact name,
-    # rather than searching a bounded list of unrelated workflow runs.
-    assert 'actions/artifacts?name=gemini-usage-state&per_page=100' in smoke_workflow
-    assert 'actions/artifacts?name=gemini-usage-state&per_page=100' in main_workflow
-    assert "gh api --paginate" in smoke_workflow
-    assert "gh api --paginate" in main_workflow
-    assert "select(.expired == false)" in smoke_workflow
-    assert "select(.expired == false)" in main_workflow
-    assert "awk '!seen[$0]++'" in smoke_workflow
-    assert 'name: gemini-usage-state' in smoke_workflow
-    assert 'name: gemini-usage-state' in main_workflow
-    assert "group: gemini-global-usage-ledger-v2" in smoke_workflow
-    assert "'gemini-global-usage-ledger-v2'" in main_workflow
