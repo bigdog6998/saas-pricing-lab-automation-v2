@@ -21041,6 +21041,19 @@
         "https://docs.stripe.com/products-prices/how-products-and-prices-work"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "understand-totango-user-licenses-totango-4c57b365936b",
+      "title": "Understand Totango user licenses – Totango",
+      "primary_keyword": "understand totango user licenses totango",
+      "category": "customer-success",
+      "discovered_at": "2026-12-30T12:10:17.119744+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.totango.com/hc/en-us/articles/13888831499796-Understand-Totango-user-licenses"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
