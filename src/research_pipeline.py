@@ -712,7 +712,7 @@ def validate_cache_record(
 
 
 
-def validate_research_readiness(research_text: str) -> dict:
+def validate_research_readiness(research_text: str, title: str = "", prompt: str = "") -> dict:
     """Require an explicit evidence-based READY decision before drafting."""
     if not isinstance(research_text, str) or not research_text.strip():
         raise ValueError("Research brief is empty.")
@@ -766,6 +766,31 @@ def validate_research_readiness(research_text: str) -> dict:
         )
     if not result["core_questions_covered"] or result["core_questions_covered"].lower() in {"none", "n/a", "not assessed"}:
         raise ValueError("Research does not identify any covered core questions.")
+
+    # A model must not label a topic READY when a material pricing detail
+    # explicitly requested by the topic is also listed as a critical gap and
+    # is absent from the claimed core coverage. Narrowing remains allowed for
+    # genuinely out-of-scope details; requested core price/fee/tier questions
+    # must be answered or the topic is held for better evidence.
+    scope_text = " ".join(value for value in (title, prompt) if isinstance(value, str))
+    scope_terms = set(re.findall(r"[a-z]{3,}", scope_text.casefold()))
+    gap_terms = set(re.findall(r"[a-z]{3,}", result["critical_gaps"].casefold()))
+    core_terms = set(re.findall(r"[a-z]{3,}", result["core_questions_covered"].casefold()))
+    material_terms = {
+        "price", "pricing", "fee", "fees", "cost", "costs", "tier", "tiers",
+        "plan", "plans", "transaction", "volume", "billing", "seat", "seats",
+        "usage", "rate", "rates", "discount", "discounts",
+    }
+    uncovered_requested_gaps = sorted(
+        term for term in (scope_terms & gap_terms & material_terms)
+        if term not in core_terms
+    )
+    if uncovered_requested_gaps:
+        raise ValueError(
+            "Research readiness is inconsistent: requested pricing details remain "
+            "critical gaps and are not covered by the evidence ("
+            + ", ".join(uncovered_requested_gaps[:8]) + ")."
+        )
     # A READY brief may still identify unanswered questions outside its
     # deliberately narrowed scope. Those are limitations, not automatic
     # blockers. The claim-level evidence map and downstream audits still
@@ -1275,7 +1300,7 @@ def research_official_source(
             if report["status"] != "pass":
                 raise ValueError("Saved research evidence requires review before drafting.")
             try:
-                parsed_readiness = validate_research_readiness(cached["research"])
+                parsed_readiness = validate_research_readiness(cached["research"], title=title, prompt=prompt)
                 if cached.get("research_readiness") != parsed_readiness:
                     raise ValueError("Cached research readiness decision is missing or inconsistent.")
                 parsed_map = validate_claim_evidence_map(cached["research"], cached["sources"])
@@ -1899,7 +1924,7 @@ def research_official_source(
     )
 
     try:
-        research_readiness = validate_research_readiness(result["research"])
+        research_readiness = validate_research_readiness(result["research"], title=title, prompt=prompt)
     except ValueError as readiness_error:
         # Recover only a missing/malformed readiness block. A valid HOLD
         # decision is authoritative and must never be retried into READY.
