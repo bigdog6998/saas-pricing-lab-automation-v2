@@ -21218,6 +21218,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "hubspot-free-plan-limitations-and-when-they-matter-397176c4c9a1",
+      "title": "HubSpot Free Plan Limitations and When They Matter",
+      "primary_keyword": "hubspot free plan limitations and when they matter",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-30T15:17:22.431583+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.activecampaign.com/blog/hubspot-free-plan-limitations"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
