@@ -725,7 +725,7 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
     )
 
     result = evidence_assistant.audit_article_claims(
-        sentences[0] + chr(10) + sentences[1],
+        chr(10).join(sentences),
         research_record(),
     )
 
