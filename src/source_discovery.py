@@ -701,9 +701,11 @@ def discover_official_source_urls(
     allow_legacy_gemini_fallback = (
         os.getenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "").strip().lower() == "true"
     )
-    if not allow_legacy_gemini_fallback:
-        # Production fails closed rather than asking a language model to
-        # fabricate a publisher path when search coverage is insufficient.
+    if not allow_legacy_gemini_fallback or unique_candidates:
+        # Search-index candidates are sufficient to proceed to independent
+        # URL fetching; never spend a model call merely to supplement them.
+        # Production also fails closed rather than asking a language model to
+        # fabricate a publisher path when both search passes are empty.
         return finish()
 
     api_key = os.getenv("GEMINI_API_KEY")
