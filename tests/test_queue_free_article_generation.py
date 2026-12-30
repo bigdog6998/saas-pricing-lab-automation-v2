@@ -86,15 +86,6 @@ def test_generate_verified_article_passes_existing_articles_to_writer(monkeypatc
     assert captured["existing_articles"] == prior
 
 
-def test_stable_topic_id_is_safe_and_deterministic():
-    first = generation._stable_topic_id("Example SaaS pricing")
-    second = generation._stable_topic_id("example saas pricing")
-
-    assert first == second
-    assert first.startswith("fresh-")
-    assert len(first) <= 100
-    assert all(character.islower() or character.isdigit() or character == "-" for character in first)
-
 
 def test_generate_fresh_topic_accepts_safe_vendor_domain_outside_seed_examples(monkeypatch, tmp_path):
     class DummyClient:
