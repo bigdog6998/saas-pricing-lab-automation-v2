@@ -127,10 +127,13 @@ def generate_fresh_topic(
     # itself, so a plausible but nonexistent URL cannot enter the article.
     candidates = discover_official_source_urls(
         topic_id=topic["title"][:120],
-        title=f'site:{domain} "{topic["vendor_name"]}" {topic["title"]}',
+        title=f'"{topic["vendor_name"]}" {topic["title"]}',
         research_prompt=topic["research_prompt"],
         seed_urls=[],
-        approved_domains=[domain],
+        # The publisher catalogue classifies sources; it is not a domain
+        # allowlist. Every candidate still passes HTTPS/SSRF checks and is
+        # fetched and quality-checked before its evidence can be used.
+        approved_domains=[],
         max_sources=5,
         target_sources=1,
         target_domains=1,
@@ -138,14 +141,15 @@ def generate_fresh_topic(
         vendor_domains=[domain],
     )
     selected_url = next(
-        (
-            url for url in candidates
-            if registrable_domain(validate_discovered_source_url(url).hostname) == domain
-        ),
+        (url for url in candidates if validate_discovered_source_url(url)),
         None,
     )
     if not selected_url:
-        raise ValueError("Search engines did not find a usable page on the proposed vendor domain.")
+        raise ValueError("Search engines did not find a usable source for the proposed SaaS topic.")
+    selected_domain = registrable_domain(
+        validate_discovered_source_url(selected_url).hostname
+    )
+    validate_source_url(selected_url, {selected_domain})
     topic["source_url"] = selected_url
     append_generation_diagnostic({
         "stage": "topic_source_validation",
@@ -155,7 +159,7 @@ def generate_fresh_topic(
         "vendor_domain": vendor_domain,
         "source_classification": "vendor_primary" if vendor_domain else "non_vendor_candidate",
     })
-    return topic, [domain], vendor_domain
+    return topic, [selected_domain], vendor_domain
 
 
 def generate_verified_article(
