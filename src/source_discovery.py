@@ -72,9 +72,11 @@ class _SearchResultParser(HTMLParser):
         if tag.lower() != "a":
             return
         values = dict(attrs)
-        classes = set(str(values.get("class", "")).split())
         href = values.get("href")
-        if href and classes.intersection(self.RESULT_CLASS_TOKENS):
+        # Google and Ask often put result classes on a parent element rather
+        # than the anchor itself. Collect anchors broadly, then reject search
+        # redirects and unsafe destinations during provider-specific parsing.
+        if href:
             self.urls.append(href)
 
 
