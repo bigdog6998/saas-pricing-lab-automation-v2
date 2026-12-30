@@ -114,6 +114,9 @@ def _search_engine_urls(query, limit=12):
     seen = set()
     errors = []
     provider_results = []
+    per_provider_limit = max(
+        2, min(4, (limit + len(_SEARCH_ENGINE_ENDPOINTS) - 1) // len(_SEARCH_ENGINE_ENDPOINTS))
+    )
     for provider, endpoint, query_key, allowed_hosts in _SEARCH_ENGINE_ENDPOINTS:
         if len(results) >= limit:
             break
@@ -135,7 +138,7 @@ def _search_engine_urls(query, limit=12):
                 PinnedHTTPSHandler(context=ssl.create_default_context()),
                 ApprovedRedirectHandler(allowed_hosts),
             )
-            with opener.open(request, timeout=remaining_timeout_seconds(8)) as response:
+            with opener.open(request, timeout=remaining_timeout_seconds(4)) as response:
                 body = response.read(2 * 1024 * 1024 + 1)
             if len(body) > 2 * 1024 * 1024:
                 raise ValueError("Search results page exceeded the 2 MiB safety limit.")
@@ -190,7 +193,7 @@ def _search_engine_urls(query, limit=12):
                     seen.add(canonical)
                     results.append(parsed._replace(query="", fragment="").geturl())
                     provider_count += 1
-                if len(results) >= limit:
+                if len(results) >= limit or provider_count >= per_provider_limit:
                     break
             provider_results.append({
                 "provider": provider,
