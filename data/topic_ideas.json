@@ -21192,6 +21192,32 @@
         "https://www.shopify.com/blog/7068398-10-best-comparison-shopping-engines-to-increase-ecommerce-sales"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "calculate-employee-costs-globally-deel-documentation-2b35f38f8c7a",
+      "title": "Calculate Employee Costs Globally | Deel | Documentation",
+      "primary_keyword": "calculate employee costs globally deel documentation",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-30T15:01:24.950904+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.deel.com/api/eor-endpoints/eor-cost-calculator/get-employment-cost"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "data-pipeline-failures-cost-enterprises-3-million-per-month-06d223c50094",
+      "title": "Data Pipeline Failures Cost Enterprises $3 Million per Month ...",
+      "primary_keyword": "data pipeline failures cost enterprises 3 million per month",
+      "category": "data-integration",
+      "discovered_at": "2026-12-30T15:06:31.018241+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/press/data-pipeline-failures-cost-enterprises-3-million-per-month-fivetran-benchmark-finds"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
