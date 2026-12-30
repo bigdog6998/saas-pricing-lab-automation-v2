@@ -20970,6 +20970,19 @@
         "https://docs.stripe.com/subscriptions/pricing-models/flat-rate-pricing"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "grok-4-5-pricing-for-subscription-plans-help-grok-80a811e0fc95",
+      "title": "Grok 4.5 pricing for subscription plans - Help - Grok ...",
+      "primary_keyword": "grok 4 5 pricing for subscription plans help grok",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-30T10:39:38.226735+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.cursor.com/t/grok-4-5-pricing-for-subscription-plans/165207"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
