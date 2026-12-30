@@ -388,7 +388,7 @@ def generate_one_article(
     fetcher=None,
     api_key: str | None = None,
 ) -> dict:
-    """Generate one fresh topic and article using two normal model calls.
+    """Research one source and write an article; optionally reuse a chosen topic.
 
     A failed topic or article raises an exception for the caller to skip.
     This function never publishes, schedules, or writes to WordPress.
@@ -399,8 +399,7 @@ def generate_one_article(
     key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
     if not isinstance(key, str) or not key.strip():
         raise RuntimeError("The existing GEMINI_API_KEY repository secret is required.")
-    # Keep both stages on Flash-Lite by default. Do not silently fall back
-    # to a larger model: the low-cost path must remain predictable.
+    # Keep generation on Flash-Lite; never silently switch to a larger model.
     primary_model = "gemini-3.5-flash-lite"
     fallback_model = primary_model
 
