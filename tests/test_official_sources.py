@@ -497,6 +497,26 @@ def test_extracts_readable_page_text(monkeypatch):
 
 
 
+
+def test_accepts_extracted_pricing_page_above_legacy_30k_limit(monkeypatch):
+    main_text = "Pricing plan details and usage limits. " * 1100
+    html = (
+        "<html><body><nav>" + ("navigation boilerplate " * 3000)
+        + "</nav><main><h1>Pricing</h1><p>" + main_text
+        + "</p></main><footer>" + ("footer boilerplate " * 3000)
+        + "</footer></body></html>"
+    ).encode("utf-8")
+    install_fake_fetch(monkeypatch, html)
+
+    result = fetch_official_page("https://example.com/pricing", ["example.com"])
+
+    assert len(result["content"]) > 30000
+    assert len(result["content"]) <= official_sources.MAX_EXTRACTED_TEXT
+    assert "navigation boilerplate" not in result["content"]
+    assert "footer boilerplate" not in result["content"]
+
+
+
 def test_preserves_table_row_boundaries_in_readable_source_text(monkeypatch):
     install_fake_fetch(
         monkeypatch,
