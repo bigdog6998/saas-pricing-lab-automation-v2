@@ -391,6 +391,7 @@ def generate_one_article(
     *,
     topic: dict | None = None,
     approved_domains: list[str] | None = None,
+    vendor_domain: str | None = None,
     fetcher=None,
     api_key: str | None = None,
 ) -> dict:
@@ -445,14 +446,24 @@ def generate_one_article(
     ):
         raise ValueError("Official source page did not return usable evidence.")
     source_content = source["content"]
-    vendor_tokens = [
-        token.casefold()
-        for token in re.findall(r"[A-Za-z0-9]+", topic["vendor_name"])
-        if len(token) > 2
-    ]
-    page_text = source_content.casefold()
-    if vendor_tokens and not any(token in page_text for token in vendor_tokens):
-        raise ValueError("Fetched page does not appear to identify the proposed vendor.")
+    # Require vendor identity only when the fetched source is actually on
+    # the vendor's own domain. Independent publishers are valid evidence too.
+    source_host = normalize_hostname(validate_discovered_source_url(source["source_url"]).hostname)
+    normalized_vendor_domain = normalize_hostname(vendor_domain) if vendor_domain else None
+    is_vendor_host = bool(
+        normalized_vendor_domain
+        and (source_host == normalized_vendor_domain
+             or source_host.endswith("." + normalized_vendor_domain))
+    )
+    if is_vendor_host:
+        vendor_tokens = [
+            token.casefold()
+            for token in re.findall(r"[A-Za-z0-9]+", topic["vendor_name"])
+            if len(token) > 2
+        ]
+        page_text = source_content.casefold()
+        if vendor_tokens and not any(token in page_text for token in vendor_tokens):
+            raise ValueError("Fetched vendor page does not identify the proposed vendor.")
     client = genai.Client(api_key=key.strip(), http_options=gemini_http_options())
     try:
         article_text, article_model = _generate(
