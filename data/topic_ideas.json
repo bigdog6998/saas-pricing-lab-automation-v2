@@ -20343,6 +20343,21 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-plans-for-every-developer-github-1dffe83aae07",
+      "title": "Pricing · Plans for every developer · GitHub",
+      "primary_keyword": "pricing plans for every developer github",
+      "category": "security-devops",
+      "discovered_at": "2026-12-29T23:53:50.995069+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://github.com/pricing/business-hosted"
+      ],
+      "official_source_urls": [
+        "https://github.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
