@@ -144,7 +144,7 @@ def test_generate_one_article_uses_two_model_calls_and_fetches_official_page(mon
     assert result["maximum_api_attempts"] == 6
     assert result["quality"]["passed"] is True
     assert result["published"] is False
-    assert fetched == [("https://acme.com/pricing", ["acme.com"])]
+    assert fetched == [("https://acme.com/pricing", {"acme.com"})]
 
 
 def test_quality_check_warns_instead_of_rejecting_concise_articles_for_length_or_headings():
@@ -365,6 +365,15 @@ def test_quality_check_does_not_carry_unrelated_text_into_price_context():
     )
     assert report["passed"] is False
     assert any("Pricing details do not match" in error for error in report["errors"])
+
+
+TOPIC = {
+    "title": "Vendor X pricing guide",
+    "primary_keyword": "Vendor X pricing",
+    "research_prompt": "Explain Vendor X pricing options.",
+    "vendor_name": "Vendor X",
+    "source_url": "https://vendor.example/pricing",
+}
 
 
 def test_generate_one_article_tries_next_source_when_first_fetch_fails(monkeypatch):
