@@ -393,7 +393,7 @@ def _apply_repair_patches(
                 pieces = [re.escape(piece) for piece in span_text.split()]
                 if not pieces:
                     raise ValueError("Repair patch sentence ID resolves to empty article text.")
-                span_pattern = re.compile(r"\\s+".join(pieces))
+                span_pattern = re.compile(r"\s+".join(pieces))
                 positions = [
                     (match.start(), match.end())
                     for match in span_pattern.finditer(article)
