@@ -124,7 +124,7 @@ def test_pricing_review_passes_final_gate_only_when_disputed_prices_are_omitted(
         lambda research_record: None,
     )
     report = article_pipeline._build_pipeline_gate_report(
-        research_record={},
+        research_record={"research_readiness": {"decision": "READY"}},
         source_quality_audit=audit,
         preflight_report={"status": "pass", "errors": []},
         evidence_audit={"passed": True, "errors": []},
