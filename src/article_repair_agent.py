@@ -371,7 +371,7 @@ def _apply_repair_patches(
             article_items = article_sentences(article)
             if supplied_sentence_id:
                 sentence_id_match = re.fullmatch(
-                    r"sentence-(\\d{5})-([0-9a-f]{12})",
+                    r"sentence-(\d{5})-([0-9a-f]{12})",
                     supplied_sentence_id,
                 )
                 if not sentence_id_match:
@@ -599,7 +599,7 @@ def repair_article(article, research_record, diagnostics, title,
     verbatim_targets = []
     for finding in actionable_findings:
         sentence_id = finding.get("sentence_id", "")
-        match = re.fullmatch(r"sentence-(\\d{5})-([0-9a-f]{12})", sentence_id) if sentence_id else None
+        match = re.fullmatch(r"sentence-(\d{5})-([0-9a-f]{12})", sentence_id) if sentence_id else None
         if match:
             position = int(match.group(1))
             if position < 1 or position > len(original_article_sentences):
