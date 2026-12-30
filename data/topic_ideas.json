@@ -20622,6 +20622,49 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "microsoft-security-copilot-pricing-microsoft-security-9c1657e40d51",
+      "title": "Microsoft Security Copilot – Pricing | Microsoft Security",
+      "primary_keyword": "microsoft security copilot pricing microsoft security",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-30T01:19:18.878397+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.microsoft.com/en-us/security/pricing/microsoft-security-copilot/"
+      ],
+      "official_source_urls": [
+        "https://www.microsoft.com/en-us/security/pricing/microsoft-security-copilot/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "consumption-based-pricing-for-agents-built-in-sharepoint-ccdf6f637a4c",
+      "title": "Consumption-based pricing for agents built in SharePoint",
+      "primary_keyword": "consumption based pricing for agents built in sharepoint",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-30T01:19:18.878397+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://techcommunity.microsoft.com/blog/spblog/consumption-based-pricing-for-agents-built-in-sharepoint/4389591"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "products-and-prices-stripe-documentation-d13548d27505",
+      "title": "Products and prices | Stripe Documentation",
+      "primary_keyword": "products and prices stripe documentation",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-30T01:19:18.878397+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/invoicing/products-prices"
+      ],
+      "official_source_urls": [
+        "https://docs.stripe.com/invoicing/products-prices"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
