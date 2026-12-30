@@ -140,6 +140,7 @@ Editorial requirements:
 - Use only facts directly supported by the supplied source. If pricing or a
   feature is not stated, say it is not stated or omit it.
 - Preserve exact currencies, billing periods, seat bases, conditions, and limits.
+- State a price only when the same amount, plan, billing period, seat basis, and any annual or promotional condition are present together in the source. Never borrow a price from a different plan or billing option.
 - Do not invent prices, features, statistics, comparisons, quotes, testimonials,
   personal experience, or market-wide conclusions.
 - Explain general buying advice as advice, not as a claim about the vendor.
@@ -281,7 +282,7 @@ def _price_claims(text: str) -> list[tuple]:
             r"\b(?:promo(?:tional)?|discount(?:ed)?|introductory|limited[- ]time|first month)\b",
             lowered,
         ) else "standard"
-        starting = bool(re.search(r"\b(?:starting\s+at|starts\s+at|from)\b", lowered))
+        starting = bool(re.search(r"\b(?:starting\s+at|starts\s+at|starting\s+from)\b", lowered))
         price_range = len(matches) > 1 or bool(re.search(r"(?:\bprice\s+range\b|\bfrom\b.*\bto\b|[–—])", lowered))
         for match in matches:
             currency = match.group("currency").upper()
