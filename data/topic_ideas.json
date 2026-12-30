@@ -20788,6 +20788,32 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "proration-and-refunds-on-workspace-and-site-plans-68343974152b",
+      "title": "Proration and refunds on Workspace and Site plans",
+      "primary_keyword": "proration and refunds on workspace and site plans",
+      "category": "design-content",
+      "discovered_at": "2026-12-30T03:13:07.204307+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.webflow.com/hc/en-us/articles/33961232347411-Proration-and-refunds-on-Workspace-and-Site-plans"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "etl-cost-calculation-estimate-your-workload-costs-0e462c8ab06b",
+      "title": "ETL Cost Calculation: Estimate Your Workload Costs",
+      "primary_keyword": "etl cost calculation estimate your workload costs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-30T03:14:20.825605+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://airbyte.com/learn/how-to-calculate-the-cost-of-running-etl-workloads"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
