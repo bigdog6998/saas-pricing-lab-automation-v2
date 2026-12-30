@@ -460,6 +460,8 @@ def discover_official_source_urls(
     target_domains: int = None,
     target_independent_domains: int = None,
     vendor_domains: list = None,
+    force_fallback: bool = False,
+    exclude_urls: list = None,
 ) -> list:
     """Return seeds plus grounded candidates with bounded retry and diagnostics."""
     if not isinstance(seed_urls, list):
@@ -468,6 +470,12 @@ def discover_official_source_urls(
         vendor_domains = []
     if not isinstance(vendor_domains, list):
         raise ValueError("Vendor source domains must be supplied as a list.")
+    if not isinstance(force_fallback, bool):
+        raise ValueError("The source-discovery fallback flag must be boolean.")
+    if exclude_urls is None:
+        exclude_urls = []
+    if not isinstance(exclude_urls, list):
+        raise ValueError("Excluded discovery URLs must be supplied as a list.")
     vendor_domains = (
         sorted(normalize_approved_domains(vendor_domains))
         if vendor_domains else []
@@ -517,6 +525,12 @@ def discover_official_source_urls(
         if canonical not in seen:
             selected.append(url)
             seen.add(canonical)
+    for url in exclude_urls:
+        try:
+            validate_discovered_source_url(url)
+            seen.add(_canonical_url(url))
+        except (TypeError, ValueError):
+            continue
     if len(selected) > max_sources:
         raise ValueError(
             "The unique seed source count cannot exceed the configured discovery limit."
@@ -559,7 +573,7 @@ def discover_official_source_urls(
             and len(report["selected_domains"]) >= target_domains
             and len(report["selected_independent_domains"]) >= target_independent_domains
         )
-        report["fallback_used"] = len(report["attempts"]) > 1
+        report["fallback_used"] = bool(report.get("fallback_used")) or len(report["attempts"]) > 1
         missing_sources = max(0, target_sources - len(selected))
         missing_domains = max(0, target_domains - len(report["selected_domains"]))
         missing_independent = max(
@@ -629,11 +643,15 @@ def discover_official_source_urls(
         })
         return pass_candidates, pass_errors
 
-    primary_candidates, primary_errors = run_search_pass(
-        search_queries, 1, "primary_search"
-    )
-    candidates.extend(primary_candidates)
-    search_errors.extend(primary_errors)
+    primary_candidates = []
+    primary_errors = []
+    fallback_search_queries = []
+    if not force_fallback:
+        primary_candidates, primary_errors = run_search_pass(
+            search_queries, 1, "primary_search"
+        )
+        candidates.extend(primary_candidates)
+        search_errors.extend(primary_errors)
 
     unique_candidates = []
     candidate_seen = set(seen)
@@ -645,16 +663,15 @@ def discover_official_source_urls(
         if len(unique_candidates) >= MAX_DISCOVERY_CANDIDATES:
             break
 
-    # If configured seeds all failed or the first search pass found no usable
-    # publisher URLs, run a second, vendor/domain-targeted search pass. This
-    # does not invent URLs: every candidate still comes from a search result
-    # and must pass the normal HTTPS, SSRF, fetch, and content checks.
-    fallback_search_queries = []
-    if not unique_candidates:
+    # If configured seeds fail or a first search pass yields no usable
+    # publisher URLs, perform a second domain-targeted query pass. A caller
+    # may also force this pass after every first-pass candidate failed fetch.
+    if force_fallback or not unique_candidates:
         for domain in vendor_domains[:4]:
             fallback_search_queries.extend([
                 f"site:{domain} pricing plans billing",
                 f"site:{domain} official pricing fees usage limits",
+                f"{domain} official pricing page",
             ])
         if not fallback_search_queries:
             fallback_search_queries = [
@@ -663,8 +680,9 @@ def discover_official_source_urls(
                 f'{research_prompt.strip()[:180]} pricing official source',
             ]
         fallback_candidates, fallback_errors = run_search_pass(
-            fallback_search_queries[:8], 2, "fallback_search"
+            fallback_search_queries[:10], 2 if force_fallback else 2, "fallback_search"
         )
+        report["fallback_used"] = True
         candidates.extend(fallback_candidates)
         search_errors.extend(fallback_errors)
         for url in fallback_candidates:
@@ -675,6 +693,23 @@ def discover_official_source_urls(
             if len(unique_candidates) >= MAX_DISCOVERY_CANDIDATES:
                 break
 
+    report["candidate_count"] = len(unique_candidates)
+    report["candidate_records"] = [
+        {
+            "candidate_id": hashlib.sha256(url.encode("utf-8")).hexdigest(),
+            "attempt": 2 if fallback_search_queries and url in candidates[len(primary_candidates):] else 1,
+            "model": "duckduckgo-html-search",
+            "url": url[:2048],
+            "publisher_domain": source_domain(url),
+            "outcome": "eligible",
+            "reason": None,
+            "canonical_key": hashlib.sha256(_canonical_url(url).encode("utf-8")).hexdigest(),
+        }
+        for url in unique_candidates[:MAX_DISCOVERY_CANDIDATES]
+    ]
+    allow_legacy_gemini_fallback = (
+        os.getenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "").strip().lower() == "true"
+    )
     chosen = _select_candidates(
         selected,
         unique_candidates,
