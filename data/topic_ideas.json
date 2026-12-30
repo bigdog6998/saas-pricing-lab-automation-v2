@@ -21026,6 +21026,21 @@
         "https://docs.stripe.com/billing/subscriptions/billing-cycle"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-products-and-prices-work-stripe-documentation-79e0afe15b15",
+      "title": "How products and prices work | Stripe Documentation",
+      "primary_keyword": "how products and prices work stripe documentation",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-30T12:00:14.243973+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/products-prices/how-products-and-prices-work"
+      ],
+      "official_source_urls": [
+        "https://docs.stripe.com/products-prices/how-products-and-prices-work"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
