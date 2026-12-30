@@ -421,7 +421,7 @@ def generate_one_article(
     fetcher=None,
     api_key: str | None = None,
 ) -> dict:
-    """Research one source and write an article; optionally reuse a chosen topic.
+    """Try relevant source candidates until one page yields usable evidence, then write.
 
     A failed topic or article raises an exception for the caller to skip.
     This function never publishes, schedules, or writes to WordPress.
