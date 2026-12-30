@@ -91,3 +91,24 @@ def test_batch_persists_each_success_as_individual_jsonl_record(tmp_path):
     assert report["articles_created"] == 2
     assert len(records) == 2
     assert all(record["wordpress_written"] is False for record in records)
+
+
+def test_batch_logs_each_failure_and_persists_attempt_debug(monkeypatch, tmp_path, capsys):
+    debug_path = tmp_path / "debug" / "attempts.jsonl"
+    monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(debug_path))
+
+    report = run_article_batch(
+        lambda **kwargs: (_ for _ in ()).throw(
+            ValueError("source URL rejected during topic validation")
+        ),
+        target_articles=1,
+        max_attempts=1,
+    )
+
+    output = capsys.readouterr().out
+    records = [json.loads(line) for line in debug_path.read_text().splitlines()]
+    assert report["failures"][0]["error"] == "source URL rejected during topic validation"
+    assert "[ARTICLE ATTEMPT] attempt=1 status=started" in output
+    assert "[ARTICLE ATTEMPT] attempt=1 status=failed" in output
+    assert records[0]["stage"] == "batch_attempt"
+    assert records[0]["error"] == "source URL rejected during topic validation"
