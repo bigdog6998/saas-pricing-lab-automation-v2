@@ -611,8 +611,8 @@ def discover_official_source_urls(
         or not 5 <= max_sources <= 10
     ):
         raise ValueError("The source discovery limit must be between five and ten.")
-    target_sources = max_sources if target_sources is None else target_sources
-    target_domains = min(3, max_sources) if target_domains is None else target_domains
+    target_sources = 1 if target_sources is None else target_sources
+    target_domains = 1 if target_domains is None else target_domains
     vendor_domains = [] if vendor_domains is None else vendor_domains
     target_independent_domains = (
         0 if target_independent_domains is None
