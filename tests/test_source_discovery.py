@@ -36,6 +36,20 @@ def response_with_urls(*urls, search_queries=None):
     return SimpleNamespace(candidates=[candidate])
 
 
+
+def test_search_engine_registry_covers_major_and_alternative_engines():
+    providers = {item[0] for item in source_discovery._SEARCH_ENGINE_ENDPOINTS}
+    assert {"google", "bing", "yahoo", "ask", "duckduckgo"} <= providers
+
+
+def test_search_result_parser_accepts_anchor_without_result_css_class():
+    parser = source_discovery._SearchResultParser()
+    parser.feed('<a href="https://vendor.example/pricing">Pricing</a>')
+    parser.close()
+    assert parser.urls == ["https://vendor.example/pricing"]
+
+
+
 def test_discovery_returns_grounded_unique_urls_across_open_web(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
@@ -310,7 +324,7 @@ def test_discovery_retries_once_when_first_grounded_search_is_empty(monkeypatch)
     assert result.report["attempts"][0]["grounded_candidates"] == 0
     gemini_attempts = [
         item for item in result.report["attempts"]
-        if item.get("model") != "duckduckgo-html-search"
+        if item.get("model") != "multi-search-engine-html"
     ]
     assert gemini_attempts[-1]["target_met"] is True
 
@@ -584,7 +598,7 @@ def test_discovery_uses_third_grounded_search_attempt_when_coverage_is_still_sho
     assert result == ["https://vendor.example/pricing"]
     gemini_attempts = [
         item for item in result.report["attempts"]
-        if item.get("model") != "duckduckgo-html-search"
+        if item.get("model") != "multi-search-engine-html"
     ]
     assert len(gemini_attempts) == source_discovery.MAX_DISCOVERY_ATTEMPTS
     assert result.report["target_met"] is False
@@ -726,7 +740,7 @@ def test_discovery_uses_fallback_model_when_grounding_metadata_is_missing(monkey
     assert "https://techcrunch.com/independent-pricing-research" in result
     gemini_attempts = [
         item for item in result.report["attempts"]
-        if item.get("model") != "duckduckgo-html-search"
+        if item.get("model") != "multi-search-engine-html"
     ]
     assert gemini_attempts[0]["diagnostic_code"] == "no_grounding_metadata"
     assert gemini_attempts[0]["grounding_metadata_count"] == 0
@@ -773,7 +787,7 @@ def test_discovery_distinguishes_search_queries_without_grounding_chunks(monkeyp
     assert requested_models[:2] == ["primary-model", "fallback-model"]
     first_attempt = next(
         item for item in result.report["attempts"]
-        if item.get("model") != "duckduckgo-html-search"
+        if item.get("model") != "multi-search-engine-html"
     )
     assert first_attempt["diagnostic_code"] == "grounding_queries_without_web_chunks"
     assert first_attempt["web_search_query_count"] == 1
@@ -810,7 +824,7 @@ def test_discovery_attempt_diagnostics_are_immutable_snapshots(monkeypatch):
 
     attempts = [
         item for item in result.report["attempts"]
-        if item.get("model") != "duckduckgo-html-search"
+        if item.get("model") != "multi-search-engine-html"
     ]
     assert len(attempts) >= 2
     assert attempts[0]["rejection_reasons"] is not attempts[1]["rejection_reasons"]
