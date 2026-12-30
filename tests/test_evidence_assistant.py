@@ -1458,7 +1458,7 @@ def test_coverage_mismatch_splits_batch_to_single_sentences(monkeypatch):
         sentences, research_record()
     )
     assert calls == [
-        "\\n".join(sentences),
+        "\n".join(sentences),
         sentences[0],
         sentences[1],
     ]
