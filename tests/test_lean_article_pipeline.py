@@ -350,7 +350,7 @@ def test_generate_records_raw_model_output_and_token_usage(monkeypatch, tmp_path
 
 def test_quality_check_matches_price_to_adjacent_plan_heading():
     article = _article() + "\\n\\nThe Professional plan starts at $19.99 per month when billed annually."
-    source = "Professional Plan\\n$19.99 per month when billed annually."
+    source = "Professional Plan\\nStarting at $19.99 per month when billed annually."
     report = lean.validate_lean_article(
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
     )
