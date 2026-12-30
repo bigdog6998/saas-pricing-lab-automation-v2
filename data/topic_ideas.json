@@ -20695,6 +20695,34 @@
         "https://www.twilio.com/en-us/products/conversational-ai/pricing"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "why-ai-pricing-is-moving-to-credits-metronome-blog-bde27e60a54c",
+      "title": "Why AI Pricing Is Moving to Credits | Metronome blog",
+      "primary_keyword": "why ai pricing is moving to credits metronome blog",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-30T02:26:52.535675+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://metronome.com/blog/why-ai-pricing-is-moving-to-credits"
+      ],
+      "official_source_urls": [
+        "https://metronome.com/blog/why-ai-pricing-is-moving-to-credits"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "sitemap-pricing-vault-961c6fe8b6ba",
+      "title": "Sitemap - Pricing Vault",
+      "primary_keyword": "sitemap pricing vault",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-30T02:30:49.174311+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://pricingvault.togai.com/sitemap"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
