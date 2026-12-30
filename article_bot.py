@@ -87,7 +87,12 @@ def existing_posts():
     titles, future_dates = [], []
     for page in range(1, 11):  # Covers the latest 1,000 posts, including a large queued backlog.
         url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status=publish,draft,future&_fields=slug,title,date_gmt,status"
-        rows = request_json(url, headers=wp_auth(), timeout=45)
+        try:
+            rows = request_json(url, headers=wp_auth(), timeout=45)
+        except RuntimeError as exc:
+            if page > 1 and ("rest_post_invalid_page_number" in str(exc) or "invalid page number" in str(exc).lower()):
+                break
+            raise
         if not rows:
             break
         titles.extend(html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))) for row in rows)
