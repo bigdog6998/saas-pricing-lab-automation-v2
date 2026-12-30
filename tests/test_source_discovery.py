@@ -39,7 +39,7 @@ def response_with_urls(*urls, search_queries=None):
 
 def test_search_engine_registry_covers_major_and_alternative_engines():
     providers = {item[0] for item in source_discovery._SEARCH_ENGINE_ENDPOINTS}
-    assert {"google", "bing", "yahoo", "ask", "duckduckgo"} <= providers
+    assert {"google", "bing", "yahoo", "ask", "duckduckgo", "brave", "mojeek", "ecosia"} <= providers
 
 
 def test_search_result_parser_accepts_anchor_without_result_css_class():
