@@ -76,15 +76,25 @@ def generate_fresh_topic(
             "raw_output": response_text[:20000],
         })
         raise
-    if set(topic) != set(REQUIRED_TOPIC_FIELDS) or not all(
-        isinstance(topic.get(field), str) and topic[field].strip()
-        for field in REQUIRED_TOPIC_FIELDS
-    ):
-        raise ValueError("Generated topic is missing required fields.")
-    if len(topic["title"]) > 240 or len(topic["research_prompt"]) > 4000:
-        raise ValueError("Generated topic fields exceed their allowed size.")
-    if not re.fullmatch(r"[a-z0-9][a-z0-9 .&'()+-]{1,100}", topic["vendor_name"], re.I):
-        raise ValueError("Generated vendor name is invalid.")
+    try:
+        if set(topic) != set(REQUIRED_TOPIC_FIELDS) or not all(
+            isinstance(topic.get(field), str) and topic[field].strip()
+            for field in REQUIRED_TOPIC_FIELDS
+        ):
+            raise ValueError("Generated topic is missing required fields.")
+        if len(topic["title"]) > 240 or len(topic["research_prompt"]) > 4000:
+            raise ValueError("Generated topic fields exceed their allowed size.")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9 .&'()+-]{1,100}", topic["vendor_name"], re.I):
+            raise ValueError("Generated vendor name is invalid.")
+    except Exception as error:
+        append_generation_diagnostic({
+            "stage": "topic_schema_validation",
+            "status": "rejected",
+            "error_type": type(error).__name__,
+            "error": str(error)[:1000],
+            "raw_output": response_text[:20000],
+        })
+        raise
 
     try:
         parsed = validate_discovered_source_url(topic["source_url"])
