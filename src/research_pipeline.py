@@ -1547,6 +1547,9 @@ def research_official_source(
                 )
                 fallback_urls = list(fallback_result)
                 fallback_report = getattr(fallback_result, "report", {})
+                discovery_report.setdefault("attempts", [])
+                discovery_report.setdefault("candidate_records", [])
+                discovery_report.setdefault("candidate_count", 0)
                 discovery_report["attempts"].extend(
                     fallback_report.get("attempts", [])
                     if isinstance(fallback_report, dict) else []
