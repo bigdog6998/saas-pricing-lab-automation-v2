@@ -187,7 +187,7 @@ def test_generate_fresh_topic_accepts_safe_independent_source_domain(monkeypatch
         lambda **kwargs: ["https://independent-research.example/reports/saas-pricing"],
     )
 
-    topic, approved_domains, vendor_domain = generation.generate_fresh_topic(
+    topic, approved_domains, vendor_domain, candidate_urls = generation.generate_fresh_topic(
         seed_context="Find relevant primary or independent research sources.",
         api_key="test-key",
     )
@@ -195,3 +195,42 @@ def test_generate_fresh_topic_accepts_safe_independent_source_domain(monkeypatch
     assert topic["source_url"] == "https://independent-research.example/reports/saas-pricing"
     assert approved_domains == ["independent-research.example"]
     assert vendor_domain is None
+    assert candidate_urls == ["https://independent-research.example/reports/saas-pricing"]
+
+
+def test_catalog_candidates_are_added_to_discovery_seeds(monkeypatch, tmp_path):
+    class DummyClient:
+        def close(self):
+            pass
+
+    monkeypatch.setattr(generation.genai, "Client", lambda **kwargs: DummyClient())
+    monkeypatch.setattr(generation, "gemini_http_options", lambda: None)
+    monkeypatch.setattr(
+        generation,
+        "_generate",
+        lambda *args, **kwargs: (__import__("json").dumps(TOPIC), "gemini-3.5-flash-lite"),
+    )
+    monkeypatch.setattr(
+        generation,
+        "_catalog_source_candidates",
+        lambda topic, limit=9: ["https://research.example/vendor-x-pricing"],
+    )
+    monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(tmp_path / "debug.jsonl"))
+    captured = {}
+    monkeypatch.setattr(
+        generation,
+        "discover_official_source_urls",
+        lambda **kwargs: captured.update(kwargs) or kwargs["seed_urls"],
+    )
+
+    _topic, domains, _vendor, urls = generation.generate_fresh_topic(
+        seed_context="Broad SaaS research.",
+        api_key="test-key",
+    )
+
+    assert captured["seed_urls"] == [
+        TOPIC["source_url"],
+        "https://research.example/vendor-x-pricing",
+    ]
+    assert urls == captured["seed_urls"]
+    assert domains == ["research.example", "vendor.example"]
