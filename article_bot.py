@@ -84,16 +84,21 @@ def wp_auth():
 
 
 def existing_posts():
-    url = SITE + "/wp-json/wp/v2/posts?per_page=100&status=publish,draft,future&_fields=slug,title,date_gmt,status"
-    rows = request_json(url, headers=wp_auth(), timeout=45)
-    titles = [html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))) for row in rows]
-    future_dates = []
-    for row in rows:
-        if row.get("status") == "future" and row.get("date_gmt"):
-            try:
-                future_dates.append(dt.datetime.fromisoformat(row["date_gmt"].replace("Z", "+00:00")))
-            except ValueError:
-                pass
+    titles, future_dates = [], []
+    for page in range(1, 11):  # Covers the latest 1,000 posts, including a large queued backlog.
+        url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status=publish,draft,future&_fields=slug,title,date_gmt,status"
+        rows = request_json(url, headers=wp_auth(), timeout=45)
+        if not rows:
+            break
+        titles.extend(html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))) for row in rows)
+        for row in rows:
+            if row.get("status") == "future" and row.get("date_gmt"):
+                try:
+                    future_dates.append(dt.datetime.fromisoformat(row["date_gmt"].replace("Z", "+00:00")))
+                except ValueError:
+                    pass
+        if len(rows) < 100:
+            break
     return titles, max(future_dates, default=None)
 
 
