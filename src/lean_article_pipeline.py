@@ -236,6 +236,86 @@ def source_copy_overlap(article: str, source_text: str) -> float:
     return len(article_shingles & source_shingles) / len(article_shingles)
 
 
+_PRICE_PATTERN = re.compile(
+    r"(?<![\\w])(?P<currency>USD|EUR|GBP|CAD|AUD|NZD|[$€£])\\s*"
+    r"(?P<amount>\\d[\\d,]*(?:\\.\\d{1,2})?)",
+    re.IGNORECASE,
+)
+_PRICE_PLAN_NAMES = (
+    "free", "starter", "basic", "standard", "pro", "professional",
+    "plus", "premium", "business", "enterprise", "team", "growth",
+    "scale", "advanced", "ultimate", "essential", "core",
+)
+
+
+def _price_claims(text: str) -> list[tuple]:
+    """Extract price and its nearby plan, billing, and qualification context."""
+    claims = []
+    for line in text.splitlines():
+        matches = list(_PRICE_PATTERN.finditer(line))
+        if not matches:
+            continue
+        lowered = line.casefold()
+        if re.search(r"\\b(?:per\\s+month|monthly|/\\s*(?:mo|month))\\b", lowered):
+            period = "monthly"
+        elif re.search(r"\\b(?:per\\s+year|yearly|annually|annual|/\\s*(?:yr|year))\\b", lowered):
+            period = "annual"
+        elif re.search(r"\\b(?:per\\s+week|weekly|/\\s*(?:wk|week))\\b", lowered):
+            period = "weekly"
+        elif re.search(r"\\b(?:one[- ]time|once|per\\s+project)\\b", lowered):
+            period = "one_time"
+        else:
+            period = "unspecified"
+        basis_match = re.search(
+            r"\\bper\\s+(user|seat|member|license|account|workspace|project|"
+            r"organization|gb|transaction|api call)\\b",
+            lowered,
+        )
+        basis = re.sub(r"\\s+", "_", basis_match.group(1)) if basis_match else "unspecified"
+        plan = next((name for name in _PRICE_PLAN_NAMES if re.search(r"\\b" + re.escape(name) + r"\\b", lowered)), "unspecified")
+        commitment = "annual_commitment" if re.search(
+            r"\\b(?:billed|billing|paid|payment)\\s+annually\\b|\\bannual\\s+commitment\\b",
+            lowered,
+        ) else "no_annual_commitment"
+        promotion = "promotion" if re.search(
+            r"\\b(?:promo(?:tional)?|discount(?:ed)?|introductory|limited[- ]time|first month)\\b",
+            lowered,
+        ) else "standard"
+        starting = bool(re.search(r"\\b(?:starting\\s+at|starts\\s+at|from)\\b", lowered))
+        price_range = len(matches) > 1 or bool(re.search(r"(?:\\bprice\\s+range\\b|\\bfrom\\b.*\\bto\\b|[–—])", lowered))
+        for match in matches:
+            currency = match.group("currency").upper()
+            if currency == "$":
+                currency = "USD"
+            elif currency == "€":
+                currency = "EUR"
+            elif currency == "£":
+                currency = "GBP"
+            amount = match.group("amount").replace(",", "")
+            claims.append((
+                currency, amount, period, basis, plan,
+                commitment, promotion, starting, price_range,
+            ))
+    return claims
+
+
+def find_unsupported_price_claims(article: str, source_text: str) -> list[str]:
+    """Require each published price to match its source's full pricing context."""
+    article_claims = _price_claims(article)
+    source_claims = set(_price_claims(source_text))
+    unsupported = []
+    for claim in article_claims:
+        if claim not in source_claims:
+            currency, amount, period, basis, plan, commitment, promotion, starting, price_range = claim
+            context = "/".join((period, basis, plan, commitment, promotion))
+            if starting:
+                context += "/starting-price"
+            if price_range:
+                context += "/range"
+            unsupported.append(f"{currency} {amount} ({context})")
+    return sorted(set(unsupported))
+
+
 def validate_lean_article(
     article: str,
     title: str,
@@ -273,6 +353,9 @@ def validate_lean_article(
     unsupported_numbers = find_unsupported_numeric_claims(article, source_text)
     if unsupported_numbers:
         errors.append("Potentially unsupported numeric claims: " + ", ".join(unsupported_numbers[:20]))
+    unsupported_prices = find_unsupported_price_claims(article, source_text)
+    if unsupported_prices:
+        errors.append("Pricing details do not match the source's plan and billing terms: " + ", ".join(unsupported_prices[:20]))
     copied_overlap = source_copy_overlap(article, source_text)
     if copied_overlap >= COPY_OVERLAP_THRESHOLD:
         errors.append(
