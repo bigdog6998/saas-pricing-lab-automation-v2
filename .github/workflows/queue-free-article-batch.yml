@@ -56,6 +56,7 @@ jobs:
       GEMINI_API_KEY: ${{ inputs.preflight_only == false && inputs.approve_paid_generation == true && secrets.GEMINI_API_KEY || '' }}
       GEMINI_MODEL: gemini-3.5-flash-lite
       GEMINI_FALLBACK_MODEL: gemini-3.5-flash-lite
+      SOURCE_DISCOVERY_GEMINI_FALLBACK: "true"
       GEMINI_WRITER_MODEL: gemini-3.5-flash-lite
       GEMINI_WRITER_FALLBACK_MODEL: gemini-3.5-flash-lite
       GEMINI_REPAIR_MODEL: gemini-3.5-flash-lite
