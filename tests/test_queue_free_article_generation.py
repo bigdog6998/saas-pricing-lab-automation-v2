@@ -99,3 +99,55 @@ def test_stable_topic_id_is_safe_and_deterministic():
     assert first.startswith("fresh-")
     assert len(first) <= 100
     assert all(character.islower() or character.isdigit() or character == "-" for character in first)
+
+
+def test_generate_fresh_topic_accepts_safe_vendor_domain_outside_seed_examples(monkeypatch, tmp_path):
+    class DummyClient:
+        def close(self):
+            pass
+
+    monkeypatch.setattr(generation.genai, "Client", lambda **kwargs: DummyClient())
+    monkeypatch.setattr(generation, "gemini_http_options", lambda: None)
+    monkeypatch.setattr(
+        generation,
+        "_generate",
+        lambda *args, **kwargs: (
+            __import__("json").dumps(TOPIC),
+            "gemini-3.5-flash-lite",
+        ),
+    )
+    monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(tmp_path / "debug.jsonl"))
+
+    topic, approved_domains, vendor_domain = generation.generate_fresh_topic(
+        seed_context="The seed examples mention site:another-vendor.example only.",
+        api_key="test-key",
+    )
+
+    assert topic == TOPIC
+    assert approved_domains == ["vendor.example"]
+    assert vendor_domain == "vendor.example"
+
+
+def test_generate_fresh_topic_rejects_vendor_domain_brand_mismatch(monkeypatch, tmp_path):
+    class DummyClient:
+        def close(self):
+            pass
+
+    mismatched = {**TOPIC, "source_url": "https://attacker.example/pricing"}
+    monkeypatch.setattr(generation.genai, "Client", lambda **kwargs: DummyClient())
+    monkeypatch.setattr(generation, "gemini_http_options", lambda: None)
+    monkeypatch.setattr(
+        generation,
+        "_generate",
+        lambda *args, **kwargs: (
+            __import__("json").dumps(mismatched),
+            "gemini-3.5-flash-lite",
+        ),
+    )
+    monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(tmp_path / "debug.jsonl"))
+
+    with pytest.raises(ValueError, match="does not match the proposed vendor name"):
+        generation.generate_fresh_topic(
+            seed_context="The seed examples mention site:another-vendor.example only.",
+            api_key="test-key",
+        )
