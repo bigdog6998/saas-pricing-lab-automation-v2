@@ -194,3 +194,36 @@ def test_quality_check_accepts_starting_price_when_source_supports_the_amount():
         article, "Acme Software Pricing Guide", "Acme pricing", source, []
     )
     assert report["passed"] is True
+
+
+def test_generate_records_raw_model_output_and_token_usage(monkeypatch, tmp_path):
+    class Usage:
+        prompt_token_count = 321
+        candidates_token_count = 145
+        total_token_count = 466
+        thoughts_token_count = 0
+
+    class Response:
+        text = '{"title":"A useful SaaS topic"}'
+        usage_metadata = Usage()
+
+    monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(tmp_path / "debug.jsonl"))
+    monkeypatch.setattr(
+        lean,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (Response(), "gemini-3.5-flash-lite"),
+    )
+
+    output, model = lean._generate(
+        object(), "test prompt", "gemini-3.5-flash-lite",
+        "gemini-3.5-flash-lite", stage="topic_generation",
+    )
+
+    record = json.loads((tmp_path / "debug.jsonl").read_text().splitlines()[0])
+    assert output == Response.text
+    assert model == "gemini-3.5-flash-lite"
+    assert record["stage"] == "topic_generation"
+    assert record["raw_output"] == Response.text
+    assert record["usage"]["prompt_tokens"] == 321
+    assert record["usage"]["output_tokens"] == 145
+    assert record["usage"]["total_tokens"] == 466
