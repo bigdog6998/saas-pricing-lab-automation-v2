@@ -441,3 +441,39 @@ def test_generate_one_article_tries_next_source_when_first_fetch_fails(monkeypat
     ]
     assert result["source"]["source_url"] == "https://research.example/vendor-x-pricing"
     assert result["quality"]["passed"] is True
+
+
+def test_article_prompt_includes_deterministic_price_evidence_allowlist():
+    topic = {
+        "title": "Acme pricing guide",
+        "primary_keyword": "Acme pricing",
+        "research_prompt": "Explain Acme pricing.",
+        "vendor_name": "Acme",
+    }
+    prompt = lean.build_article_prompt(
+        topic,
+        "https://acme.example/pricing",
+        "Professional Plan\\nStarting at $19.99 per month when billed annually.",
+    )
+    assert "DETERMINISTIC PRICE EVIDENCE EXTRACTED FROM THE SOURCE" in prompt
+    assert "USD 19.99" in prompt
+    assert "plan=professional" in prompt
+    assert "period=monthly" in prompt
+    assert "commitment=annual_commitment" in prompt
+    assert "Do not add any numeric price that is absent from this extracted list." in " ".join(prompt.split())
+
+
+def test_article_prompt_forbids_prices_when_source_has_no_extracted_price():
+    topic = {
+        "title": "Acme pricing guide",
+        "primary_keyword": "Acme pricing",
+        "research_prompt": "Explain Acme pricing.",
+        "vendor_name": "Acme",
+    }
+    prompt = lean.build_article_prompt(
+        topic,
+        "https://acme.example/pricing",
+        "Acme describes its plans and features but gives no public prices.",
+    )
+    assert "No complete pricing claims were extracted" in prompt
+    assert "Do not state numeric prices." in prompt
