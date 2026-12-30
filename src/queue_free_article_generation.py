@@ -191,4 +191,3 @@ def generate_verified_article(
         "wordpress_written": False,
         "pipeline": "simple_research_write_post",
     }
-}
