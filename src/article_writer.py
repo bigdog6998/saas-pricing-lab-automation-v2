@@ -827,6 +827,7 @@ LEDGER-FIRST DRAFTING RULES:
   plan entitlement from a general feature statement.
 - AMBIGUOUS, CONFLICTING, and ABSENT entries are not evidence. Do not present
   them as facts; explain the uncertainty only where useful to the reader.
+- When the safeguard report marks pricing adjudication as required, treat every listed contradiction and same-source price variant as unresolved. Do not include either disputed amount or claim a resolution unless the exact product, plan, billing period, seat type, and pricing basis are reconciled by the fetched evidence. Omit unresolved price claims, narrow the article to undisputed DIRECT ledger entries, and state the limitation.
 - Every vendor-specific factual sentence must be traceable to one or more DIRECT
   ledger entries and the exact source quotation they identify.
 - Do not turn a quotation's existence into proof of a broader interpretation.
