@@ -1217,3 +1217,34 @@ def test_repair_patch_treats_whitespace_only_difference_as_noop():
                 "sentence": target,
             }],
         )
+
+
+def test_repair_patch_resolves_source_link_placeholder_to_original_url():
+    from src.evidence_assistant import article_sentences, sentence_identity
+
+    article = (
+        "# Draft\\n\\n"
+        "See the Stripe pricing page at "
+        "https://stripe.com/billing/subscriptions/pricing for current details."
+    )
+    target = article_sentences(article)[0]
+    sentence_id = sentence_identity(1, target)
+    revised, count = _apply_repair_patches(
+        article,
+        {"patches": [{
+            "finding_number": 1,
+            "sentence_id": sentence_id,
+            "original_text": target,
+            "replacement_text": "Check the official Stripe pricing page for current details.",
+            "reason": "Replace the unsupported URL-specific wording.",
+        }]},
+        actionable_findings=[{
+            "finding_number": 1,
+            "sentence_id": sentence_id,
+            "verdict": "unsupported",
+            "sentence": target,
+        }],
+    )
+    assert count == 1
+    assert "Check the official Stripe pricing page" in revised
+    assert "https://stripe.com/billing/subscriptions/pricing" not in revised
