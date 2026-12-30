@@ -21177,6 +21177,21 @@
         "https://azure.microsoft.com/en-us/pricing/licensing-faq/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "price-comparison-websites-and-apps-2026-shopify-d4efbc27f925",
+      "title": "Price Comparison Websites and Apps (2026) - Shopify",
+      "primary_keyword": "price comparison websites and apps 2026 shopify",
+      "category": "commerce",
+      "discovered_at": "2026-12-30T14:59:06.239465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.shopify.com/blog/7068398-10-best-comparison-shopping-engines-to-increase-ecommerce-sales"
+      ],
+      "official_source_urls": [
+        "https://www.shopify.com/blog/7068398-10-best-comparison-shopping-engines-to-increase-ecommerce-sales"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
