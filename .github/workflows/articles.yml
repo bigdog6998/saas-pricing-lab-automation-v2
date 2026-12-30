@@ -1,0 +1,67 @@
+name: SaaS Pricing Lab Articles
+
+on:
+  push:
+    branches: [rebuild/fresh-start]
+    paths:
+      - "article_bot.py"
+      - ".github/workflows/articles.yml"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Articles to create in this batch (1–25)"
+        required: true
+        default: "1"
+        type: string
+      schedule_posts:
+        description: "Schedule future WordPress posts instead of saving drafts"
+        required: true
+        default: false
+        type: boolean
+      interval_hours:
+        description: "Hours between scheduled releases (4, 5, or 6)"
+        required: true
+        default: "6"
+        type: choice
+        options: ["4", "5", "6"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Python syntax
+        run: python -m py_compile article_bot.py
+
+  create-articles:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    environment: wordpress-staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Python syntax
+        run: python -m py_compile article_bot.py
+      - name: Generate and save article batch
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.5-flash-lite
+          WP_URL: https://saaspricinglab.com
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD || secrets.WP_APP_PASSWORD }}
+          ENABLE_SCHEDULING: ${{ inputs.schedule_posts }}
+        run: |
+          python article_bot.py \
+            --count "${{ inputs.count }}" \
+            --interval-hours "${{ inputs.interval_hours }}" \
+            ${{ inputs.schedule_posts && '--schedule' || '' }}
