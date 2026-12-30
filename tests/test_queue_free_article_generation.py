@@ -103,13 +103,18 @@ def test_generate_fresh_topic_accepts_safe_vendor_domain_outside_seed_examples(m
         ),
     )
     monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(tmp_path / "debug.jsonl"))
+    monkeypatch.setattr(
+        generation,
+        "discover_official_source_urls",
+        lambda **kwargs: ["https://vendor.example/pricing/current"],
+    )
 
     topic, approved_domains, vendor_domain = generation.generate_fresh_topic(
         seed_context="The seed examples mention site:another-vendor.example only.",
         api_key="test-key",
     )
 
-    assert topic == TOPIC
+    assert topic["source_url"] == "https://vendor.example/pricing/current"
     assert approved_domains == ["vendor.example"]
     assert vendor_domain == "vendor.example"
 
@@ -134,12 +139,17 @@ def test_generate_fresh_topic_accepts_safe_independent_source_domain(monkeypatch
         ),
     )
     monkeypatch.setenv("QUEUE_FREE_DEBUG_PATH", str(tmp_path / "debug.jsonl"))
+    monkeypatch.setattr(
+        generation,
+        "discover_official_source_urls",
+        lambda **kwargs: ["https://independent-research.example/reports/saas-pricing"],
+    )
 
     topic, approved_domains, vendor_domain = generation.generate_fresh_topic(
         seed_context="Find relevant primary or independent research sources.",
         api_key="test-key",
     )
 
-    assert topic == independent_source
+    assert topic["source_url"] == "https://independent-research.example/reports/saas-pricing"
     assert approved_domains == ["independent-research.example"]
     assert vendor_domain is None
