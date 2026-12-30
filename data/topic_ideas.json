@@ -15661,12 +15661,14 @@
       "primary_keyword": "15 day free trial guide crowdstrike falcon platform",
       "category": "security-devops",
       "discovered_at": "2026-12-29T00:16:42.374447+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.crowdstrike.com/en-us/free-trial-guide/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.crowdstrike.com/en-us/free-trial-guide/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "crowdstrike-falcon-cybersecurity-15-day-free-trial-hub-3c6a93ef130c",
@@ -16245,12 +16247,14 @@
       "primary_keyword": "create a price paddle developer docs",
       "category": "automation-integration",
       "discovered_at": "2026-12-29T00:54:20.364684+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://developer.paddle.com/api-reference/prices/create-price/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://developer.paddle.com/api-reference/prices/create-price/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "nitro-pro-review-pricing-features-pros-cons-pandadoc-1eb7912e738a",
@@ -16949,12 +16953,14 @@
       "primary_keyword": "price plan schedule togai documentation",
       "category": "automation-integration",
       "discovered_at": "2026-12-29T01:05:16.034611+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.togai.com/docs/price-plan-schedule"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.togai.com/docs/price-plan-schedule"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "success-stories-with-usage-based-pricing-by-harini-eadf5a142ede",
@@ -17303,12 +17309,14 @@
       "primary_keyword": "app storage billing replit",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-29T01:15:13.272499+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.replit.com/billing/object-storage-billing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.replit.com/billing/object-storage-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "billing-and-payments-documentation-github-docs-85cabc9d7bca",
@@ -17717,12 +17725,14 @@
       "primary_keyword": "microsoft teams pricing for business plans features",
       "category": "industry-specific",
       "discovered_at": "2026-12-29T01:37:40.133134+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.microsoft.com/en-us/microsoft-teams/compare-microsoft-teams-business-options"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.microsoft.com/en-us/microsoft-teams/compare-microsoft-teams-business-options"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "plan-and-billing-information-710fdee0b11a",
