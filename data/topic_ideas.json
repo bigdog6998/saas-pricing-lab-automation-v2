@@ -20358,6 +20358,110 @@
         "https://github.com/pricing"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "subscription-tracker-renewals-spending-insightstop-10-free-billing-ove-a3caf0d2b23a",
+      "title": "Subscription Tracker: Renewals & Spending InsightsTop 10 Free Billing Overview Templates | Notion Template ...Top 10 Free Subscription Tracker Templates | Notion Template ...",
+      "primary_keyword": "subscription tracker renewals spending insightstop 10 free billing overview templates notion template",
+      "category": "work-management",
+      "discovered_at": "2026-12-30T00:33:21.860430+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.notion.com/templates/subscription-tracker-renewals-spending-insights"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "top-10-free-billing-overview-templates-notion-template-4446ff91cff5",
+      "title": "Top 10 Free Billing Overview Templates | Notion Template ...",
+      "primary_keyword": "top 10 free billing overview templates notion template",
+      "category": "work-management",
+      "discovered_at": "2026-12-30T00:33:21.860430+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.notion.com/templates/collections/top-10-free-billing-overview-templates-in-notion"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "faq-annual-subscriptions-billing-cloudflare-community-d5c750c0b152",
+      "title": "FAQ: Annual Subscriptions - Billing - Cloudflare Community",
+      "primary_keyword": "faq annual subscriptions billing cloudflare community",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-30T00:38:05.634863+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.cloudflare.com/t/faq-annual-subscriptions/443905"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-payment-from-monthly-to-yearly-billing-cloudflare-786af71d6f5b",
+      "title": "Change Payment from Monthly to Yearly - Billing - Cloudflare ...",
+      "primary_keyword": "change payment from monthly to yearly billing cloudflare",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-30T00:38:05.634863+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.cloudflare.com/t/change-payment-from-monthly-to-yearly/502383"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pro-plan-annual-to-business-plan-monthly-billing-5efb6ddb6e38",
+      "title": "Pro Plan (Annual) to Business Plan (Monthly) - Billing ...",
+      "primary_keyword": "pro plan annual to business plan monthly billing",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-30T00:38:05.634863+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.cloudflare.com/t/pro-plan-annual-to-business-plan-monthly/734246"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-your-microsoft-365-subscription-billing-frequencymicrosoft-365--1f4c9ea02eaf",
+      "title": "Change your Microsoft 365 subscription billing frequencyMicrosoft 365 license is currently on yearly plan, and we ...Monthly and Yearly Billing - Microsoft Q&ALegacy Annual Billing - Common Scenarios - Partner CenterWhat is an \"Annual Commitment\" on a Microsoft 365 plan?",
+      "primary_keyword": "change your microsoft 365 subscription billing frequencymicrosoft 365 license is currently on",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-30T00:38:05.634863+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/microsoft-365/commerce/billing-and-payments/change-payment-frequency?view=o365-worldwide"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "monthly-and-yearly-billing-microsoft-q-a-33d55ea39e5c",
+      "title": "Monthly and Yearly Billing - Microsoft Q&A",
+      "primary_keyword": "monthly and yearly billing microsoft q a",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-30T00:38:05.634863+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/answers/questions/5194533/monthly-and-yearly-billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-report-monthly-ams-advanced-user-guide-254909da7814",
+      "title": "Billing report (monthly) - AMS Advanced User Guide",
+      "primary_keyword": "billing report monthly ams advanced user guide",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-30T00:38:05.634863+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.aws.amazon.com/managedservices/latest/userguide/monthly-billing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
