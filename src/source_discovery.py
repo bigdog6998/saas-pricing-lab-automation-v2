@@ -107,6 +107,7 @@ def _search_engine_urls(query, limit=12):
     results = []
     seen = set()
     errors = []
+    provider_results = []
     for provider, endpoint, query_key, allowed_hosts in _SEARCH_ENGINE_ENDPOINTS:
         if len(results) >= limit:
             break
@@ -185,22 +186,34 @@ def _search_engine_urls(query, limit=12):
                     provider_count += 1
                 if len(results) >= limit:
                     break
+            provider_results.append({
+                "provider": provider,
+                "status": "success",
+                "candidate_count": provider_count,
+            })
             print(
                 f"[SOURCE SEARCH] provider={provider} candidates={provider_count}"
             )
         except Exception as error:
             reason = "".join(ch for ch in str(error) if ch.isprintable())[:160]
             errors.append(f"{provider}:{type(error).__name__}:{reason}")
+            provider_results.append({
+                "provider": provider,
+                "status": "unavailable",
+                "error": f"{type(error).__name__}: {reason}",
+            })
             print(
                 f"[SOURCE SEARCH] provider={provider} unavailable; "
                 f"continuing with next engine ({type(error).__name__})."
             )
 
     _search_engine_urls.last_errors = errors
+    _search_engine_urls.last_provider_results = provider_results
     return results
 
 
 _search_engine_urls.last_errors = []
+_search_engine_urls.last_provider_results = []
 
 
 def validate_discovered_source_url(url):
@@ -686,16 +699,23 @@ def discover_official_source_urls(
     def run_search_pass(queries, attempt_number, label):
         pass_candidates = []
         pass_errors = []
+        provider_diagnostics = []
         for query in queries:
             try:
                 pass_candidates.extend(_search_engine_urls(query, limit=15))
+                provider_diagnostics.extend(
+                    getattr(_search_engine_urls, "last_provider_results", [])
+                )
+                pass_errors.extend(getattr(_search_engine_urls, "last_errors", []))
             except Exception as error:
                 pass_errors.append(
                     f"{type(error).__name__}: {str(error)[:160]}"
                 )
         report["attempts"].append({
             "attempt": attempt_number,
-            "model": "duckduckgo-html-search",
+            "model": "multi-search-engine-html",
+            "search_providers": provider_diagnostics,
+            "diagnostic_code": (
             "diagnostic_code": (
                 f"{label}_results_found" if pass_candidates
                 else f"{label}_no_results"
@@ -761,7 +781,7 @@ def discover_official_source_urls(
         {
             "candidate_id": hashlib.sha256(url.encode("utf-8")).hexdigest(),
             "attempt": 2 if fallback_search_queries and url in candidates[len(primary_candidates):] else 1,
-            "model": "duckduckgo-html-search",
+            "model": "multi-search-engine-html",
             "url": url[:2048],
             "publisher_domain": source_domain(url),
             "outcome": "eligible",
