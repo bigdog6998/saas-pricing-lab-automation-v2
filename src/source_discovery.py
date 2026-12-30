@@ -11,7 +11,7 @@ import re
 import ssl
 from html.parser import HTMLParser
 from types import SimpleNamespace
-from urllib.parse import parse_qs, urlencode, urlparse
+from urllib.parse import parse_qs, urlencode, urljoin, urlparse
 
 from google import genai
 from google.genai import types
@@ -151,6 +151,8 @@ def _search_engine_urls(query, limit=12):
                 candidate = href
                 if candidate.startswith("//"):
                     candidate = "https:" + candidate
+                elif candidate.startswith("/"):
+                    candidate = urljoin(endpoint, candidate)
                 try:
                     parsed_link = urlparse(candidate)
                     link_host = (parsed_link.hostname or "").lower().rstrip(".")
