@@ -27,7 +27,7 @@ WordPress future posts are dated in UTC and published by WordPress when their sc
 - No articles are generated and no WordPress posts are created by a code push.
 - Scheduling is off by default.
 - No secrets are created, edited, deleted, or rotated by this project.
-- The workflow uses the existing `GEMINI_API_KEY`, `WP_USER`, and `WP_PRODUCTION_APP_PASSWORD` (with the existing `WP_APP_PASSWORD` as fallback).
+- The workflow uses the existing `GEMINI_API_KEY`, `WP_USER`, and `WP_PRODUCTION_APP_PASSWORD`.
 - Target site is `https://saaspricinglab.com`.
 
 ## Batch size
