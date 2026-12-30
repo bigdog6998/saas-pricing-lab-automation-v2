@@ -278,7 +278,11 @@ def test_discovery_retries_once_when_first_grounded_search_is_empty(monkeypatch)
     assert len(calls) == 2
     assert result.report["fallback_used"] is True
     assert result.report["attempts"][0]["grounded_candidates"] == 0
-    assert result.report["attempts"][1]["target_met"] is True
+    gemini_attempts = [
+        item for item in result.report["attempts"]
+        if item.get("model") != "duckduckgo-html-search"
+    ]
+    assert gemini_attempts[-1]["target_met"] is True
 
 
 def test_discovery_counts_non_vendor_domains_separately(monkeypatch):
@@ -548,7 +552,11 @@ def test_discovery_uses_third_grounded_search_attempt_when_coverage_is_still_sho
 
     assert len(calls) == source_discovery.MAX_DISCOVERY_ATTEMPTS
     assert result == ["https://vendor.example/pricing"]
-    assert len(result.report["attempts"]) == source_discovery.MAX_DISCOVERY_ATTEMPTS
+    gemini_attempts = [
+        item for item in result.report["attempts"]
+        if item.get("model") != "duckduckgo-html-search"
+    ]
+    assert len(gemini_attempts) == source_discovery.MAX_DISCOVERY_ATTEMPTS
     assert result.report["target_met"] is False
 
 
@@ -686,10 +694,14 @@ def test_discovery_uses_fallback_model_when_grounding_metadata_is_missing(monkey
 
     assert requested_models[:2] == ["primary-model", "fallback-model"]
     assert "https://techcrunch.com/independent-pricing-research" in result
-    assert result.report["attempts"][0]["diagnostic_code"] == "no_grounding_metadata"
-    assert result.report["attempts"][0]["grounding_metadata_count"] == 0
-    assert result.report["attempts"][1]["diagnostic_code"] == "grounded_urls_found"
-    assert result.report["attempts"][1]["model"] == "fallback-model"
+    gemini_attempts = [
+        item for item in result.report["attempts"]
+        if item.get("model") != "duckduckgo-html-search"
+    ]
+    assert gemini_attempts[0]["diagnostic_code"] == "no_grounding_metadata"
+    assert gemini_attempts[0]["grounding_metadata_count"] == 0
+    assert gemini_attempts[1]["diagnostic_code"] == "grounded_urls_found"
+    assert gemini_attempts[1]["model"] == "fallback-model"
 
 
 def test_discovery_distinguishes_search_queries_without_grounding_chunks(monkeypatch):
@@ -729,7 +741,10 @@ def test_discovery_distinguishes_search_queries_without_grounding_chunks(monkeyp
     )
 
     assert requested_models[:2] == ["primary-model", "fallback-model"]
-    first_attempt = result.report["attempts"][0]
+    first_attempt = next(
+        item for item in result.report["attempts"]
+        if item.get("model") != "duckduckgo-html-search"
+    )
     assert first_attempt["diagnostic_code"] == "grounding_queries_without_web_chunks"
     assert first_attempt["web_search_query_count"] == 1
     assert first_attempt["grounding_chunk_count"] == 0
@@ -763,7 +778,10 @@ def test_discovery_attempt_diagnostics_are_immutable_snapshots(monkeypatch):
         target_independent_domains=1,
     )
 
-    attempts = result.report["attempts"]
+    attempts = [
+        item for item in result.report["attempts"]
+        if item.get("model") != "duckduckgo-html-search"
+    ]
     assert len(attempts) >= 2
     assert attempts[0]["rejection_reasons"] is not attempts[1]["rejection_reasons"]
     assert attempts[0]["rejected_host_examples"] is not attempts[1]["rejected_host_examples"]
@@ -995,4 +1013,4 @@ def test_production_discovery_fails_closed_when_search_has_no_results(monkeypatc
 
     assert result == ["https://vendor.example/pricing"]
     assert result.report["reason_code"] == "insufficient_publisher_diversity"
-    assert result.report["attempts"][0]["diagnostic_code"] == "no_search_results"
+    assert result.report["attempts"][0]["diagnostic_code"] == "primary_search_no_results"
