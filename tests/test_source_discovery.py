@@ -1058,3 +1058,34 @@ def test_production_discovery_fails_closed_when_search_has_no_results(monkeypatc
     assert result == ["https://vendor.example/pricing"]
     assert result.report["reason_code"] == "insufficient_publisher_diversity"
     assert result.report["attempts"][0]["diagnostic_code"] == "primary_search_no_results"
+
+
+def test_search_provider_circuit_breaker_skips_repeat_blocked_providers(monkeypatch):
+    from urllib.error import URLError
+
+    # Remove the module-level legacy fixture override so this exercises the
+    # real network-provider circuit breaker.
+    monkeypatch.undo()
+    source_discovery._SEARCH_PROVIDER_FAILURES.clear()
+    calls = []
+
+    class BlockedOpener:
+        def open(self, request, timeout):
+            calls.append(request.full_url)
+            raise URLError("blocked")
+
+    monkeypatch.setattr(
+        "urllib.request.build_opener",
+        lambda *args, **kwargs: BlockedOpener(),
+    )
+    source_discovery._search_engine_urls("first query", limit=12)
+    first_count = len(calls)
+    assert first_count == len(source_discovery._SEARCH_ENGINE_ENDPOINTS)
+
+    source_discovery._search_engine_urls("second query", limit=12)
+    second_count = len(calls)
+    assert second_count == first_count * 2
+
+    source_discovery._search_engine_urls("third query", limit=12)
+    assert len(calls) == second_count
+    source_discovery._SEARCH_PROVIDER_FAILURES.clear()

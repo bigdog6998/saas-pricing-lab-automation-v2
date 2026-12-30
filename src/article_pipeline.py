@@ -1718,12 +1718,12 @@ def create_article(
         quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]
         quality_result["passed"] = gate_report["passed"]
 
-        # Continue evidence-bounded correction passes until every independent gate
-        # passes or the repairer cannot make a safe, verifiable improvement.
-        # Each changed version is fully re-audited; no fixed pass ceiling applies.
+        # Bound repair cost and prevent a failed article from looping forever.
+        # Every changed version is fully re-audited; unresolved defects remain held.
         repair_history = []
         repair_attempt = 0
-        while not quality_result["passed"]:
+        max_repair_rounds = 3
+        while not quality_result["passed"] and repair_attempt < max_repair_rounds:
             repair_attempt += 1
 
             try:

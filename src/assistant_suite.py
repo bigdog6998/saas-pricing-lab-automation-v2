@@ -361,6 +361,9 @@ def run_assistant_suite(
             "Assistant suite source-quality audit does not match the current fetched evidence and policy snapshot."
         )
     confidence = confidence_score(source_report, citation_report, evidence_audit)
+    # Keep the weighted score visible for triage, but never let a heuristic
+    # composite override direct evidence, citation, pricing, or safety gates.
+    confidence["role"] = "diagnostic_only"
     reports = {
         "fact_checker": {
             "status": "pass" if evidence_audit["passed"] else "blocked",
@@ -400,8 +403,6 @@ def run_assistant_suite(
     ]
     if citation_report.get("status") == "blocked":
         blocking.append("citation_integrity")
-    if confidence.get("passed_threshold") is not True:
-        blocking.append("confidence_score")
     review = [
         name for name, report in reports.items()
         if report.get("status") == "review"

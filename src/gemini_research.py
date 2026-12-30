@@ -536,10 +536,10 @@ def complete_research_readiness(
 {contract_instructions}
 
 Use ONLY the supplied research brief. The brief already contains the source-attributed findings and exact evidence excerpts; do not invent facts or fill evidence gaps. The deterministic pipeline separately verifies every DIRECT quotation against the complete fetched source text after this recovery decision.
-Return exactly these three plain-text lines, with no JSON, markdown, code fences, introduction, or extra fields:
-DECISION: READY
-CORE: name the concrete core questions answered by the evidence
-GAPS: name material unanswered questions, or write none
+Return exactly one JSON object and no Markdown, code fence, introduction, or extra fields:
+{{"decision":"READY","core_questions_covered":"concrete questions answered by the evidence","critical_gaps":"material unanswered questions, or none"}}
+
+The object must contain exactly these three string fields. decision must be exactly READY or HOLD.
 
 DECISION must be exactly READY or HOLD. Choose READY only if the existing brief contains a coherent useful scope directly supported by the sources. A narrower scope is allowed; identify unanswered broader questions as critical gaps. Choose HOLD if no useful coherent scope is supported, sources are unreliable or contradictory, or essential in-scope claims are unverified. Never choose READY merely because sources are official.
 CORE must name concrete questions answered by the evidence. GAPS must identify material unanswered questions or say none.
@@ -558,7 +558,21 @@ EXISTING RESEARCH BRIEF:
             prompt,
             model,
             fallback_model,
-            config=genai_types.GenerateContentConfig(max_output_tokens=300),
+            config=genai_types.GenerateContentConfig(
+                max_output_tokens=350,
+                response_mime_type="application/json",
+                response_schema={
+                    "type": "OBJECT",
+                    "properties": {
+                        "decision": {"type": "STRING", "enum": ["READY", "HOLD"]},
+                        "core_questions_covered": {"type": "STRING"},
+                        "critical_gaps": {"type": "STRING"},
+                    },
+                    "required": [
+                        "decision", "core_questions_covered", "critical_gaps"
+                    ],
+                },
+            ),
         )
     finally:
         client.close()
@@ -567,29 +581,46 @@ EXISTING RESEARCH BRIEF:
     if not isinstance(response_text, str) or not response_text.strip():
         raise RuntimeError("Gemini returned an empty research-readiness recovery.")
 
-    fields = {}
-    for line in response_text.strip().splitlines():
-        match = re.match(r"^\s*(DECISION|CORE|GAPS)\s*:\s*(.*?)\s*$", line, re.IGNORECASE)
-        if not match:
-            continue
-        key = match.group(1).upper()
-        if key in fields:
-            raise ValueError("Gemini returned duplicate research-readiness fields.")
-        fields[key] = match.group(2).strip()
+    try:
+        payload = json.loads(response_text.strip())
+    except (json.JSONDecodeError, RecursionError):
+        # Compatibility with older model responses; malformed output is never
+        # treated as READY and the deterministic schema below remains strict.
+        fields = {}
+        for line in response_text.strip().splitlines():
+            match = re.match(
+                r"^\s*(DECISION|CORE|GAPS)\s*:\s*(.*?)\s*$",
+                line, re.IGNORECASE,
+            )
+            if match:
+                key = match.group(1).upper()
+                if key in fields:
+                    raise ValueError("Gemini returned duplicate research-readiness fields.")
+                fields[key] = match.group(2).strip()
+        payload = {
+            "decision": fields.get("DECISION"),
+            "core_questions_covered": fields.get("CORE"),
+            "critical_gaps": fields.get("GAPS"),
+        }
 
     if (
-        set(fields) != {"DECISION", "CORE", "GAPS"}
-        or fields["DECISION"] not in {"READY", "HOLD"}
-        or not fields["CORE"]
-        or not fields["GAPS"]
+        not isinstance(payload, dict)
+        or set(payload) != {
+            "decision", "core_questions_covered", "critical_gaps"
+        }
+        or payload.get("decision") not in {"READY", "HOLD"}
+        or not isinstance(payload.get("core_questions_covered"), str)
+        or not isinstance(payload.get("critical_gaps"), str)
+        or not payload["core_questions_covered"].strip()
+        or not payload["critical_gaps"].strip()
     ):
         raise ValueError("Gemini returned an invalid research-readiness assessment.")
 
-    core = " ".join(fields["CORE"].split())[:1000]
-    gaps = " ".join(fields["GAPS"].split())[:1000]
+    core = " ".join(payload["core_questions_covered"].split())[:1000]
+    gaps = " ".join(payload["critical_gaps"].split())[:1000]
     return (
-        "## Research Readiness\n"
-        f"Decision: {fields['DECISION']}\n"
-        f"Core questions covered: {core}\n"
+        "## Research Readiness\\n"
+        f"Decision: {payload['decision']}\\n"
+        f"Core questions covered: {core}\\n"
         f"Critical gaps: {gaps}"
     )

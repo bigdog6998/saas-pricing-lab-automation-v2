@@ -439,3 +439,40 @@ def test_source_monitor_accepts_full_ten_source_research_inventory():
     result = source_monitor_assistant(research)
     assert result["status"] == "pass"
     assert result["source_count"] == 10
+
+def test_low_weighted_confidence_score_is_diagnostic_not_a_gate(monkeypatch):
+    from src import assistant_suite
+
+    monkeypatch.setattr(
+        assistant_suite,
+        "confidence_score",
+        lambda *args: {
+            "score": 0.20,
+            "passed_threshold": False,
+            "issue_codes": ["weighted_confidence_below_0_70"],
+        },
+    )
+    sentence = "The Basic plan costs $10 per month."
+    result = run_assistant_suite(
+        sentence + "\\n\\n## Pricing\\nCompare documented plans.",
+        "CRM pricing guide",
+        "CRM pricing",
+        record(),
+        {
+            "passed": True,
+            "supported_count": 1,
+            "sentence_count": 1,
+            "non_factual_count": 0,
+            "errors": [],
+            "sentences": [{
+                "text": sentence,
+                "verdict": "supported",
+                "source_url": URL,
+                "quote": "The Basic plan costs $10 per month",
+            }],
+        },
+    )
+    assert result["confidence"]["score"] == 0.20
+    assert result["confidence"]["role"] == "diagnostic_only"
+    assert "confidence_score" not in result["blocking_assistants"]
+

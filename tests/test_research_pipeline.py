@@ -3097,3 +3097,15 @@ def test_pricing_only_source_review_is_allowed_to_reach_writer_but_other_reviews
         "prompt_injection": {"detected": True},
     }
     assert _pricing_only_review_can_continue(injection_review) is False
+
+
+def test_research_readiness_accepts_outer_markdown_code_fence():
+    brief = """```markdown
+## Research Readiness
+Decision: READY
+Core questions covered: Current plan pricing and billing basis.
+Critical gaps: Independent corroboration is not available.
+```"""
+    result = research_pipeline.validate_research_readiness(brief)
+    assert result["decision"] == "READY"
+    assert "Current plan pricing" in result["core_questions_covered"]
