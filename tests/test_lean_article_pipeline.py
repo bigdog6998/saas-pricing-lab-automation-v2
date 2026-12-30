@@ -196,6 +196,45 @@ def test_quality_check_accepts_starting_price_when_source_supports_the_amount():
     assert report["passed"] is True
 
 
+def test_quality_check_rejects_monthly_price_when_source_says_annual():
+    article = _article() + "\\n\\nThe Pro plan costs $20 per month."
+    source = "Pro plan: $20 per year."
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is False
+    assert any("Pricing details do not match" in error for error in report["errors"])
+
+
+def test_quality_check_rejects_wrong_seat_basis_for_same_price():
+    article = _article() + "\\n\\nThe Pro plan costs $20 per user per month."
+    source = "Pro plan: $20 per seat per month."
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is False
+    assert any("Pricing details do not match" in error for error in report["errors"])
+
+
+def test_quality_check_rejects_price_assigned_to_wrong_plan():
+    article = _article() + "\\n\\nThe Pro plan costs $20 per month."
+    source = "Starter plan: $20 per month."
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is False
+    assert any("Pricing details do not match" in error for error in report["errors"])
+
+
+def test_quality_check_accepts_matching_plan_period_and_seat_basis():
+    article = _article() + "\\n\\nThe Pro plan costs $20 per user per month."
+    source = "Pro plan: $20 per user each month."
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is True
+
+
 def test_generate_records_raw_model_output_and_token_usage(monkeypatch, tmp_path):
     class Usage:
         prompt_token_count = 321
