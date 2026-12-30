@@ -12,7 +12,7 @@ import re
 
 from google import genai
 
-from .approved_sources import KNOWN_VENDOR_PUBLISHER_DOMAINS, registrable_domain, vendor_brand_terms
+from .approved_sources import registrable_domain, vendor_brand_terms
 from .gemini_retry import gemini_http_options
 from .lean_article_pipeline import (
     _clean_json_response,
@@ -113,8 +113,7 @@ def generate_fresh_topic(
         # eligible for the downstream evidence and publisher-quality gates.
         vendor_domain = (
             domain
-            if domain in KNOWN_VENDOR_PUBLISHER_DOMAINS
-            and bool(brand_terms.intersection(vendor_terms))
+            if bool(brand_terms.intersection(vendor_terms))
             else None
         )
     except Exception as error:
