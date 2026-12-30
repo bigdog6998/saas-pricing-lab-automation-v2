@@ -19,7 +19,7 @@ from .lean_article_pipeline import (
     load_seed_context,
 )
 from .official_sources import validate_source_url
-from .source_discovery import validate_discovered_source_url
+from .source_discovery import discover_official_source_urls, validate_discovered_source_url
 
 
 FLASH_LITE_MODEL = "gemini-3.5-flash-lite"
@@ -122,11 +122,36 @@ def generate_fresh_topic(
             "error": str(error)[:1000],
         })
         raise
+    # Use real search-engine results to locate the page. The model-proposed
+    # URL supplies the vendor domain only; it is never accepted as a source by
+    # itself, so a plausible but nonexistent URL cannot enter the article.
+    candidates = discover_official_source_urls(
+        topic_id=topic["title"][:120],
+        title=f'site:{domain} "{topic["vendor_name"]}" {topic["title"]}',
+        research_prompt=topic["research_prompt"],
+        seed_urls=[],
+        approved_domains=[domain],
+        max_sources=5,
+        target_sources=1,
+        target_domains=1,
+        target_independent_domains=0,
+        vendor_domains=[domain],
+    )
+    selected_url = next(
+        (
+            url for url in candidates
+            if registrable_domain(validate_discovered_source_url(url).hostname) == domain
+        ),
+        None,
+    )
+    if not selected_url:
+        raise ValueError("Search engines did not find a usable page on the proposed vendor domain.")
+    topic["source_url"] = selected_url
     append_generation_diagnostic({
         "stage": "topic_source_validation",
         "status": "accepted",
         "vendor_name": topic["vendor_name"][:120],
-        "source_url": topic["source_url"][:500],
+        "source_url": selected_url[:500],
         "vendor_domain": vendor_domain,
         "source_classification": "vendor_primary" if vendor_domain else "non_vendor_candidate",
     })
