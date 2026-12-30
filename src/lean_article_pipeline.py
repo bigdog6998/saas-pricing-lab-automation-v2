@@ -237,8 +237,8 @@ def source_copy_overlap(article: str, source_text: str) -> float:
 
 
 _PRICE_PATTERN = re.compile(
-    r"(?<![\\w])(?P<currency>USD|EUR|GBP|CAD|AUD|NZD|[$€£])\\s*"
-    r"(?P<amount>\\d[\\d,]*(?:\\.\\d{1,2})?)",
+    r"(?<![\w])(?P<currency>USD|EUR|GBP|CAD|AUD|NZD|[$€£])\s*"
+    r"(?P<amount>\d[\d,]*(?:\.\d{1,2})?)",
     re.IGNORECASE,
 )
 _PRICE_PLAN_NAMES = (
@@ -256,33 +256,33 @@ def _price_claims(text: str) -> list[tuple]:
         if not matches:
             continue
         lowered = line.casefold()
-        if re.search(r"\\b(?:per\\s+month|monthly|/\\s*(?:mo|month))\\b", lowered):
+        if re.search(r"\b(?:per\s+month|monthly|/\s*(?:mo|month))\b", lowered):
             period = "monthly"
-        elif re.search(r"\\b(?:per\\s+year|yearly|annually|annual|/\\s*(?:yr|year))\\b", lowered):
+        elif re.search(r"\b(?:per\s+year|yearly|annually|annual|/\s*(?:yr|year))\b", lowered):
             period = "annual"
-        elif re.search(r"\\b(?:per\\s+week|weekly|/\\s*(?:wk|week))\\b", lowered):
+        elif re.search(r"\b(?:per\s+week|weekly|/\s*(?:wk|week))\b", lowered):
             period = "weekly"
-        elif re.search(r"\\b(?:one[- ]time|once|per\\s+project)\\b", lowered):
+        elif re.search(r"\b(?:one[- ]time|once|per\s+project)\b", lowered):
             period = "one_time"
         else:
             period = "unspecified"
         basis_match = re.search(
-            r"\\bper\\s+(user|seat|member|license|account|workspace|project|"
-            r"organization|gb|transaction|api call)\\b",
+            r"\bper\s+(user|seat|member|license|account|workspace|project|"
+            r"organization|gb|transaction|api call)\b",
             lowered,
         )
-        basis = re.sub(r"\\s+", "_", basis_match.group(1)) if basis_match else "unspecified"
-        plan = next((name for name in _PRICE_PLAN_NAMES if re.search(r"\\b" + re.escape(name) + r"\\b", lowered)), "unspecified")
+        basis = re.sub(r"\s+", "_", basis_match.group(1)) if basis_match else "unspecified"
+        plan = next((name for name in _PRICE_PLAN_NAMES if re.search(r"\b" + re.escape(name) + r"\b", lowered)), "unspecified")
         commitment = "annual_commitment" if re.search(
-            r"\\b(?:billed|billing|paid|payment)\\s+annually\\b|\\bannual\\s+commitment\\b",
+            r"\b(?:billed|billing|paid|payment)\s+annually\b|\bannual\s+commitment\b",
             lowered,
         ) else "no_annual_commitment"
         promotion = "promotion" if re.search(
-            r"\\b(?:promo(?:tional)?|discount(?:ed)?|introductory|limited[- ]time|first month)\\b",
+            r"\b(?:promo(?:tional)?|discount(?:ed)?|introductory|limited[- ]time|first month)\b",
             lowered,
         ) else "standard"
-        starting = bool(re.search(r"\\b(?:starting\\s+at|starts\\s+at|from)\\b", lowered))
-        price_range = len(matches) > 1 or bool(re.search(r"(?:\\bprice\\s+range\\b|\\bfrom\\b.*\\bto\\b|[–—])", lowered))
+        starting = bool(re.search(r"\b(?:starting\s+at|starts\s+at|from)\b", lowered))
+        price_range = len(matches) > 1 or bool(re.search(r"(?:\bprice\s+range\b|\bfrom\b.*\bto\b|[–—])", lowered))
         for match in matches:
             currency = match.group("currency").upper()
             if currency == "$":
