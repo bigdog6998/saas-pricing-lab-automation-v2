@@ -346,3 +346,22 @@ def test_generate_records_raw_model_output_and_token_usage(monkeypatch, tmp_path
     assert record["usage"]["prompt_tokens"] == 321
     assert record["usage"]["output_tokens"] == 145
     assert record["usage"]["total_tokens"] == 466
+
+
+def test_quality_check_matches_price_to_adjacent_plan_heading():
+    article = _article() + "\\n\\nThe Professional plan starts at $19.99 per month when billed annually."
+    source = "Professional Plan\\n$19.99 per month when billed annually."
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is True
+
+
+def test_quality_check_does_not_carry_unrelated_text_into_price_context():
+    article = _article() + "\\n\\nThe Pro plan costs $20 per month."
+    source = "Contact our sales team for product information.\\nStarter plan: $20 per month."
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is False
+    assert any("Pricing details do not match" in error for error in report["errors"])
