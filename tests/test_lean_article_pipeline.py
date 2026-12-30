@@ -148,13 +148,10 @@ def test_generate_one_article_uses_two_model_calls_and_fetches_official_page(mon
     assert fetched == [("https://acme.com/pricing", {"acme.com"})]
 
 
-def test_quality_check_warns_instead_of_rejecting_concise_articles_for_length_or_headings():
+def test_quality_check_accepts_300_word_articles_and_warns_about_missing_headings():
     article = (
         "# Short but useful pricing note\n\n"
-        "A concise explanation of the documented pricing terms can still help "
-        "buyers understand what is and is not disclosed. Review the official "
-        "plan details, billing basis, included usage, and any conditions before "
-        "comparing the offer with another product."
+        + " ".join(["A concise explanation of documented pricing terms helps buyers compare plans and understand billing conditions."] * 35)
     )
     report = lean.validate_lean_article(
         article,
@@ -164,7 +161,7 @@ def test_quality_check_warns_instead_of_rejecting_concise_articles_for_length_or
         [],
     )
     assert report["passed"] is True
-    assert any("Concise article" in warning for warning in report["warnings"])
+    assert report["word_count"] >= 300
     assert any("H2 headings" in warning for warning in report["warnings"])
 
 def test_article_prompt_isolates_one_product_and_never_borrows_prices_between_families():
