@@ -252,7 +252,7 @@ def test_quality_check_accepts_only_exact_matching_price_wording():
 
 def test_quality_check_allows_original_explanation_around_exact_price_phrase():
     article = _article() + (
-        "\\n\\nProfessional Plan is a useful fit for solo users. "
+        "\n\nProfessional Plan is a useful fit for solo users. "
         "Starting at $19.99 per month when billed annually."
     )
     source = (
@@ -266,7 +266,7 @@ def test_quality_check_allows_original_explanation_around_exact_price_phrase():
 
 def test_quality_check_rejects_changed_words_inside_price_phrase():
     article = _article() + (
-        "\\n\\nProfessional Plan: Starting from $19.99 per month "
+        "\n\nProfessional Plan: Starting from $19.99 per month "
         "when billed annually."
     )
     source = (
