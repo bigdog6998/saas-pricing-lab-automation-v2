@@ -404,7 +404,7 @@ def test_generate_one_article_tries_next_source_when_first_fetch_fails(monkeypat
         lean_article_pipeline,
         "_generate",
         lambda *args, **kwargs: (
-            "# Vendor X pricing\n\nBuyers can compare the available service options by reviewing their own requirements and confirming current terms with the provider.",
+            "# Vendor X pricing\\n\\n" + ("Buyers can compare Vendor X service options by reviewing requirements, checking support availability, understanding account setup, and confirming current terms directly with the provider. " * 35),
             "gemini-3.5-flash-lite",
         ),
     )
