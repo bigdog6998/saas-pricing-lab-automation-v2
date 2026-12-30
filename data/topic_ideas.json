@@ -21080,6 +21080,60 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-the-billing-apis-work-stripe-documentation-21a5def491dc",
+      "title": "How the Billing APIs work | Stripe Documentation",
+      "primary_keyword": "how the billing apis work stripe documentation",
+      "category": "buyer-guides",
+      "discovered_at": "2026-12-30T12:34:27.308659+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/billing/billing-apis"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-help-bamboohr-com-a1a97eb2b57a",
+      "title": "Billing - help.bamboohr.com",
+      "primary_keyword": "billing help bamboohr com",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-30T12:34:27.308659+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.bamboohr.com/s/topic/0TOKZ000000oRQg4AM/billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-options-for-annual-plans-workable-help-32a34cacb16f",
+      "title": "Billing options for annual plans – Workable Help",
+      "primary_keyword": "billing options for annual plans workable help",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-30T12:34:27.308659+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://help.workable.com/hc/en-us/articles/5272994209815-Billing-options-for-annual-plans"
+      ],
+      "official_source_urls": [
+        "https://help.workable.com/hc/en-us/articles/5272994209815-Billing-options-for-annual-plans"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "ingestion-costs-compared-fivetran-managed-data-lake-vs-data-795b6be1aafc",
+      "title": "Ingestion costs compared: Fivetran managed data lake vs. data ...",
+      "primary_keyword": "ingestion costs compared fivetran managed data lake vs data",
+      "category": "data-integration",
+      "discovered_at": "2026-12-30T12:39:21.297169+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/blog/data-lakes-vs-data-warehouses-a-cost-comparison-by-gigaom"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
