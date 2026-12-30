@@ -1165,3 +1165,55 @@ def test_stable_sentence_id_rejects_digest_mismatch():
                 "sentence": "The unsupported claim.",
             }],
         )
+
+
+def test_repair_patch_uses_stable_sentence_span_when_model_normalizes_whitespace():
+    from src.evidence_assistant import article_sentences, sentence_identity
+
+    article = "# Draft\n\nA supported sentence.\nThe unsupported   sentence.\nAnother supported sentence."
+    items = article_sentences(article)
+    target = items[1]
+    sentence_id = sentence_identity(2, target)
+    revised, count = _apply_repair_patches(
+        article,
+        {"patches": [{
+            "finding_number": 1,
+            "sentence_id": sentence_id,
+            "original_text": "The unsupported sentence.",
+            "replacement_text": "The supplied evidence does not establish this claim.",
+            "reason": "The original sentence is not supported.",
+        }]},
+        actionable_findings=[{
+            "finding_number": 1,
+            "sentence_id": sentence_id,
+            "verdict": "unsupported",
+            "sentence": target,
+        }],
+    )
+    assert "The supplied evidence does not establish this claim." in revised
+    assert "The unsupported   sentence." not in revised
+    assert count == 1
+
+
+def test_repair_patch_treats_whitespace_only_difference_as_noop():
+    article = "# Draft\n\nThe unsupported sentence."
+    from src.evidence_assistant import article_sentences, sentence_identity
+    target = article_sentences(article)[0]
+    sentence_id = sentence_identity(1, target)
+    with pytest.raises(ValueError, match="no-op"):
+        _apply_repair_patches(
+            article,
+            {"patches": [{
+                "finding_number": 1,
+                "sentence_id": sentence_id,
+                "original_text": target,
+                "replacement_text": "  " + target + "  ",
+                "reason": "Whitespace only.",
+            }]},
+            actionable_findings=[{
+                "finding_number": 1,
+                "sentence_id": sentence_id,
+                "verdict": "unsupported",
+                "sentence": target,
+            }],
+        )
