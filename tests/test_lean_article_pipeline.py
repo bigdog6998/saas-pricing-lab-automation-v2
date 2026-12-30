@@ -460,7 +460,7 @@ def test_article_prompt_includes_deterministic_price_evidence_allowlist():
     assert "plan=professional" in prompt
     assert "period=monthly" in prompt
     assert "commitment=annual_commitment" in prompt
-    assert "Do not add any numeric price that is absent from this extracted list." in prompt
+    assert "Do not add any numeric price that is absent from this extracted list." in " ".join(prompt.split())
 
 
 def test_article_prompt_forbids_prices_when_source_has_no_extracted_price():
