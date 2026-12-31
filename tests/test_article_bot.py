@@ -34,5 +34,22 @@ class QuoteRepairTests(unittest.TestCase):
                 article_bot.repair_quotes_with_supported_prose(body, self.sources)
 
 
+class PostWithoutImageTests(unittest.TestCase):
+    def test_valid_article_without_image_is_saved_as_draft(self):
+        article = {
+            "title": "A practical SaaS pricing article",
+            "slug": "practical-saas-pricing-article",
+            "html": "<p>Verified article content.</p>",
+            "excerpt": "A concise summary.",
+        }
+        with patch.object(article_bot, "request_json", return_value={"id": 456, "link": "https://example.com/?p=456"}) as request:
+            with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+                article_bot.post_to_wordpress(article, None)
+        payload = request.call_args.args[1]
+        self.assertEqual(payload["status"], "draft")
+        self.assertEqual(payload["content"], article["html"])
+        self.assertNotIn("featured_media", payload)
+
+
 if __name__ == "__main__":
     unittest.main()

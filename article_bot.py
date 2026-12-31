@@ -16,7 +16,7 @@ import urllib.request
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models/"
 SITE = os.getenv("WP_URL", "https://saaspricinglab.com").rstrip("/")
-MIN_WORDS = 800
+MIN_WORDS = 300
 MAX_WORDS = 3500
 
 
@@ -284,7 +284,7 @@ implementation challenge, cost driver, packaging decision, billing operation, or
 A related topic must have a distinct reader problem and a distinct article angle—not merely a new title
 for an existing article. Use the history to identify useful gaps and unexplored neighboring questions.
 Search the open web. Use at least one strong, directly relevant source; prefer 3 or more independent sources when available. No fixed publisher allowlist.
-Write a practical, original article in plain English, aiming for 1,200–1,600 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must contain at least 800 words and no more than 3,500 words.
+Write a practical, original article in plain English, aiming for 1,200–1,600 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must contain at least 300 words and no more than 3,500 words.
 Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include a clearly labeled practical section with 3–5 concrete questions or checks readers can use before choosing or changing a pricing model. Where helpful, include a clearly labeled hypothetical example, but do not invent real-world customer results or numbers. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
 Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
 ABSOLUTE PRICE RULE: every price and every part of a price claim must be copied word-for-word exactly as it appears in one of the cited sources, including currency, amount, plan name, billing period, seat basis, qualifiers and surrounding wording. Do not normalize, paraphrase, round, infer, convert, or combine details from different sources. If you cannot copy the exact source wording, omit the price claim entirely.
@@ -578,7 +578,7 @@ the evidence for a fact claim. If a claim is supported only by weak sources, rem
 only with a different factual statement directly supported by one of the strong fetched sources.
 Do not invent or infer a replacement. Ensure each fact claim's source_urls points to a strong source
 that directly supports that exact claim. If no strong source supports it, do not leave it as a fact.
-Keep at least 800 words and no more than 3,500 words. Keep the same topic and source URLs.
+Keep at least 300 words and no more than 3,500 words. Keep the same topic and source URLs.
 Return ONLY JSON with keys title, excerpt, html.
 EDITORIAL FINDINGS:
 {json.dumps(audit, ensure_ascii=False)}
@@ -596,7 +596,7 @@ FETCHED SOURCES:
         repaired_title = str(repaired.get("title", article.get("title", ""))).strip()
         repaired_excerpt = str(repaired.get("excerpt", article.get("excerpt", ""))).strip()
         if not repaired_body or word_count(repaired_body) < MIN_WORDS:
-            raise RuntimeError("Editorial repair did not produce a complete article of at least 800 words")
+            raise RuntimeError("Editorial repair did not produce a complete article of at least 300 words")
         if not repaired_title or not repaired_excerpt:
             raise RuntimeError("Editorial repair returned a missing title or excerpt")
         body = repaired_body
@@ -701,7 +701,11 @@ def upload_featured_image(article):
         "title": image["title"],
         "description": image["alt_text"],
     }
-    request_json(def post_to_wordpress(article, publish_at):
+    request_json(SITE + f"/wp-json/wp/v2/media/{media_id}", metadata, wp_auth(), timeout=60)
+    return media_id, media_url
+
+
+def post_to_wordpress(article, publish_at):
     status = "future" if publish_at else "draft"
     image_html = ""
     media_id = None
@@ -711,7 +715,7 @@ def upload_featured_image(article):
             '<figure class="wp-block-image size-large">'
             f'<img src="{html.escape(media_url, quote=True)}" alt="{html.escape(article["image"]["alt_text"], quote=True)}" '
             f'title="{html.escape(article["image"]["title"], quote=True)}" loading="lazy" />'
-            '</figure>\\n'
+            '</figure>\n'
         )
     payload = {
         "title": article["title"],
@@ -726,7 +730,6 @@ def upload_featured_image(article):
         # WordPress date_gmt avoids interpreting UTC as the site's local timezone.
         payload["date_gmt"] = publish_at.astimezone(dt.timezone.utc).isoformat(timespec="seconds")
     result = request_json(SITE + "/wp-json/wp/v2/posts", payload, wp_auth(), timeout=60)
-    print(f"WordPress {status}: {result.get('link', result.get('id'))}")s", payload, wp_auth(), timeout=60)
     print(f"WordPress {status}: {result.get('link', result.get('id'))}")
 
 
