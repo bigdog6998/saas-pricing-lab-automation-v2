@@ -382,7 +382,7 @@ Return ONLY JSON with this exact shape:
 "title_issue":"empty if acceptable, otherwise specific issue",
 "excerpt_issue":"empty if acceptable, otherwise specific issue",
 "claim_evidence":[{{"claim":"exact complete article sentence containing the material factual claim","classification":"fact|analysis|guidance|unsupported","source_urls":["exact URL from supplied sources"],"evidence_excerpt":"exact continuous passage copied from that source that directly supports this sentence"}}],
-"source_quality":[{{"url":"exact supplied source URL","classification":"primary|official|expert_secondary|weak","reason":"brief reason based on publisher, author, evidence and methodology"}}]}}
+"source_quality":[{{"url":"exact supplied source URL","classification":"primary|official|specialist_research|expert_secondary|weak","reason":"brief reason based on publisher, author, evidence and methodology"}}]}}
 Review every supplied source carefully. Use these exact classifications:
 - primary: original survey, dataset, experiment, financial filing, or research from the entity responsible for the data.
 - official: official product/pricing documentation, release notes, policy pages, or regulatory documents.
