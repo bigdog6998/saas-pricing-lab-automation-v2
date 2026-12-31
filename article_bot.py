@@ -67,13 +67,14 @@ def page_text(url):
     try:
         with urllib.request.urlopen(req, timeout=25) as response:
             if response.status != 200:
-                return ""
+                return "", url
+            final_url = response.geturl()
             raw = response.read(1_500_000).decode("utf-8", "replace")
     except Exception:
-        return ""
+        return "", url
     raw = re.sub(r"(?is)<(script|style|noscript|svg).*?>.*?</\1>", " ", raw)
     raw = re.sub(r"(?s)<[^>]+>", " ", raw)
-    return re.sub(r"\s+", " ", html.unescape(raw))[:18000]
+    return re.sub(r"\s+", " ", html.unescape(raw))[:18000], final_url
 
 
 def wp_auth():
@@ -205,7 +206,8 @@ def build_article(previous_titles):
 You are the SaaS Pricing Lab researcher and writer. Find ONE fresh, specific, useful SaaS pricing topic.
 Avoid these existing article titles/topics: {json.dumps(previous_titles[-100:])}
 Search the open web. Use at least one strong, directly relevant source; prefer 3 or more independent sources when available. No fixed publisher allowlist.
-Write a practical, original article in plain English, aiming for 350–400 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must still contain at least 300 words.
+Write a practical, original article in plain English, aiming for 400–500 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must still contain at least 300 words.
+Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include a clearly labeled practical section with 3–5 concrete questions or checks readers can use before choosing or changing a pricing model. Where helpful, include a clearly labeled hypothetical example, but do not invent real-world customer results or numbers. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
 Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
 ABSOLUTE PRICE RULE: every price and every part of a price claim must be copied word-for-word exactly as it appears in one of the cited sources, including currency, amount, plan name, billing period, seat basis, qualifiers and surrounding wording. Do not normalize, paraphrase, round, infer, convert, or combine details from different sources. If you cannot copy the exact source wording, omit the price claim entirely.
 ABSOLUTE QUOTE RULE: every direct quote, including text in quotation marks or blockquotes, must be copied word-for-word exactly from one cited source. Do not fix grammar, shorten, stitch together, or paraphrase inside quotation marks. Prefer no quotes if exact wording cannot be verified.
@@ -224,9 +226,12 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
     for source in sources[:8]:
         url = source.get("url", "")
         if url.startswith("https://") or url.startswith("http://"):
-            text = page_text(url)
-            if len(text) > 500:
-                verified.append({"title": source.get("title") or url, "url": url, "text": text})
+            text, final_url = page_text(url)
+            final_host = urllib.parse.urlparse(final_url).netloc.lower()
+            # Keep the publisher's final destination, not Google's temporary grounding redirect.
+            if len(text) > 500 and final_host and "vertexaisearch.cloud.google.com" not in final_host:
+                if final_url not in {item["url"] for item in verified}:
+                    verified.append({"title": source.get("title") or final_url, "url": final_url, "text": text})
     if not verified:
         raise RuntimeError("No research source could be fetched and checked")
     article["sources"] = verified
@@ -357,7 +362,7 @@ No rounding, paraphrasing, normalization, inference, or stitching.
 READER-VALUE REVIEW:
 The article should help a SaaS buyer, founder, or operator understand a specific pricing decision.
 Check that it explains who is affected, practical implications, meaningful trade-offs or limitations,
-and at least one concrete question, check, or next step a reader can use.
+and a practical section containing 3–5 specific questions or checks a reader can actually use. A broad sentence such as 'consider your needs' is not actionable. Questions should name the thing to inspect (for example usage variability, budget predictability, overage controls, value metric, customer segment, or margin exposure) only when relevant to the article's topic.
 Avoid generic filler, repetitive conclusions, keyword stuffing, sensational titles,
 fabricated first-hand experience, and claims of expertise not supplied by the author.
 Use clear plain English, descriptive headings, short paragraphs, and a useful non-clickbait title.
@@ -371,9 +376,8 @@ Return ONLY JSON with this exact shape:
 "style_issues":["specific readability or structure issue"],
 "title_issue":"empty if acceptable, otherwise specific issue",
 "excerpt_issue":"empty if acceptable, otherwise specific issue",
-"claim_evidence":[{{"claim":"short factual claim","source_urls":["exact URL from supplied sources"]}}]}}
-For each material factual claim in claim_evidence, source_urls must identify direct supporting sources.
-If no direct support exists, use an empty source_urls array and list the claim under unsupported_claims.
+"claim_evidence":[{{"claim":"short factual claim","classification":"fact|analysis|guidance|unsupported","source_urls":["exact URL from supplied sources"]}}]}}
+Create one claim_evidence record for every material factual claim. A fact requires at least one directly supporting supplied source URL. Analysis must be clearly framed as analysis in the article. Guidance may be unsourced only when it is clearly presented as general advice, not as a factual claim. Classify unsupported factual statements as unsupported and list them in unsupported_claims.
 ARTICLE TITLE:
 {current_title}
 EXCERPT:
@@ -469,13 +473,17 @@ FETCHED SOURCES:
     if len(article.get("excerpt", "").strip()) < 40 or len(article.get("excerpt", "").strip()) > 220:
         raise RuntimeError("Article excerpt must be a clear, accurate 40–220 character summary")
     h2_count = len(re.findall(r"(?i)<h2\b", body))
-    if h2_count < 2:
-        raise RuntimeError("Article needs at least two descriptive H2 sections for reader navigation")
+    if h2_count < 3:
+        raise RuntimeError("Article needs at least three descriptive H2 sections for reader navigation")
     paragraphs = re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", body)
     if len(paragraphs) < 3:
         raise RuntimeError("Article needs at least three readable paragraphs")
     if max(word_count(p) for p in paragraphs) > 140:
         raise RuntimeError("A paragraph is too long; break it into shorter, easier-to-scan paragraphs")
+    list_items = re.findall(r"(?is)<li\b[^>]*>(.*?)</li>", body)
+    if len(list_items) < 3:
+        raise RuntimeError("Article needs a practical list with at least three specific reader checks or actions")
+    article["quality_review"] = audit
     refs = "<h2>Sources</h2><ul>" + "".join(
         f'<li><a href="{html.escape(s["url"], quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(s["title"])}</a></li>'
         for s in verified[:8]
