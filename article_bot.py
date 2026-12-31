@@ -615,6 +615,9 @@ VERIFIED SOURCES FOR FACTUAL SUPPORT:
                         if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
                     ] + extract_quoted_passages(body)
         check_verbatim_overlap(body, verified, allowed_after_repair)
+        # The editor may legitimately change sentence wording or structure.
+        # Rebuild the required sentence inventory from the final repaired body.
+        expected_audit_sentences = set(article_audit_sentences(body))
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
         if not audit_is_clean(audit):
             claims = audit.get("claim_evidence", []) if isinstance(audit, dict) else []
