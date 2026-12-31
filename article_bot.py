@@ -561,7 +561,7 @@ FETCHED SOURCES:
             raise RuntimeError("Editorial repair did not produce a complete article of at least 300 words")
         if not repaired_title or not repaired_excerpt:
             raise RuntimeError("Editorial repair returned a missing title or excerpt")
-        body = re.sub(r"(?i)\\b([a-z][a-z’'-]*)\\s+\\1\\b", r"\\1", repaired_body)
+        body = re.sub(r"(?i)\b([a-z][a-z’'-]*)\s+\1\b", r"\1", repaired_body)
         article["title"] = repaired_title
         article["excerpt"] = repaired_excerpt
         plain_body = comparable_text(body)
