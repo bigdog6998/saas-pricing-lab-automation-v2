@@ -18,6 +18,11 @@ on:
         required: true
         default: false
         type: boolean
+      writing_only:
+        description: "Generate and verify one article without contacting WordPress"
+        required: true
+        default: false
+        type: boolean
       auth_check_only:
         description: "Check WordPress authentication only; do not generate or post an article"
         required: true
@@ -66,7 +71,9 @@ jobs:
           WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
           ENABLE_SCHEDULING: ${{ inputs.schedule_posts }}
         run: |
-          if [ "${{ inputs.auth_check_only }}" = "true" ]; then
+          if [ "${{ inputs.writing_only }}" = "true" ]; then
+            python article_bot.py --writing-only
+          elif [ "${{ inputs.auth_check_only }}" = "true" ]; then
             python article_bot.py --auth-check-only
           else
             python article_bot.py \
@@ -74,3 +81,10 @@ jobs:
               --interval-hours "${{ inputs.interval_hours }}" \
               ${{ inputs.schedule_posts && '--schedule' || '' }}
           fi
+      - name: Save writing-only article artifact
+        if: ${{ inputs.writing_only && success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: article-writing-test-${{ github.run_number }}
+          path: article-test/
+          retention-days: 7
