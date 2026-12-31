@@ -468,47 +468,11 @@ FETCHED SOURCES:
         sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
         if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
     ] + quote_passages
-    # Target the measured overlap and retain only a valid rewrite that improves it.
-    best_body, best_allowed = body, allowed_exact
-    best_overlap, _ = verbatim_overlap(best_body, verified, best_allowed)
-    for rewrite_attempt in range(5):
-        if best_overlap <= 0.20:
-            break
-        examples = verbatim_overlap_examples(best_body, verified, best_allowed, limit=10)
-        rewrite_prompt = f"""
-Rewrite this article independently. Its measured exact 10-word-sequence overlap with one
-source is {best_overlap:.1%}; the maximum allowed is 20%.
-The phrases below are actual matches. Rebuild the relevant passages using different sentence
-structures, order, framing, and vocabulary—not superficial synonym swaps. Preserve the same
-topic, accurate meaning, practical value, headings, and buyer checks. Use plain English and
-aim for 350–450 words, never below 300. Do not add facts, prices, dates, features, statistics,
-or quotations. Preserve each verified price-bearing sentence and direct quotation EXACTLY
-unchanged. Omit any other detail that cannot be expressed independently without adding facts.
-Return ONLY JSON with one key: html.
-MATCHING PHRASES TO REWRITE:
-{json.dumps(examples, ensure_ascii=False)}
-ARTICLE:
-{best_body}
-FETCHED SOURCES FOR FACTUAL CHECKING ONLY (do not copy their wording):
-{json.dumps([{"url": item["url"], "text": item["text"][:7000]} for item in verified], ensure_ascii=False)}
-"""
-        rewritten, _ = gemini(rewrite_prompt)
-        candidate = clean_html(rewritten.get("html", ""))
-        if not candidate or word_count(candidate) < MIN_WORDS:
-            continue
-        candidate_plain = comparable_text(candidate)
-        candidate_prices = [x for x in re.split(r"(?<=[.!?])\s+", candidate_plain) if price_pattern.search(x)]
-        if any(not source_contains_exact(x, verified) for x in candidate_prices):
-            continue
-        candidate_quotes = extract_quoted_passages(candidate)
-        if any(not source_contains_exact(q, verified) for q in candidate_quotes):
-            continue
-        candidate_allowed = candidate_prices + candidate_quotes
-        candidate_overlap, _ = verbatim_overlap(candidate, verified, candidate_allowed)
-        if candidate_overlap < best_overlap:
-            best_body, best_allowed, best_overlap = candidate, candidate_allowed, candidate_overlap
-    body, allowed_exact = best_body, best_allowed
+    # Do not rewrite the article to repair originality overlap. A whole-article
+    # rewrite can alter unaffected, already-verified content and bypass the
+    # exact-evidence repair contract. Reject instead; the next article is fresh.
     check_verbatim_overlap(body, verified, allowed_exact)
+
 
     # A focused editorial and evidence review: map material claims to source URLs,
     # identify overstatement, and assess whether readers can make a better decision.
@@ -665,7 +629,7 @@ FETCHED SOURCES:
                         valid_evidence = True
                 if evidence and not valid_evidence:
                     issues.append(f"{label} has no exact, contiguous (8+ word) excerpt from one of its cited source_urls: {sentence[:180]}")
-                numeric_claim = bool(re.search(r"\b\\d+(?:[,.]\\d+)?\\s?%|\b\\d{4}\b|\b(?:million|billion|trillion)\b", sentence, re.I))
+                numeric_claim = bool(re.search(r"\b\d+(?:[,.]\d+)?\s?%|\b\d{4}\b|\b(?:million|billion|trillion)\b", sentence, re.I))
                 if numeric_claim and not any(
                     url in strong_source_urls and next((review.get("classification") for review in source_reviews if isinstance(review, dict) and review.get("url") == url), "") in ("primary", "official", "specialist_research")
                     for url in (urls if isinstance(urls, list) else [])
@@ -688,79 +652,9 @@ FETCHED SOURCES:
         return issues
 
     def audit_is_clean(result):
-        if result.get("pass") is not True:
-            return False
-        for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
-            if result.get(key):
-                return False
-        if result.get("title_issue") or result.get("excerpt_issue"):
-            return False
-        source_reviews = result.get("source_quality", [])
-        if not source_reviews:
-            return False
-        strong_source_urls = set()
-        reviewed_urls = set()
-        for review in source_reviews:
-            if not isinstance(review, dict) or review.get("url") not in allowed_source_urls:
-                return False
-            reviewed_urls.add(review["url"])
-            if review.get("classification") in ("primary", "official", "specialist_research", "expert_secondary"):
-                strong_source_urls.add(review["url"])
-            elif review.get("classification") != "weak":
-                return False
-        if reviewed_urls != allowed_source_urls or not strong_source_urls:
-            return False
-        claims = result.get("claim_evidence", [])
-        if not claims:
-            return False
-        covered_sentences = set()
-        for claim in claims:
-            if not isinstance(claim, dict):
-                return False
-            exact_sentence = comparable_text(str(claim.get("exact_sentence", "")))
-            classification = claim.get("classification")
-            urls = claim.get("source_urls", [])
-            evidence = claim.get("evidence", [])
-            if not exact_sentence or exact_sentence not in expected_audit_sentences:
-                return False
-            if exact_sentence in covered_sentences:
-                return False
-            covered_sentences.add(exact_sentence)
-            if classification == "unsupported":
-                return False
-            if classification == "fact":
-                if not isinstance(urls, list) or not urls or not any(url in strong_source_urls for url in urls):
-                    return False
-                if not isinstance(evidence, list) or not evidence:
-                    return False
-                valid_evidence = False
-                for item in evidence:
-                    if not isinstance(item, dict):
-                        return False
-                    source_url = item.get("source_url")
-                    excerpt = comparable_text(str(item.get("exact_excerpt", "")))
-                    source = next((s for s in verified if s["url"] == source_url), None)
-                    if source and len(re.findall(r"\b[\w’'-]+\b", excerpt)) >= 8 and excerpt in comparable_text(source["text"]):
-                        valid_evidence = True
-                if not valid_evidence:
-                    return False
-                # Numerical or market-size claims need primary/official/research evidence,
-                # not a secondary marketing article repeating an unsourced statistic.
-                numeric_claim = bool(re.search(r"\b\d+(?:[,.]\d+)?\s?%|\b\d{4}\b|\b(?:million|billion|trillion)\b", exact_sentence, re.I))
-                if numeric_claim and not any(
-                    url in strong_source_urls and next((r.get("classification") for r in source_reviews if r.get("url") == url), "") in ("primary", "official", "specialist_research")
-                    for url in urls
-                ):
-                    return False
-            elif classification in ("analysis", "guidance"):
-                if urls and not all(url in allowed_source_urls for url in urls):
-                    return False
-            else:
-                return False
-        # Every substantive article sentence must be accounted for exactly once.
-        if covered_sentences != expected_audit_sentences:
-            return False
-        return True
+        # Keep one authoritative validator. The earlier duplicate implementation
+        # was weaker and could accept evidence from a source not cited by the claim.
+        return not audit_validation_issues(result)
 
     original_body = body
     original_word_count = word_count(original_body)
@@ -831,6 +725,7 @@ FETCHED SOURCES:
                 not source
                 or len(re.findall(r"\b[\w’'-]+\b", excerpt)) < 8
                 or excerpt not in comparable_text(source["text"])
+                or new_sentence not in excerpt
                 or not source_contains_exact(new_sentence, [source])
             ):
                 raise RuntimeError("Targeted editorial repair is not supported by exact fetched-source evidence; article rejected")
