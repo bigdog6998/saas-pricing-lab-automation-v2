@@ -304,9 +304,37 @@ FETCHED SOURCES:
     if invalid_price_sentences:
         raise RuntimeError("Price claim is not copied word-for-word from one fetched source after two repair attempts; unsafe price wording was rejected")
     quote_passages = extract_quoted_passages(body)
+    for quote_repair_attempt in range(2):
+        invalid_quotes = [quote for quote in quote_passages if not source_contains_exact(quote, verified)]
+        if not invalid_quotes:
+            break
+        quote_repair_prompt = f"""
+Remove every direct quotation or blockquote that is not copied word-for-word from one individual fetched source.
+Do not paraphrase inside quotation marks. Prefer removing the quotation and replacing it, if useful,
+with a short neutral explanation supported by the fetched sources. Do not introduce any new price,
+number, date, feature, quotation, or unsupported factual claim. Preserve already verified price
+sentences exactly. Keep the article readable and at least 300 words.
+Return ONLY JSON with one key: html.
+ARTICLE:
+{body}
+FETCHED SOURCES:
+{json.dumps([{"url":s["url"],"text":s["text"][:7000]} for s in verified], ensure_ascii=False)}
+"""
+        quote_repaired, _ = gemini(quote_repair_prompt)
+        candidate = clean_html(quote_repaired.get("html", ""))
+        if candidate and word_count(candidate) >= MIN_WORDS:
+            candidate_plain = comparable_text(candidate)
+            invalid_prices = [
+                sentence for sentence in re.split(r"(?<=[.!?])\\s+", candidate_plain)
+                if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
+            ]
+            if not invalid_prices:
+                body = candidate
+                plain_body = candidate_plain
+                quote_passages = extract_quoted_passages(body)
     for quote in quote_passages:
         if not source_contains_exact(quote, verified):
-            raise RuntimeError("Direct quote or blockquote is not copied word-for-word from one fetched source; remove it or correct it exactly")
+            raise RuntimeError("Direct quote or blockquote is not copied word-for-word from one fetched source after two removal attempts")
     allowed_exact = [
         sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
         if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
