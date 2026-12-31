@@ -663,20 +663,52 @@ FETCHED SOURCES:
         # Repair only the exact sentences identified by the auditor. The model never
         # receives permission to rewrite the full article or alter unaffected text.
         target_sentences = []
+        def add_repair_target(value):
+            sentence = comparable_text(str(value or ""))
+            if sentence in expected_audit_sentences and sentence not in target_sentences:
+                target_sentences.append(sentence)
+
+        # Any failed factual-evidence check must route its exact article sentence
+        # into repair, even when the reviewer labels it 'fact' rather than
+        # 'unsupported'. This closes the audit-to-repair classification gap.
         for item in audit.get("claim_evidence", []):
-            if isinstance(item, dict) and item.get("classification") == "unsupported":
-                sentence = comparable_text(str(item.get("exact_sentence", "")))
-                if sentence and sentence not in target_sentences:
-                    target_sentences.append(sentence)
+            if not isinstance(item, dict):
+                continue
+            sentence = comparable_text(str(item.get("exact_sentence", "")))
+            classification = item.get("classification")
+            if classification == "unsupported":
+                add_repair_target(sentence)
+                continue
+            if classification == "fact":
+                urls = item.get("source_urls", [])
+                evidence = item.get("evidence", [])
+                valid_evidence = False
+                for evidence_item in evidence if isinstance(evidence, list) else []:
+                    if not isinstance(evidence_item, dict):
+                        continue
+                    source_url = evidence_item.get("source_url")
+                    excerpt = comparable_text(str(evidence_item.get("exact_excerpt", "")))
+                    source = next((source for source in verified if source["url"] == source_url), None)
+                    if (
+                        source
+                        and isinstance(urls, list)
+                        and source_url in urls
+                        and len(re.findall(r"\b[\w’'-]+\b", excerpt)) >= 8
+                        and excerpt in comparable_text(source["text"])
+                    ):
+                        valid_evidence = True
+                        break
+                if not valid_evidence:
+                    add_repair_target(sentence)
+        for item in audit.get("unsupported_claims", []):
+            add_repair_target(item)
         for item in audit.get("overstatements", []):
             candidate = comparable_text(str(item))
-            if candidate in expected_audit_sentences and candidate not in target_sentences:
-                target_sentences.append(candidate)
-            else:
-                # Reviewer notes sometimes quote the sentence inside an explanation.
-                for sentence in expected_audit_sentences:
-                    if sentence and sentence in candidate and sentence not in target_sentences:
-                        target_sentences.append(sentence)
+            add_repair_target(candidate)
+            # Reviewer notes sometimes quote the sentence inside an explanation.
+            for sentence in expected_audit_sentences:
+                if sentence and sentence in candidate:
+                    add_repair_target(sentence)
         if not target_sentences:
             issues = audit_validation_issues(audit)
             detail = "; ".join(issues[:12]) if issues else "reviewer did not provide an exact repair target"
