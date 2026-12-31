@@ -820,225 +820,112 @@ FETCHED SOURCES:
             return False
         return True
 
+    original_body = body
+    original_word_count = word_count(original_body)
     audit = run_editorial_audit(body, article.get("title", ""), article.get("excerpt", ""))
     if not audit_is_clean(audit):
+        # Repair only the exact sentences identified by the auditor. The model never
+        # receives permission to rewrite the full article or alter unaffected text.
+        target_sentences = []
+        for item in audit.get("claim_evidence", []):
+            if isinstance(item, dict) and item.get("classification") == "unsupported":
+                sentence = comparable_text(str(item.get("exact_sentence", "")))
+                if sentence and sentence not in target_sentences:
+                    target_sentences.append(sentence)
+        for item in audit.get("overstatements", []):
+            candidate = comparable_text(str(item))
+            if candidate in expected_audit_sentences and candidate not in target_sentences:
+                target_sentences.append(candidate)
+            else:
+                # Reviewer notes sometimes quote the sentence inside an explanation.
+                for sentence in expected_audit_sentences:
+                    if sentence and sentence in candidate and sentence not in target_sentences:
+                        target_sentences.append(sentence)
+        if not target_sentences:
+            raise RuntimeError("Editorial review failed without identifying exact repairable sentences; article left unchanged")
         repair_prompt = f"""
-Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
-Resolve every listed unsupported claim and overstatement by either correcting it to what a source
-actually establishes or removing it. For each item in unsupported_claims, remove the exact sentence
-from the article unless you can replace it with a sentence directly supported by an exact passage
-in the fetched sources. Do not keep a statistic merely because it sounds plausible. Do not invent
-replacement facts, prices, quotes, dates, features, statistics, customer experiences, or sources.
-If a numerical claim has no exact supporting source passage, delete the entire numerical sentence. Preserve exact verified price-bearing sentences and
-exact verified quotations word-for-word, unchanged. If they cannot remain unchanged, remove them.
-Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
-limitations, and practical buyer/operator questions or next steps. Make the article more useful,
-not longer for its own sake. Use plain English, descriptive H2 headings, short paragraphs,
-a measured title, and a concise accurate excerpt. No generic filler or exaggerated claims.
-Keep at least 300 words. Keep the same topic and source URLs.
-Return ONLY JSON with keys title, excerpt, html.
-EDITORIAL FINDINGS:
-{json.dumps(audit, ensure_ascii=False)}
-CURRENT TITLE:
-{article.get("title", "")}
-CURRENT EXCERPT:
-{article.get("excerpt", "")}
-CURRENT ARTICLE:
-{body}
+Return sentence replacements only. Do NOT rewrite, summarize, polish, reorganize, or return the article.
+For each target, provide the exact original sentence and one replacement sentence.
+Replace only the named sentence; every other character of the article must remain unchanged.
+A replacement may be:
+1) a factual sentence directly supported by one contiguous exact passage of at least 8 words
+   from one supplied fetched source; include that exact excerpt and exact source URL; OR
+2) neutral editorial guidance, a conditional question, or explanation that makes no factual
+   claim about what companies, buyers, vendors, markets, or customers generally do.
+Do not invent facts, outcomes, statistics, prices, dates, features, policies, or quotations.
+Do not add quotation marks. Preserve the sentence's practical purpose and use approximately
+the same length. The system will reject any replacement that makes the article shorter overall.
+Return ONLY JSON with key "replacements", an array of objects with:
+"exact_sentence", "replacement_sentence", "source_url", "exact_excerpt".
+Every target must appear exactly once. For neutral guidance, source_url and exact_excerpt are "".
+TARGET SENTENCES:
+{json.dumps(target_sentences, ensure_ascii=False)}
+ARTICLE WORD COUNT BEFORE REPAIR: {original_word_count}
 FETCHED SOURCES:
 {json.dumps([{"url":s["url"],"title":s["title"],"text":s["text"][:9000]} for s in verified], ensure_ascii=False)}
 """
         repaired, _ = gemini(repair_prompt)
-        repaired_body = clean_html(repaired.get("html", ""))
-        # Do not rely on the language model to obey removal instructions. Deterministically
-        # remove each exact sentence the first audit marked unsupported before re-auditing.
-        unsupported_sentences = [
-            comparable_text(str(item.get("exact_sentence", "")))
-            for item in audit.get("claim_evidence", [])
-            if isinstance(item, dict) and item.get("classification") == "unsupported"
-        ]
-        safe_original_body = body
-        for unsupported_sentence in unsupported_sentences:
-            if unsupported_sentence:
-                # The audit's exact_sentence is the article text, unlike the
-                # explanatory unsupported_claims note. Remove only that exact text.
-                repaired_body = repaired_body.replace(unsupported_sentence, "")
-                safe_original_body = safe_original_body.replace(unsupported_sentence, "")
-        # A full rewrite can collapse a complete draft into a short summary.
-        # Prefer the original draft with only explicitly unsupported sentences
-        # removed when that preserves the 300-word minimum; it is re-audited below.
-        if word_count(repaired_body) < MIN_WORDS and word_count(safe_original_body) >= MIN_WORDS:
-            repaired_body = safe_original_body
-        repaired_title = str(repaired.get("title", article.get("title", ""))).strip()
-        repaired_excerpt = str(repaired.get("excerpt", article.get("excerpt", ""))).strip()
-        if not repaired_body or word_count(repaired_body) < MIN_WORDS:
-            # A repair model may return a shortened draft even when the original article
-            # already met the minimum. Give it two focused chances to restore useful depth
-            # before failing; never pad with unsupported facts or lower the word minimum.
-            short_body = repaired_body or body
-            for completion_attempt in range(2):
-                completion_prompt = f"""
-Complete and improve this SaaS pricing article so it contains at least 300 words
-(aim for 400–550). The current draft is incomplete or too short. Keep the same topic,
-title direction, and factual scope. Restore useful explanation of the reader's decision,
-trade-offs, limitations, and practical checks using only the fetched sources or clearly
-identified neutral analysis. Do not add unsupported facts, statistics, prices, dates,
-features, customer outcomes, or quotations. Preserve exact verified price-bearing sentences
-and direct quotations unchanged, or omit them. Use at least three descriptive H2 headings,
-short paragraphs, and a practical list of 3–5 checks/actions. Do not pad or repeat.
-Return ONLY JSON with one key: html.
-CURRENT DRAFT:
-{short_body}
-FETCHED SOURCES:
-{json.dumps([{"url":s["url"],"text":s["text"][:9000]} for s in verified], ensure_ascii=False)}
-"""
-                completed, _ = gemini(completion_prompt)
-                candidate_body = clean_html(completed.get("html", ""))
-                if candidate_body and word_count(candidate_body) >= MIN_WORDS:
-                    repaired_body = candidate_body
-                    break
-                if candidate_body:
-                    short_body = candidate_body
-        if not repaired_body or word_count(repaired_body) < MIN_WORDS:
+        replacements = repaired.get("replacements", []) if isinstance(repaired, dict) else []
+        if not isinstance(replacements, list) or len(replacements) != len(target_sentences):
+            raise RuntimeError("Targeted editorial repair did not return exactly one replacement per flagged sentence; article left unchanged")
+
+        candidate_body = original_body
+        used_targets = set()
+        for item in replacements:
+            if not isinstance(item, dict):
+                raise RuntimeError("Targeted editorial repair returned an invalid replacement record")
+            target = comparable_text(str(item.get("exact_sentence", "")))
+            new_sentence = str(item.get("replacement_sentence", "")).strip()
+            if target not in target_sentences or target in used_targets or not new_sentence:
+                raise RuntimeError("Targeted editorial repair returned a missing, duplicate, or unknown target")
+            if item.get("source_url") or item.get("exact_excerpt"):
+                source_url = str(item.get("source_url", ""))
+                excerpt = comparable_text(str(item.get("exact_excerpt", "")))
+                source = next((s for s in verified if s["url"] == source_url), None)
+                if not source or len(re.findall(r"\\b[\\w’'-]+\\b", excerpt)) < 8 or excerpt not in comparable_text(source["text"]):
+                    raise RuntimeError("Targeted editorial repair cited an excerpt that is not exact fetched-source evidence")
+                if not source_contains_exact(new_sentence, [source]):
+                    raise RuntimeError("Targeted editorial repair's factual sentence is not directly supported by its cited source")
+            elif re.search(r"\\b(?:is|are|was|were|do|does|did|has|have|will|always|never|most|many|often|typically|usually)\\b", new_sentence, re.I):
+                # Advice phrased as an imperative or conditional is fine; broad factual
+                # generalizations without evidence are not.
+                if not re.match(r"(?i)^(?:ask|check|compare|consider|confirm|review|identify|calculate|document|decide|look|make sure|before|when|if|to)\\b", new_sentence):
+                    raise RuntimeError("Targeted editorial repair supplied an unsupported factual replacement")
+            words = re.findall(r"[A-Za-z0-9’'-]+", target)
+            if not words:
+                raise RuntimeError("Targeted editorial repair target is empty")
+            pattern = r"(?i)" + r"(?:\\s|<[^>]*>|&nbsp;)*".join(re.escape(word) for word in words)
+            # Match the complete sentence's punctuation while allowing inline HTML tags.
+            punctuation = re.sub(r"[A-Za-z0-9’'-]+", "", target)
+            pattern += r"(?:\\s|<[^>]*>)*" + re.escape(punctuation)
+            candidate_body, count = re.subn(pattern, lambda _: new_sentence, candidate_body, count=1)
+            if count != 1:
+                raise RuntimeError("Targeted repair could not locate exactly one original sentence in the HTML; article left unchanged")
+            used_targets.add(target)
+
+        if used_targets != set(target_sentences):
+            raise RuntimeError("Targeted editorial repair did not cover every flagged sentence")
+        if word_count(candidate_body) < original_word_count or word_count(candidate_body) < MIN_WORDS:
             raise RuntimeError(
-                f"Editorial repair returned {word_count(repaired_body)} words after two completion attempts; "
-                f"minimum is {MIN_WORDS}"
+                f"Targeted editorial repair reduced article length from {original_word_count} to {word_count(candidate_body)} words; article rejected"
             )
-        if not repaired_title or not repaired_excerpt:
-            raise RuntimeError("Editorial repair returned a missing title or excerpt")
-        body = re.sub(r"(?i)\b([a-z][a-z’'-]*)\s+\1\b", r"\1", repaired_body)
-        article["title"] = repaired_title
-        article["excerpt"] = repaired_excerpt
+        body = candidate_body
         plain_body = comparable_text(body)
-        # Recheck every price and quotation after the editor has changed the article.
-        for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
+        for sentence in re.split(r"(?<=[.!?])\\s+", plain_body):
             if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
-                raise RuntimeError("Editorial repair introduced or changed an unverified price sentence")
+                raise RuntimeError("Targeted editorial repair introduced or changed an unverified price sentence")
         for quote in extract_quoted_passages(body):
             if not source_contains_exact(quote, verified):
-                raise RuntimeError("Editorial repair introduced or changed an unverified quotation")
+                raise RuntimeError("Targeted editorial repair introduced or changed an unverified quotation")
         allowed_after_repair = [
-            sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
+            sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
             if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
         ] + extract_quoted_passages(body)
-        # If repair reintroduced overlap, use targeted rewrites and keep the best valid result.
-        best_body, best_allowed = body, allowed_after_repair
-        best_overlap, _ = verbatim_overlap(best_body, verified, best_allowed)
-        for post_repair_rewrite_attempt in range(5):
-            if best_overlap <= 0.20:
-                break
-            examples = verbatim_overlap_examples(best_body, verified, best_allowed, limit=10)
-            originality_prompt = f"""
-Rewrite this article independently to reduce exact 10-word source overlap.
-Current measured overlap: {best_overlap:.1%}; maximum allowed: 20%.
-The listed phrases are actual source matches. Rebuild the matching passages with different
-structure, order, and wording, not synonym substitutions. Preserve accurate meaning, reader
-value, headings, and at least 300 words. Do not invent facts, prices, dates, features, statistics,
-or quotations. Preserve every verified price-bearing sentence and direct quotation EXACTLY
-unchanged; omit any that cannot be preserved. Do not copy source wording elsewhere.
-Return ONLY JSON with one key: html.
-MATCHING PHRASES:
-{json.dumps(examples, ensure_ascii=False)}
-ARTICLE:
-{best_body}
-FETCHED SOURCES FOR FACTUAL CHECKING ONLY:
-{json.dumps([{"url": item["url"], "text": item["text"][:7000]} for item in verified], ensure_ascii=False)}
-"""
-            rewritten, _ = gemini(originality_prompt)
-            candidate = clean_html(rewritten.get("html", ""))
-            if not candidate or word_count(candidate) < MIN_WORDS:
-                continue
-            candidate_plain = comparable_text(candidate)
-            candidate_prices = [x for x in re.split(r"(?<=[.!?])\s+", candidate_plain) if price_pattern.search(x)]
-            if any(not source_contains_exact(x, verified) for x in candidate_prices):
-                continue
-            candidate_quotes = extract_quoted_passages(candidate)
-            if any(not source_contains_exact(q, verified) for q in candidate_quotes):
-                continue
-            candidate_allowed = candidate_prices + candidate_quotes
-            candidate_overlap, _ = verbatim_overlap(candidate, verified, candidate_allowed)
-            if candidate_overlap < best_overlap:
-                best_body, best_allowed, best_overlap = candidate, candidate_allowed, candidate_overlap
-        body, allowed_after_repair = best_body, best_allowed
-        plain_body = comparable_text(body)
         check_verbatim_overlap(body, verified, allowed_after_repair)
-        # The editor may legitimately change sentence wording or structure.
-        # Rebuild the required sentence inventory from the final repaired body.
         expected_audit_sentences = set(article_audit_sentences(body))
-        audit = run_editorial_audit(body, article["title"], article["excerpt"])
-        # If the editorial reviewer passes but deterministic evidence checks reject its
-        # evidence map, request one targeted evidence-map correction. Do not rewrite or
-        # weaken the article, source standards, or sentence inventory.
-        if audit.get("pass") is True and not any(audit.get(key) for key in (
-            "unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"
-        )) and not audit.get("title_issue") and not audit.get("excerpt_issue"):
-            evidence_issues = audit_validation_issues(audit)
-            if evidence_issues:
-                evidence_repair_prompt = f"""
-Correct ONLY this evidence-review JSON. The article itself must remain unchanged.
-The deterministic validator rejected the current evidence map for the exact reasons below.
-For every claim, copy the complete article sentence exactly and use only URLs copied exactly
-from the supplied fetched-source list. For each factual claim, provide at least one contiguous,
-word-for-word excerpt of 8 or more words that is actually present in that source's fetched text
-and directly supports the complete claim. Do not invent or paraphrase excerpts. If no supplied
-source directly supports a factual claim, classify it as unsupported and list the reason in
-unsupported_claims. Keep analysis/guidance only when it is genuinely interpretation or advice,
-not a factual assertion. Provide exactly one source_quality record for every supplied fetched
-source URL, with no duplicates, and use only the allowed classifications. Numerical claims
-require primary, official, or specialist_research support. Do not change article text or relax
-any rule. Return the complete audit JSON using the exact schema in the previous audit.
-VALIDATOR REJECTIONS:
-{json.dumps(evidence_issues, ensure_ascii=False)}
-CURRENT AUDIT JSON:
-{json.dumps(audit, ensure_ascii=False)}
-EXACT ARTICLE SENTENCE INVENTORY:
-{json.dumps(article_audit_sentences(body), ensure_ascii=False)}
-FETCHED SOURCES (URL and text are authoritative):
-{json.dumps([{"url": source["url"], "title": source["title"], "text": source["text"][:18000]} for source in verified], ensure_ascii=False)}
-"""
-                corrected_audit, _ = gemini(evidence_repair_prompt)
-                if isinstance(corrected_audit, dict):
-                    audit = corrected_audit
+        audit = run_editorial_audit(body, article.get("title", ""), article.get("excerpt", ""))
         if not audit_is_clean(audit):
-            claims = audit.get("claim_evidence", []) if isinstance(audit, dict) else []
-            covered = {
-                comparable_text(str(item.get("exact_sentence", "")))
-                for item in claims if isinstance(item, dict)
-            }
-            expected = expected_audit_sentences
-            quality = audit.get("source_quality", []) if isinstance(audit, dict) else []
-            diagnostics = {
-                "expected_sentence_count": len(expected),
-                "claim_record_count": len(claims),
-                "missing_sentences": sorted(expected - covered)[:12],
-                "extra_sentences": sorted(covered - expected)[:12],
-                "source_quality_count": len(quality),
-                "source_quality_classifications": {
-                    label: sum(1 for item in quality if isinstance(item, dict) and item.get("classification") == label)
-                    for label in ("primary", "official", "specialist_research", "expert_secondary", "weak")
-                },
-                "fetched_source_count": len(allowed_source_urls),
-            }
-            print("Editorial/evidence review findings after repair: " + json.dumps({"audit": audit, "validator_diagnostics": diagnostics}, ensure_ascii=False)[:16000])
-            problems = []
-            for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
-                problems.extend(str(item) for item in audit.get(key, [])[:3])
-            if audit.get("title_issue"):
-                problems.append("Title: " + str(audit["title_issue"]))
-            if audit.get("excerpt_issue"):
-                problems.append("Excerpt: " + str(audit["excerpt_issue"]))
-            if diagnostics["missing_sentences"] or diagnostics["extra_sentences"]:
-                problems.append(
-                    f"Sentence evidence coverage mismatch: {len(diagnostics['missing_sentences'])} missing and {len(diagnostics['extra_sentences'])} extra records"
-                )
-            if diagnostics["source_quality_count"] != diagnostics["fetched_source_count"]:
-                problems.append("Source-quality review did not cover every fetched source")
-            validator_issues = audit_validation_issues(audit)
-            if validator_issues:
-                problems.extend(validator_issues[:12])
-            if not problems:
-                problems.append("Evidence validator rejected source classifications or sentence-level evidence despite a clean editorial summary")
-            raise RuntimeError("Editorial/evidence review failed after one repair: " + "; ".join(problems[:12]))
+            raise RuntimeError("Editorial/evidence review still failed after minimal sentence repair; article rejected without further rewriting")
 
     # Final deterministic checks for reader-facing metadata and article structure.
     if len(article.get("excerpt", "").strip()) < 40 or len(article.get("excerpt", "").strip()) > 220:
