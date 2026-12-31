@@ -696,11 +696,11 @@ FETCHED SOURCES:
                     source_url = item.get("source_url")
                     excerpt = comparable_text(str(item.get("exact_excerpt", "")))
                     source = next((s for s in verified if s["url"] == source_url), None)
-                    if source and source_url in (urls if isinstance(urls, list) else []) and len(re.findall(r"\\b[\\w’'-]+\\b", excerpt)) >= 8 and excerpt in comparable_text(source["text"]):
+                    if source and source_url in (urls if isinstance(urls, list) else []) and len(re.findall(r"\b[\w’'-]+\b", excerpt)) >= 8 and excerpt in comparable_text(source["text"]):
                         valid_evidence = True
                 if evidence and not valid_evidence:
                     issues.append(f"{label} has no exact, contiguous (8+ word) excerpt from one of its cited source_urls: {sentence[:180]}")
-                numeric_claim = bool(re.search(r"\\b\\d+(?:[,.]\\d+)?\\s?%|\\b\\d{4}\\b|\\b(?:million|billion|trillion)\\b", sentence, re.I))
+                numeric_claim = bool(re.search(r"\b\\d+(?:[,.]\\d+)?\\s?%|\b\\d{4}\b|\b(?:million|billion|trillion)\b", sentence, re.I))
                 if numeric_claim and not any(
                     url in strong_source_urls and next((review.get("classification") for review in source_reviews if isinstance(review, dict) and review.get("url") == url), "") in ("primary", "official", "specialist_research")
                     for url in (urls if isinstance(urls, list) else [])
