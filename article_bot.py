@@ -262,9 +262,9 @@ FETCHED SOURCES:
     repaired_body = clean_html(repaired.get("html", ""))
     if not repaired_body or extract_quoted_passages(repaired_body):
         raise RuntimeError("Quote repair failed: direct quotations remained after removal; article rejected")
-    price_pattern = re.compile(r"(?:\\$|€|£|¥|\\bUSD\\s?)\\s?\\d[\\d,]*(?:\\.\\d+)?", re.I)
-    before_prices = [s for s in re.split(r"(?<=[.!?])\\s+", comparable_text(body)) if price_pattern.search(s)]
-    after_prices = [s for s in re.split(r"(?<=[.!?])\\s+", comparable_text(repaired_body)) if price_pattern.search(s)]
+    price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
+    before_prices = [s for s in re.split(r"(?<=[.!?])\s+", comparable_text(body)) if price_pattern.search(s)]
+    after_prices = [s for s in re.split(r"(?<=[.!?])\s+", comparable_text(repaired_body)) if price_pattern.search(s)]
     if any(not source_contains_exact(s, sources) for s in after_prices):
         raise RuntimeError("Quote repair introduced a price claim not copied word-for-word from one fetched source")
     if any(source_contains_exact(s, sources) and s not in after_prices for s in before_prices):
@@ -272,7 +272,7 @@ FETCHED SOURCES:
     return repaired_body
 
 
-def build_article(previous_titles, article_history=None):def build_article(previous_titles, article_history=None):
+def build_article(previous_titles, article_history=None):
     history_context = (article_history or [])[-150:]
     prompt = f"""
 You are the SaaS Pricing Lab researcher and writer. Find ONE fresh, specific, useful SaaS pricing topic.
