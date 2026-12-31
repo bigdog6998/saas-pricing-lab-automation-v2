@@ -386,8 +386,24 @@ FETCHED SOURCES:
         result, _ = gemini(prompt)
         return result
 
+    allowed_source_urls = {source["url"] for source in verified}
+
+    def audit_is_clean(result):
+        if result.get("pass") is not True:
+            return False
+        for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
+            if result.get(key):
+                return False
+        if result.get("title_issue") or result.get("excerpt_issue"):
+            return False
+        for claim in result.get("claim_evidence", []):
+            urls = claim.get("source_urls", []) if isinstance(claim, dict) else []
+            if not urls or any(url not in allowed_source_urls for url in urls):
+                return False
+        return True
+
     audit = run_editorial_audit(body, article.get("title", ""), article.get("excerpt", ""))
-    if audit.get("pass") is not True:
+    if not audit_is_clean(audit):
         repair_prompt = f"""
 Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
@@ -436,7 +452,7 @@ FETCHED SOURCES:
         ] + extract_quoted_passages(body)
         check_verbatim_overlap(body, verified, allowed_after_repair)
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
-        if audit.get("pass") is not True:
+        if not audit_is_clean(audit):
             problems = []
             for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
                 problems.extend(audit.get(key, [])[:3])
@@ -453,7 +469,9 @@ FETCHED SOURCES:
     if h2_count < 2:
         raise RuntimeError("Article needs at least two descriptive H2 sections for reader navigation")
     paragraphs = re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", body)
-    if paragraphs and max(word_count(p) for p in paragraphs) > 140:
+    if len(paragraphs) < 3:
+        raise RuntimeError("Article needs at least three readable paragraphs")
+    if max(word_count(p) for p in paragraphs) > 140:
         raise RuntimeError("A paragraph is too long; break it into shorter, easier-to-scan paragraphs")
     refs = "<h2>Sources</h2><ul>" + "".join(
         f'<li><a href="{html.escape(s["url"], quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(s["title"])}</a></li>'
