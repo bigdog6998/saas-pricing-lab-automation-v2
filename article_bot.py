@@ -847,20 +847,19 @@ FETCHED SOURCES:
 Return sentence replacements only. Do NOT rewrite, summarize, polish, reorganize, or return the article.
 For each target, provide the exact original sentence and one replacement sentence.
 Replace only the named sentence; every other character of the article must remain unchanged.
-A replacement may be:
-1) a factual sentence directly supported by one contiguous exact passage of at least 8 words
-   from one supplied fetched source; include that exact excerpt and exact source URL; OR
-2) neutral editorial guidance, a conditional question, or explanation that makes no factual
-   claim about what companies, buyers, vendors, markets, or customers generally do.
+Every replacement MUST be a factual sentence directly supported by one contiguous, exact,
+word-for-word passage of at least 8 words from ONE supplied fetched source. Include that
+exact excerpt and exact source URL. No neutral editorial fallback, conditional question,
+general advice, or unsupported connective wording may be used as a repair.
 Do not invent facts, outcomes, statistics, prices, dates, features, policies, or quotations.
 Do not add quotation marks. Preserve the sentence's practical purpose.
 IMPORTANT: each replacement sentence must contain at least as many words as its original
-target sentence. Prefer a slightly longer neutral, useful explanation when needed. Never
-pad with unsupported factual claims. The system will reject any replacement that makes
-the article shorter overall.
+target sentence. If no exact fetched-source passage supports a replacement, reject and skip
+the article. Never reduce the article's original word count.
 Return ONLY JSON with key "replacements", an array of objects with:
 "exact_sentence", "replacement_sentence", "source_url", "exact_excerpt".
-Every target must appear exactly once. For neutral guidance, source_url and exact_excerpt are "".
+Every target must appear exactly once, and every record must contain a non-empty source_url
+and exact_excerpt.
 TARGET SENTENCES:
 {json.dumps(target_sentences, ensure_ascii=False)}
 ARTICLE WORD COUNT BEFORE REPAIR: {original_word_count}
@@ -881,43 +880,20 @@ FETCHED SOURCES:
             new_sentence = str(item.get("replacement_sentence", "")).strip()
             if target not in target_sentences or target in used_targets or not new_sentence:
                 raise RuntimeError("Targeted editorial repair returned a missing, duplicate, or unknown target")
-            if not item.get("source_url") and not item.get("exact_excerpt") and word_count(new_sentence) < word_count(target):
-                # A neutral editorial note can preserve length without inventing facts.
-                # Apply it only to the flagged sentence replacement, never to unaffected text.
-                neutral_completion = (
-                    " Review the contract terms, document the assumptions, and confirm "
-                    "that the selected structure fits the organization's requirements "
-                    "before making a decision."
-                )
-                new_sentence = new_sentence.rstrip() + neutral_completion
+            source_url = str(item.get("source_url", "")).strip()
+            excerpt = comparable_text(str(item.get("exact_excerpt", "")))
+            source = next((s for s in verified if s["url"] == source_url), None)
+            if not source_url or not excerpt:
+                raise RuntimeError("Targeted editorial repair lacks mandatory exact fetched-source evidence; article rejected")
+            if (
+                not source
+                or len(re.findall(r"\b[\w’'-]+\b", excerpt)) < 8
+                or excerpt not in comparable_text(source["text"])
+                or not source_contains_exact(new_sentence, [source])
+            ):
+                raise RuntimeError("Targeted editorial repair is not supported by exact fetched-source evidence; article rejected")
             if word_count(new_sentence) < word_count(target):
-                raise RuntimeError("Targeted editorial repair could not preserve the flagged sentence word count; article left unchanged")
-            if item.get("source_url") or item.get("exact_excerpt"):
-                source_url = str(item.get("source_url", ""))
-                excerpt = comparable_text(str(item.get("exact_excerpt", "")))
-                source = next((s for s in verified if s["url"] == source_url), None)
-                if not source or len(re.findall(r"\b[\w’'-]+\b", excerpt)) < 8 or excerpt not in comparable_text(source["text"]) or not source_contains_exact(new_sentence, [source]):
-                    # Never accept a model-invented excerpt. Fall back to neutral,
-                    # non-factual editorial guidance and keep the original length.
-                    new_sentence = (
-                        "Review the contract terms, document the assumptions, and confirm "
-                        "that the selected structure fits the organization's requirements "
-                        "before making a decision. Compare the available options against "
-                        "the stated needs, record open questions, and verify that the final "
-                        "choice follows the organization's own approval process."
-                    )
-                    if word_count(new_sentence) < word_count(target):
-                        new_sentence += (
-                            " Keep the evaluation focused on the specific requirements, "
-                            "trade-offs, and terms that matter to the decision."
-                        )
-                    item["source_url"] = ""
-                    item["exact_excerpt"] = ""
-            elif re.search(r"\b(?:is|are|was|were|do|does|did|has|have|will|always|never|most|many|often|typically|usually)\b", new_sentence, re.I):
-                # Advice phrased as an imperative or conditional is fine; broad factual
-                # generalizations without evidence are not.
-                if not re.match(r"(?i)^(?:ask|check|compare|consider|confirm|review|identify|calculate|document|decide|look|make sure|before|when|if|to)\b", new_sentence):
-                    raise RuntimeError("Targeted editorial repair supplied an unsupported factual replacement")
+                raise RuntimeError("Targeted editorial repair could not preserve the flagged sentence word count; article rejected")
             tokens = re.findall(r"[A-Za-z0-9’'-]+|[^A-Za-z0-9’'-]+", target)
             if not tokens:
                 raise RuntimeError("Targeted editorial repair target is empty")
