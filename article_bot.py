@@ -727,8 +727,8 @@ The replacement_sentence must contain at least {word_count(target)} words.
 It must be copied word-for-word as one complete sentence from ONE supplied fetched source.
 The exact_excerpt must be a contiguous passage from that same source, contain the complete
 replacement_sentence, and contain at least 8 words. Do not paraphrase or invent anything.
-If no such sentence exists, return {"replacement": null}.
-Return ONLY JSON: {"replacement":{"exact_sentence":"...","replacement_sentence":"...","source_url":"...","exact_excerpt":"..."}}.
+If no such sentence exists, return {{"replacement": null}}.
+Return ONLY JSON: {{"replacement":{{"exact_sentence":"...","replacement_sentence":"...","source_url":"...","exact_excerpt":"..."}}}}.
 TARGET SENTENCE:
 {target}
 TOO-SHORT PREVIOUS PROPOSAL:
