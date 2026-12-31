@@ -323,18 +323,21 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
         if image_result:
             image_source_url = candidate_url
             break
-    if not image_result:
-        raise RuntimeError("No usable article image was available from the fetched research sources")
-    image_bytes, image_type, image_extension = image_result
-    image_alt = f"{str(article.get('title') or article.get('topic') or 'SaaS pricing').strip()} – SaaS pricing article illustration"
-    article["image"] = {
-        "filename": re.sub(r"[^a-z0-9-]+", "-", (article.get("slug") or article.get("title", "saas-pricing")).lower()).strip("-")[:80] + "." + image_extension,
-        "alt_text": image_alt[:180],
-        "title": str(article.get("title") or article.get("topic") or "SaaS pricing").strip()[:180],
-        "source_url": image_source_url,
-        "content_type": image_type,
-    }
-    article["_image_bytes"] = image_bytes
+    if image_result:
+        image_bytes, image_type, image_extension = image_result
+        image_alt = f"{str(article.get('title') or article.get('topic') or 'SaaS pricing').strip()} – SaaS pricing article illustration"
+        article["image"] = {
+            "filename": re.sub(r"[^a-z0-9-]+", "-", (article.get("slug") or article.get("title", "saas-pricing")).lower()).strip("-")[:80] + "." + image_extension,
+            "alt_text": image_alt[:180],
+            "title": str(article.get("title") or article.get("topic") or "SaaS pricing").strip()[:180],
+            "source_url": image_source_url,
+            "content_type": image_type,
+        }
+        article["_image_bytes"] = image_bytes
+    else:
+        # Images are optional: never reject an otherwise valid article for lacking one.
+        article.pop("image", None)
+        article.pop("_image_bytes", None)
     article["sources"] = verified
     body = clean_html(article.get("html", ""))
     for expansion_attempt in range(5):
@@ -698,31 +701,32 @@ def upload_featured_image(article):
         "title": image["title"],
         "description": image["alt_text"],
     }
-    request_json(SITE + f"/wp-json/wp/v2/media/{media_id}", metadata, wp_auth(), timeout=45)
-    return media_id, media_url
-
-
-def post_to_wordpress(article, publish_at):
+    request_json(def post_to_wordpress(article, publish_at):
     status = "future" if publish_at else "draft"
-    media_id, media_url = upload_featured_image(article)
-    image_html = (
-        '<figure class="wp-block-image size-large">'
-        f'<img src="{html.escape(media_url, quote=True)}" alt="{html.escape(article["image"]["alt_text"], quote=True)}" '
-        f'title="{html.escape(article["image"]["title"], quote=True)}" loading="lazy" />'
-        '</figure>'
-    )
+    image_html = ""
+    media_id = None
+    if article.get("_image_bytes") and article.get("image"):
+        media_id, media_url = upload_featured_image(article)
+        image_html = (
+            '<figure class="wp-block-image size-large">'
+            f'<img src="{html.escape(media_url, quote=True)}" alt="{html.escape(article["image"]["alt_text"], quote=True)}" '
+            f'title="{html.escape(article["image"]["title"], quote=True)}" loading="lazy" />'
+            '</figure>\\n'
+        )
     payload = {
         "title": article["title"],
         "slug": article["slug"],
-        "content": image_html + "\n" + article["html"],
+        "content": image_html + article["html"],
         "excerpt": article.get("excerpt", ""),
-        "featured_media": media_id,
         "status": status,
     }
+    if media_id:
+        payload["featured_media"] = media_id
     if publish_at:
         # WordPress date_gmt avoids interpreting UTC as the site's local timezone.
         payload["date_gmt"] = publish_at.astimezone(dt.timezone.utc).isoformat(timespec="seconds")
     result = request_json(SITE + "/wp-json/wp/v2/posts", payload, wp_auth(), timeout=60)
+    print(f"WordPress {status}: {result.get('link', result.get('id'))}")s", payload, wp_auth(), timeout=60)
     print(f"WordPress {status}: {result.get('link', result.get('id'))}")
 
 
