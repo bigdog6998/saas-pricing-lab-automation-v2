@@ -576,6 +576,44 @@ FETCHED SOURCES:
             sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
             if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
         ] + extract_quoted_passages(body)
+        # Editorial repair can accidentally reintroduce source wording. Run the same
+        # originality rewrite loop again before rejecting the repaired article.
+        for post_repair_rewrite_attempt in range(3):
+            overlap, _ = verbatim_overlap(body, verified, allowed_after_repair)
+            if overlap <= 0.20:
+                break
+            originality_prompt = f"""
+Rewrite this article independently in fresh, natural language. Do not copy source sentences,
+paragraphs, or distinctive 10-word sequences. Explain supported ideas in your own structure
+and wording. Keep the same topic and practical value. Keep the article at 350–450 words.
+Do not add facts, prices, dates, product features, or quotations. Keep every price-bearing
+sentence and every direct quotation EXACTLY unchanged from the article because those passages
+were already checked against an individual source. You may reorganize the remaining material.
+Return ONLY JSON with one key: html.
+ARTICLE:
+{body}
+VERIFIED SOURCES FOR FACTUAL SUPPORT:
+{json.dumps([{"url": s["url"], "text": s["text"][:7000]} for s in verified], ensure_ascii=False)}
+"""
+            originality_rewrite, _ = gemini(originality_prompt)
+            rewritten_body = clean_html(originality_rewrite.get("html", ""))
+            if rewritten_body and word_count(rewritten_body) >= MIN_WORDS:
+                rewritten_plain = comparable_text(rewritten_body)
+                rewritten_prices_ok = all(
+                    not price_pattern.search(sentence) or source_contains_exact(sentence, verified)
+                    for sentence in re.split(r"(?<=[.!?])\\s+", rewritten_plain)
+                )
+                rewritten_quotes_ok = all(
+                    source_contains_exact(quote, verified)
+                    for quote in extract_quoted_passages(rewritten_body)
+                )
+                if rewritten_prices_ok and rewritten_quotes_ok:
+                    body = rewritten_body
+                    plain_body = rewritten_plain
+                    allowed_after_repair = [
+                        sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
+                        if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
+                    ] + extract_quoted_passages(body)
         check_verbatim_overlap(body, verified, allowed_after_repair)
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
         if not audit_is_clean(audit):
