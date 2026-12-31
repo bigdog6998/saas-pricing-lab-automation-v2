@@ -398,6 +398,9 @@ EXCERPT:
 {current_excerpt}
 ARTICLE HTML:
 {current_body[:18000]}
+COMPLETE SENTENCE INVENTORY (you MUST create exactly one claim_evidence record for every sentence below, including each list item/question; do not omit questions or sentences you consider obvious):
+{json.dumps(article_audit_sentences(current_body), ensure_ascii=False)}
+The sentence inventory is the required checklist. If a factual sentence cannot be directly supported by an exact excerpt, classify it as unsupported and list it in unsupported_claims. Clearly hypothetical examples may be classified as analysis only if explicitly labeled hypothetical in the article.
 FETCHED SOURCES:
 {json.dumps([{"url":s["url"],"title":s["title"],"text":s["text"][:9000]} for s in verified], ensure_ascii=False)}
 """
@@ -575,6 +578,14 @@ FETCHED SOURCES:
                 problems.append("Title: " + str(audit["title_issue"]))
             if audit.get("excerpt_issue"):
                 problems.append("Excerpt: " + str(audit["excerpt_issue"]))
+            if diagnostics["missing_sentences"] or diagnostics["extra_sentences"]:
+                problems.append(
+                    f"Sentence evidence coverage mismatch: {len(diagnostics['missing_sentences'])} missing and {len(diagnostics['extra_sentences'])} extra records"
+                )
+            if diagnostics["source_quality_count"] != diagnostics["fetched_source_count"]:
+                problems.append("Source-quality review did not cover every fetched source")
+            if not problems:
+                problems.append("Evidence validator rejected source classifications or sentence-level evidence despite a clean editorial summary")
             raise RuntimeError("Editorial/evidence review failed after one repair: " + "; ".join(problems[:8]))
 
     # Final deterministic checks for reader-facing metadata and article structure.
