@@ -337,17 +337,145 @@ VERIFIED SOURCES FOR FACTUAL SUPPORT:
             ] + rewritten_quotes
     check_verbatim_overlap(body, verified, allowed_exact)
 
-    audit_prompt = f"""
-Check this SaaS pricing article against the fetched source text. ABSOLUTE RULE: every price claim must reproduce the complete price-bearing wording exactly as it appears in one individual source, including currency, amount, plan, billing period, seat basis and qualifiers. Every direct quotation and blockquote must also be word-for-word exact from one individual source. No paraphrasing, rounding, normalization, inference, stitching sources together, or quote editing is allowed. Fail any price or quote that is not exact, even if its meaning is correct. Also fail material factual claims unsupported by sources. Do not demand a fixed number of sources. Neutral advice and clearly framed analysis are allowed.
-ARTICLE:
-{body[:18000]}
-SOURCES:
-{json.dumps([{"url":s["url"],"text":s["text"][:9000]} for s in verified], ensure_ascii=False)}
-Return ONLY JSON: {{"pass": true or false, "issues": ["brief specific issue"]}}.
+    # A focused editorial and evidence review: map material claims to source URLs,
+    # identify overstatement, and assess whether readers can make a better decision.
+    def run_editorial_audit(current_body, current_title, current_excerpt):
+        prompt = f"""
+You are an independent fact-checking editor for SaaS Pricing Lab.
+Review the article claim by claim against ONLY the fetched source text below.
+For every material factual claim, identify at least one exact source URL that directly supports it.
+Do not treat a source merely mentioning a topic as support for a specific claim.
+Flag claims that exaggerate what the evidence proves, imply causation from correlation,
+use outdated/current language without date support, or generalize one vendor's policy to the market.
+A source count is not proof. Do not invent support or accept unsupported claims.
+
+STRICT PRICE AND QUOTE RULES:
+Every price-bearing sentence must be copied word-for-word from one individual source.
+Every direct quote/blockquote must be word-for-word exact from one individual source.
+No rounding, paraphrasing, normalization, inference, or stitching.
+
+READER-VALUE REVIEW:
+The article should help a SaaS buyer, founder, or operator understand a specific pricing decision.
+Check that it explains who is affected, practical implications, meaningful trade-offs or limitations,
+and at least one concrete question, check, or next step a reader can use.
+Avoid generic filler, repetitive conclusions, keyword stuffing, sensational titles,
+fabricated first-hand experience, and claims of expertise not supplied by the author.
+Use clear plain English, descriptive headings, short paragraphs, and a useful non-clickbait title.
+Do not demand a fixed word count beyond the existing 300-word minimum.
+
+Return ONLY JSON with this exact shape:
+{{"pass":true_or_false,
+"unsupported_claims":["specific claim and why evidence is insufficient"],
+"overstatements":["specific exaggerated or misleading wording"],
+"reader_value_gaps":["specific missing practical explanation"],
+"style_issues":["specific readability or structure issue"],
+"title_issue":"empty if acceptable, otherwise specific issue",
+"excerpt_issue":"empty if acceptable, otherwise specific issue",
+"claim_evidence":[{{"claim":"short factual claim","source_urls":["exact URL from supplied sources"]}}]}}
+For each material factual claim in claim_evidence, source_urls must identify direct supporting sources.
+If no direct support exists, use an empty source_urls array and list the claim under unsupported_claims.
+ARTICLE TITLE:
+{current_title}
+EXCERPT:
+{current_excerpt}
+ARTICLE HTML:
+{current_body[:18000]}
+FETCHED SOURCES:
+{json.dumps([{"url":s["url"],"title":s["title"],"text":s["text"][:9000]} for s in verified], ensure_ascii=False)}
 """
-    audit, _ = gemini(audit_prompt)
-    if audit.get("pass") is not True:
-        raise RuntimeError("Evidence check failed: " + "; ".join(audit.get("issues", [])[:5]))
+        result, _ = gemini(prompt)
+        return result
+
+    allowed_source_urls = {source["url"] for source in verified}
+
+    def audit_is_clean(result):
+        if result.get("pass") is not True:
+            return False
+        for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
+            if result.get(key):
+                return False
+        if result.get("title_issue") or result.get("excerpt_issue"):
+            return False
+        claims = result.get("claim_evidence", [])
+        if not claims:
+            return False
+        for claim in claims:
+            urls = claim.get("source_urls", []) if isinstance(claim, dict) else []
+            if not urls or any(url not in allowed_source_urls for url in urls):
+                return False
+        return True
+
+    audit = run_editorial_audit(body, article.get("title", ""), article.get("excerpt", ""))
+    if not audit_is_clean(audit):
+        repair_prompt = f"""
+Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
+Resolve every listed unsupported claim and overstatement by either correcting it to what a source
+actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
+statistic, customer experience, or source. Preserve exact verified price-bearing sentences and
+exact verified quotations word-for-word, unchanged. If they cannot remain unchanged, remove them.
+Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
+limitations, and practical buyer/operator questions or next steps. Make the article more useful,
+not longer for its own sake. Use plain English, descriptive H2 headings, short paragraphs,
+a measured title, and a concise accurate excerpt. No generic filler or exaggerated claims.
+Keep at least 300 words. Keep the same topic and source URLs.
+Return ONLY JSON with keys title, excerpt, html.
+EDITORIAL FINDINGS:
+{json.dumps(audit, ensure_ascii=False)}
+CURRENT TITLE:
+{article.get("title", "")}
+CURRENT EXCERPT:
+{article.get("excerpt", "")}
+CURRENT ARTICLE:
+{body}
+FETCHED SOURCES:
+{json.dumps([{"url":s["url"],"title":s["title"],"text":s["text"][:9000]} for s in verified], ensure_ascii=False)}
+"""
+        repaired, _ = gemini(repair_prompt)
+        repaired_body = clean_html(repaired.get("html", ""))
+        repaired_title = str(repaired.get("title", article.get("title", ""))).strip()
+        repaired_excerpt = str(repaired.get("excerpt", article.get("excerpt", ""))).strip()
+        if not repaired_body or word_count(repaired_body) < MIN_WORDS:
+            raise RuntimeError("Editorial repair did not produce a complete article of at least 300 words")
+        if not repaired_title or not repaired_excerpt:
+            raise RuntimeError("Editorial repair returned a missing title or excerpt")
+        body = repaired_body
+        article["title"] = repaired_title
+        article["excerpt"] = repaired_excerpt
+        plain_body = comparable_text(body)
+        # Recheck every price and quotation after the editor has changed the article.
+        for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
+            if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
+                raise RuntimeError("Editorial repair introduced or changed an unverified price sentence")
+        for quote in extract_quoted_passages(body):
+            if not source_contains_exact(quote, verified):
+                raise RuntimeError("Editorial repair introduced or changed an unverified quotation")
+        allowed_after_repair = [
+            sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
+            if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
+        ] + extract_quoted_passages(body)
+        check_verbatim_overlap(body, verified, allowed_after_repair)
+        audit = run_editorial_audit(body, article["title"], article["excerpt"])
+        if not audit_is_clean(audit):
+            problems = []
+            for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
+                problems.extend(audit.get(key, [])[:3])
+            if audit.get("title_issue"):
+                problems.append("Title: " + audit["title_issue"])
+            if audit.get("excerpt_issue"):
+                problems.append("Excerpt: " + audit["excerpt_issue"])
+            raise RuntimeError("Editorial/evidence review failed after one repair: " + "; ".join(problems[:8]))
+
+    # Final deterministic checks for reader-facing metadata and article structure.
+    if len(article.get("excerpt", "").strip()) < 40 or len(article.get("excerpt", "").strip()) > 220:
+        raise RuntimeError("Article excerpt must be a clear, accurate 40–220 character summary")
+    h2_count = len(re.findall(r"(?i)<h2\b", body))
+    if h2_count < 2:
+        raise RuntimeError("Article needs at least two descriptive H2 sections for reader navigation")
+    paragraphs = re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", body)
+    if len(paragraphs) < 3:
+        raise RuntimeError("Article needs at least three readable paragraphs")
+    if max(word_count(p) for p in paragraphs) > 140:
+        raise RuntimeError("A paragraph is too long; break it into shorter, easier-to-scan paragraphs")
     refs = "<h2>Sources</h2><ul>" + "".join(
         f'<li><a href="{html.escape(s["url"], quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(s["title"])}</a></li>'
         for s in verified[:8]
