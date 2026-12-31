@@ -30,6 +30,11 @@ on:
         required: true
         default: false
         type: boolean
+      wp_write_test_only:
+        description: "Upload a tiny test image and create one clearly labelled draft; never schedule or publish"
+        required: true
+        default: false
+        type: boolean
       interval_hours:
         description: "Hours between scheduled releases (4, 5, or 6)"
         required: true
@@ -79,6 +84,8 @@ jobs:
             python article_bot.py --writing-only
           elif [ "${{ inputs.auth_check_only }}" = "true" ]; then
             python article_bot.py --auth-check-only
+          elif [ "${{ inputs.wp_write_test_only }}" = "true" ]; then
+            python article_bot.py --wp-write-test-only
           else
             python article_bot.py \
               --count "${{ inputs.count }}" \
