@@ -121,7 +121,7 @@ def wp_auth():
 
 
 def existing_posts():
-    titles, future_dates = [], []
+    titles, future_dates, history = [], [], []
     auth = wp_auth()
     # Published titles are public. For non-public posts, limit the request to
     # the authenticated account's own drafts/future posts so WordPress does
@@ -133,7 +133,7 @@ def existing_posts():
     for status in ("publish", "draft", "future"):
         for page in range(1, 11):
             author_filter = "" if status == "publish" else f"&author={author_id}"
-            url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}{author_filter}&_fields=slug,title,date_gmt,status"
+            url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}{author_filter}&_fields=slug,title,excerpt,content,date_gmt,status"
             try:
                 rows = request_json(url, headers=auth, timeout=45)
             except RuntimeError as exc:
@@ -142,7 +142,13 @@ def existing_posts():
                 raise
             if not rows:
                 break
-            titles.extend(html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))) for row in rows)
+            for row in rows:
+                title = html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))).strip()
+                excerpt = html.unescape(re.sub("<[^>]+>", " ", row.get("excerpt", {}).get("rendered", "")))
+                content = row.get("content", {}).get("rendered", "")
+                headings = [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\\b[^>]*>(.*?)</h[2-3]>", content)]
+                titles.append(title)
+                history.append({"title": title, "slug": row.get("slug", ""), "excerpt": re.sub(r"\\s+", " ", excerpt).strip()[:500], "angles": headings[:8], "status": row.get("status", status)})
             for row in rows:
                 if row.get("status") == "future" and row.get("date_gmt"):
                     try:
@@ -151,7 +157,7 @@ def existing_posts():
                         pass
             if len(rows) < 100:
                 break
-    return titles, max(future_dates, default=None)
+    return titles, max(future_dates, default=None), history
 
 
 def clean_html(value):
@@ -232,10 +238,17 @@ def extract_quoted_passages(value):
     return [comparable_text(p) for p in passages if comparable_text(p)]
 
 
-def build_article(previous_titles):
+def build_article(previous_titles, article_history=None):
+    history_context = (article_history or [])[-150:]
     prompt = f"""
 You are the SaaS Pricing Lab researcher and writer. Find ONE fresh, specific, useful SaaS pricing topic.
-Avoid these existing article titles/topics: {json.dumps(previous_titles[-100:])}
+ARTICLE HISTORY (titles, summaries and existing section angles; do not repeat or lightly reword these):
+{json.dumps(history_context, ensure_ascii=False)}
+Also avoid these existing article titles: {json.dumps(previous_titles[-150:], ensure_ascii=False)}
+Choose a genuinely new, adjacent subject when possible: expand into a related buyer question, pricing model,
+implementation challenge, cost driver, packaging decision, billing operation, or emerging SaaS practice.
+A related topic must have a distinct reader problem and a distinct article angle—not merely a new title
+for an existing article. Use the history to identify useful gaps and unexplored neighboring questions.
 Search the open web. Use at least one strong, directly relevant source; prefer 3 or more independent sources when available. No fixed publisher allowlist.
 Write a practical, original article in plain English, aiming for 1,200–1,600 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must contain at least 800 words and no more than 3,500 words.
 Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include a clearly labeled practical section with 3–5 concrete questions or checks readers can use before choosing or changing a pricing model. Where helpful, include a clearly labeled hypothetical example, but do not invent real-world customer results or numbers. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
@@ -689,17 +702,24 @@ def main():
         return
     if not os.getenv("GEMINI_API_KEY"):
         raise SystemExit("Missing existing GEMINI_API_KEY secret")
-    titles, latest_future = existing_posts()
+    titles, latest_future, article_history = existing_posts()
     now = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=15)
     if args.schedule and latest_future:
         now = max(now, latest_future + dt.timedelta(hours=args.interval_hours))
     made = 0
     for index in range(args.count):
         try:
-            article = build_article(titles)
+            article = build_article(titles, article_history)
             when = now + dt.timedelta(hours=index * args.interval_hours) if args.schedule else None
             post_to_wordpress(article, when)
             titles.append(article["title"])
+            article_history.append({
+                "title": article.get("title", ""),
+                "slug": article.get("slug", ""),
+                "excerpt": article.get("excerpt", ""),
+                "angles": [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\\b[^>]*>(.*?)</h[2-3]>", article.get("html", ""))][:8],
+                "status": "future" if when else "draft",
+            })
             made += 1
             print(f"Completed {made}/{args.count}: {article['title']}")
         except Exception as exc:
