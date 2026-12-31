@@ -17,6 +17,7 @@ MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models/"
 SITE = os.getenv("WP_URL", "https://saaspricinglab.com").rstrip("/")
 MIN_WORDS = 300
+MAX_WORDS = 2500
 
 
 def request_json(url, payload=None, headers=None, timeout=90):
@@ -67,16 +68,44 @@ def page_text(url):
     try:
         with urllib.request.urlopen(req, timeout=25) as response:
             if response.status != 200:
-                return "", url, ""
+                return "", url, "", ""
             final_url = response.geturl()
             raw = response.read(1_500_000).decode("utf-8", "replace")
     except Exception:
-        return "", url, ""
+        return "", url, "", ""
     title_match = re.search(r"(?is)<title\b[^>]*>(.*?)</title>", raw)
     page_title = html.unescape(re.sub(r"(?s)<[^>]+>", "", title_match.group(1))).strip() if title_match else ""
+    image_match = re.search(
+        r'''(?is)<meta\b[^>]*(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["']''',
+        raw,
+    )
+    if not image_match:
+        image_match = re.search(
+            r'''(?is)<meta\b[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|twitter:image)["']''',
+            raw,
+        )
+    image_url = urllib.parse.urljoin(final_url, html.unescape(image_match.group(1)).strip()) if image_match else ""
     raw = re.sub(r"(?is)<(script|style|noscript|svg).*?>.*?</\1>", " ", raw)
     raw = re.sub(r"(?s)<[^>]+>", " ", raw)
-    return re.sub(r"\s+", " ", html.unescape(raw))[:18000], final_url, page_title
+    return re.sub(r"\s+", " ", html.unescape(raw))[:18000], final_url, page_title, image_url
+
+
+def download_article_image(url):
+    if not url.startswith(("https://", "http://")):
+        return None
+    req = urllib.request.Request(url, headers={"User-Agent": "SaaSPricingLabResearchBot/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            content_type = response.headers.get("Content-Type", "").split(";")[0].lower()
+            if content_type not in ("image/jpeg", "image/png", "image/webp"):
+                return None
+            data = response.read(8_000_001)
+            if not data or len(data) > 8_000_000:
+                return None
+            extension = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}[content_type]
+            return data, content_type, extension
+    except Exception:
+        return None
 
 
 def wp_auth():
@@ -228,7 +257,7 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
     for source in sources[:8]:
         url = source.get("url", "")
         if url.startswith("https://") or url.startswith("http://"):
-            text, final_url, page_title = page_text(url)
+            text, final_url, page_title, image_url = page_text(url)
             final_host = urllib.parse.urlparse(final_url).netloc.lower()
             # Keep the publisher's final destination, not Google's temporary grounding redirect.
             if len(text) > 500 and final_host and "vertexaisearch.cloud.google.com" not in final_host:
@@ -236,9 +265,26 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
                     source_title = str(source.get("title") or "").strip()
                     if not source_title or re.fullmatch(r"(?:https?://)?(?:www\\.)?[^\\s/]+", source_title):
                         source_title = page_title or final_url
-                    verified.append({"title": source_title, "url": final_url, "text": text})
+                    verified.append({"title": source_title, "url": final_url, "text": text, "image_url": image_url})
     if not verified:
         raise RuntimeError("No research source could be fetched and checked")
+    image_result = None
+    for source in verified:
+        image_result = download_article_image(source.get("image_url", ""))
+        if image_result:
+            break
+    if not image_result:
+        raise RuntimeError("No usable article image was available from the fetched research sources")
+    image_bytes, image_type, image_extension = image_result
+    image_alt = f"{str(article.get('title') or article.get('topic') or 'SaaS pricing').strip()} – SaaS pricing article illustration"
+    article["image"] = {
+        "filename": re.sub(r"[^a-z0-9-]+", "-", (article.get("slug") or article.get("title", "saas-pricing")).lower()).strip("-")[:80] + "." + image_extension,
+        "alt_text": image_alt[:180],
+        "title": str(article.get("title") or article.get("topic") or "SaaS pricing").strip()[:180],
+        "source_url": next((s.get("image_url") for s in verified if download_article_image(s.get("image_url", ""))), ""),
+        "content_type": image_type,
+    }
+    article["_image_bytes"] = image_bytes
     article["sources"] = verified
     body = clean_html(article.get("html", ""))
     for expansion_attempt in range(5):
@@ -265,6 +311,8 @@ FETCHED SOURCES:
         body = expanded_body
     if word_count(body) < MIN_WORDS:
         raise RuntimeError(f"Article is too short after five source-based expansion attempts ({word_count(body)} words; minimum {MIN_WORDS})")
+    if word_count(body) > MAX_WORDS:
+        raise RuntimeError(f"Article exceeds the {MAX_WORDS}-word maximum ({word_count(body)} words)")
     # Every price-bearing sentence and every explicit quotation must occur verbatim
     # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
     plain_body = comparable_text(body)
@@ -526,6 +574,8 @@ FETCHED SOURCES:
         for s in verified[:8]
     ) + "</ul>"
     article["html"] = body + "\n" + refs
+    if word_count(article["html"]) > MAX_WORDS:
+        raise RuntimeError(f"Final article exceeds the {MAX_WORDS}-word maximum ({word_count(article['html'])} words)")
     article["slug"] = re.sub(r"[^a-z0-9-]+", "-", (article.get("slug") or article.get("title", "")).lower()).strip("-")[:90]
     if not article.get("title") or not article["slug"]:
         raise RuntimeError("Article title or slug is missing")
@@ -534,13 +584,55 @@ FETCHED SOURCES:
     return article
 
 
+def upload_featured_image(article):
+    image = article.get("image", {})
+    data = article.get("_image_bytes")
+    if not data or not image.get("filename"):
+        raise RuntimeError("Article image or SEO filename is missing")
+    req = urllib.request.Request(
+        SITE + "/wp-json/wp/v2/media",
+        data=data,
+        headers={
+            **wp_auth(),
+            "Content-Type": image["content_type"],
+            "Content-Disposition": f'attachment; filename="{image["filename"]}"',
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as response:
+            media = json.loads(response.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:1000]
+        raise RuntimeError(f"WordPress image upload failed (HTTP {exc.code}): {detail}") from exc
+    media_id = media.get("id")
+    media_url = media.get("source_url")
+    if not media_id or not media_url:
+        raise RuntimeError("WordPress did not return the uploaded image ID and URL")
+    metadata = {
+        "alt_text": image["alt_text"],
+        "title": image["title"],
+        "description": image["alt_text"],
+    }
+    request_json(SITE + f"/wp-json/wp/v2/media/{media_id}", metadata, wp_auth(), timeout=45)
+    return media_id, media_url
+
+
 def post_to_wordpress(article, publish_at):
     status = "future" if publish_at else "draft"
+    media_id, media_url = upload_featured_image(article)
+    image_html = (
+        '<figure class="wp-block-image size-large">'
+        f'<img src="{html.escape(media_url, quote=True)}" alt="{html.escape(article["image"]["alt_text"], quote=True)}" '
+        f'title="{html.escape(article["image"]["title"], quote=True)}" loading="lazy" />'
+        '</figure>'
+    )
     payload = {
         "title": article["title"],
         "slug": article["slug"],
-        "content": article["html"],
+        "content": image_html + "\n" + article["html"],
         "excerpt": article.get("excerpt", ""),
+        "featured_media": media_id,
         "status": status,
     }
     if publish_at:
@@ -571,9 +663,12 @@ def main():
         os.makedirs("article-test", exist_ok=True)
         with open("article-test/article.html", "w", encoding="utf-8") as handle:
             handle.write(article["html"])
+        image_bytes = article.pop("_image_bytes", b"")
         with open("article-test/article.json", "w", encoding="utf-8") as handle:
             json.dump(article, handle, ensure_ascii=False, indent=2)
-        print(f"Writing-only test passed: {word_count(article['html'])} words; {len(article.get('sources', []))} verified sources.")
+        with open("article-test/featured-image." + article["image"]["filename"].rsplit(".", 1)[-1], "wb") as handle:
+            handle.write(image_bytes)
+        print(f"Writing-only test passed: {word_count(article['html'])} words; {len(article.get('sources', []))} verified sources; SEO image saved.")
         print("Saved article-test/article.html and article-test/article.json. WordPress was not contacted.")
         return
     if not os.getenv("WP_USER") or not os.getenv("WP_APP_PASSWORD"):
