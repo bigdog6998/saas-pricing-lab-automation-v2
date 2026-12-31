@@ -143,11 +143,19 @@ def source_contains_exact(phrase, sources):
     return bool(target) and any(target in comparable_text(source["text"]) for source in sources)
 
 
-def check_verbatim_overlap(body, sources, threshold=0.20, ngram_size=10):
-    """Reject substantial copied wording from any single source; no external AI detector."""
+def verbatim_overlap(body, sources, allowed_passages=(), ngram_size=10):
+    """Measure exact long-phrase overlap, excluding verified exact price/quote passages."""
     article_words = re.findall(r"[a-z0-9]+(?:['’-][a-z0-9]+)?", comparable_text(body).lower())
     if len(article_words) < ngram_size:
         raise RuntimeError("Article is too short for the originality check")
+    allowed_positions = set()
+    for passage in allowed_passages:
+        passage_words = re.findall(r"[a-z0-9]+(?:['’-][a-z0-9]+)?", comparable_text(passage).lower())
+        if passage_words:
+            for i in range(max(0, len(article_words) - len(passage_words) + 1)):
+                if article_words[i:i + len(passage_words)] == passage_words:
+                    allowed_positions.update(range(i, i + len(passage_words)))
+    ratios = []
     for source in sources:
         source_words = re.findall(r"[a-z0-9]+(?:['’-][a-z0-9]+)?", comparable_text(source["text"]).lower())
         source_ngrams = {
@@ -156,15 +164,23 @@ def check_verbatim_overlap(body, sources, threshold=0.20, ngram_size=10):
         }
         matched_positions = set()
         for i in range(max(0, len(article_words) - ngram_size + 1)):
+            positions = set(range(i, i + ngram_size))
+            if positions & allowed_positions:
+                continue
             if tuple(article_words[i:i + ngram_size]) in source_ngrams:
-                matched_positions.update(range(i, i + ngram_size))
-        overlap = len(matched_positions) / len(article_words)
-        if overlap > threshold:
-            raise RuntimeError(
-                f"Originality check failed: {overlap:.0%} of article wording overlaps "
-                f"one source in exact {ngram_size}-word sequences; rewrite independently"
-            )
+                matched_positions.update(positions)
+        eligible = max(1, len(article_words) - len(allowed_positions))
+        ratios.append((len(matched_positions) / eligible, source))
+    return max(ratios, key=lambda item: item[0]) if ratios else (0.0, None)
 
+
+def check_verbatim_overlap(body, sources, allowed_passages=(), threshold=0.20):
+    overlap, _ = verbatim_overlap(body, sources, allowed_passages)
+    if overlap > threshold:
+        raise RuntimeError(
+            f"Originality check failed: {overlap:.0%} of article wording overlaps "
+            "one source in exact 10-word sequences; rewrite independently"
+        )
 
 def extract_quoted_passages(value):
     passages = []
@@ -239,8 +255,6 @@ FETCHED SOURCES:
         body = expanded_body
     if word_count(body) < MIN_WORDS:
         raise RuntimeError(f"Article is too short after five source-based expansion attempts ({word_count(body)} words; minimum {MIN_WORDS})")
-    # Reject substantial verbatim overlap before the factual evidence audit.
-    check_verbatim_overlap(body, verified)
     # Every price-bearing sentence and every explicit quotation must occur verbatim
     # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
     plain_body = comparable_text(body)
@@ -248,9 +262,43 @@ FETCHED SOURCES:
     for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
         if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
             raise RuntimeError("Price claim is not copied word-for-word from one fetched source; remove or quote the exact source wording")
-    for quote in extract_quoted_passages(body):
+    quote_passages = extract_quoted_passages(body)
+    for quote in quote_passages:
         if not source_contains_exact(quote, verified):
             raise RuntimeError("Direct quote or blockquote is not copied word-for-word from one fetched source; remove it or correct it exactly")
+    allowed_exact = [
+        sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
+        if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
+    ] + quote_passages
+    # Rewrite independently when non-price/non-quote wording overlaps a source.
+    for rewrite_attempt in range(3):
+        overlap, _ = verbatim_overlap(body, verified, allowed_exact)
+        if overlap <= 0.20:
+            break
+        rewrite_prompt = f"""
+Rewrite this article independently in fresh, natural language. Do not copy source sentences,
+paragraphs, or distinctive 10-word sequences. Explain supported ideas in your own structure
+and wording. Keep the same topic and practical value. Keep the article at 350–450 words.
+Do not add facts, prices, dates, product features, or quotations. Keep every price-bearing
+sentence and every direct quotation EXACTLY unchanged from the article because those passages
+were already checked against an individual source. You may reorganize the remaining material.
+Return ONLY JSON with one key: html.
+ARTICLE:
+{body}
+VERIFIED SOURCES FOR FACTUAL SUPPORT:
+{json.dumps([{"url": s["url"], "text": s["text"][:7000]} for s in verified], ensure_ascii=False)}
+"""
+        rewritten, _ = gemini(rewrite_prompt)
+        rewritten_body = clean_html(rewritten.get("html", ""))
+        if rewritten_body and word_count(rewritten_body) >= MIN_WORDS:
+            body = rewritten_body
+            plain_body = comparable_text(body)
+            allowed_exact = [
+                sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
+                if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
+            ] + extract_quoted_passages(body)
+    check_verbatim_overlap(body, verified, allowed_exact)
+
     audit_prompt = f"""
 Check this SaaS pricing article against the fetched source text. ABSOLUTE RULE: every price claim must reproduce the complete price-bearing wording exactly as it appears in one individual source, including currency, amount, plan, billing period, seat basis and qualifiers. Every direct quotation and blockquote must also be word-for-word exact from one individual source. No paraphrasing, rounding, normalization, inference, stitching sources together, or quote editing is allowed. Fail any price or quote that is not exact, even if its meaning is correct. Also fail material factual claims unsupported by sources. Do not demand a fixed number of sources. Neutral advice and clearly framed analysis are allowed.
 ARTICLE:
