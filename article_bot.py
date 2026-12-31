@@ -552,8 +552,11 @@ FETCHED SOURCES:
         repair_prompt = f"""
 Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
-actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
-statistic, customer experience, or source. Preserve exact verified price-bearing sentences and
+actually establishes or removing it. For each item in unsupported_claims, remove the exact sentence
+from the article unless you can replace it with a sentence directly supported by an exact passage
+in the fetched sources. Do not keep a statistic merely because it sounds plausible. Do not invent
+replacement facts, prices, quotes, dates, features, statistics, customer experiences, or sources.
+If a numerical claim has no exact supporting source passage, delete the entire numerical sentence. Preserve exact verified price-bearing sentences and
 exact verified quotations word-for-word, unchanged. If they cannot remain unchanged, remove them.
 Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
 limitations, and practical buyer/operator questions or next steps. Make the article more useful,
