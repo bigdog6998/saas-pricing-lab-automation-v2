@@ -548,7 +548,26 @@ FETCHED SOURCES:
         check_verbatim_overlap(body, verified, allowed_after_repair)
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
         if not audit_is_clean(audit):
-            print("Editorial/evidence review findings after repair: " + json.dumps(audit, ensure_ascii=False)[:6000])
+            claims = audit.get("claim_evidence", []) if isinstance(audit, dict) else []
+            covered = {
+                comparable_text(str(item.get("exact_sentence", "")))
+                for item in claims if isinstance(item, dict)
+            }
+            expected = expected_audit_sentences
+            quality = audit.get("source_quality", []) if isinstance(audit, dict) else []
+            diagnostics = {
+                "expected_sentence_count": len(expected),
+                "claim_record_count": len(claims),
+                "missing_sentences": sorted(expected - covered)[:12],
+                "extra_sentences": sorted(covered - expected)[:12],
+                "source_quality_count": len(quality),
+                "source_quality_classifications": {
+                    label: sum(1 for item in quality if isinstance(item, dict) and item.get("classification") == label)
+                    for label in ("primary", "official", "specialist_research", "expert_secondary", "weak")
+                },
+                "fetched_source_count": len(allowed_source_urls),
+            }
+            print("Editorial/evidence review findings after repair: " + json.dumps({"audit": audit, "validator_diagnostics": diagnostics}, ensure_ascii=False)[:16000])
             problems = []
             for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
                 problems.extend(str(item) for item in audit.get(key, [])[:3])
