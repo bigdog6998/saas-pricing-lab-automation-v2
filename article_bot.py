@@ -759,7 +759,19 @@ def main():
         raise SystemExit("Missing existing WordPress username or application-password secret")
     if args.auth_check_only:
         existing_posts()
-        print("WordPress authentication successful. No article was generated or posted.")
+        me = request_json(SITE + "/wp-json/wp/v2/users/me?context=edit", headers=wp_auth(), timeout=45)
+        roles = me.get("roles", [])
+        capabilities = me.get("capabilities") or {}
+        required = ("read", "upload_files", "edit_posts", "publish_posts")
+        print("WordPress authentication successful.")
+        print("Authenticated roles: " + ", ".join(roles or ["not exposed"]))
+        if capabilities:
+            for capability in required:
+                status = "GRANTED" if capabilities.get(capability) is True else "NOT GRANTED"
+                print("Capability " + capability + ": " + status)
+        else:
+            print("WordPress REST did not expose the capability map; permission status remains unverified.")
+        print("Read-only check complete. No article, media item, or post was created or scheduled.")
         return
     if not os.getenv("GEMINI_API_KEY"):
         raise SystemExit("Missing existing GEMINI_API_KEY secret")
