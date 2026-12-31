@@ -715,7 +715,7 @@ def post_to_wordpress(article, publish_at):
             '<figure class="wp-block-image size-large">'
             f'<img src="{html.escape(media_url, quote=True)}" alt="{html.escape(article["image"]["alt_text"], quote=True)}" '
             f'title="{html.escape(article["image"]["title"], quote=True)}" loading="lazy" />'
-            '</figure>\\n'
+            '</figure>\n'
         )
     payload = {
         "title": article["title"],
