@@ -678,7 +678,12 @@ FETCHED SOURCES:
                     if sentence and sentence in candidate and sentence not in target_sentences:
                         target_sentences.append(sentence)
         if not target_sentences:
-            raise RuntimeError("Editorial review failed without identifying exact repairable sentences; article left unchanged")
+            issues = audit_validation_issues(audit)
+            detail = "; ".join(issues[:12]) if issues else "reviewer did not provide an exact repair target"
+            raise RuntimeError(
+                "Editorial review failed without identifying exact repairable sentences; "
+                f"article left unchanged. Audit issues: {detail}"
+            )
         repair_prompt = f"""
 Return sentence replacements only. Do NOT rewrite, summarize, polish, reorganize, or return the article.
 For each target, provide the exact original sentence and one replacement sentence.
@@ -795,7 +800,12 @@ FETCHED SOURCES:
         expected_audit_sentences = set(article_audit_sentences(body))
         audit = run_editorial_audit(body, article.get("title", ""), article.get("excerpt", ""))
         if not audit_is_clean(audit):
-            raise RuntimeError("Editorial/evidence review still failed after minimal sentence repair; article rejected without further rewriting")
+            issues = audit_validation_issues(audit)
+            detail = "; ".join(issues[:12]) if issues else "final audit did not pass"
+            raise RuntimeError(
+                "Editorial/evidence review still failed after exact-source sentence repair; "
+                f"article rejected without further rewriting. Remaining audit issues: {detail}"
+            )
 
     # Final deterministic checks for reader-facing metadata and article structure.
     if len(article.get("excerpt", "").strip()) < 40 or len(article.get("excerpt", "").strip()) > 220:
