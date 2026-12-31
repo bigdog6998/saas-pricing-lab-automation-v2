@@ -1,0 +1,102 @@
+name: SaaS Pricing Lab Continuous Draft Campaign
+
+on:
+  workflow_dispatch:
+    inputs:
+      completed_drafts:
+        description: "Successful drafts already created by this campaign (do not edit during a running campaign)"
+        required: true
+        default: "0"
+        type: string
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: saas-pricing-lab-continuous-draft-campaign
+  cancel-in-progress: false
+
+jobs:
+  create-and-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    environment: wordpress-staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate campaign progress
+        id: progress
+        shell: bash
+        env:
+          COMPLETED_DRAFTS: ${{ inputs.completed_drafts }}
+        run: |
+          if ! [[ "$COMPLETED_DRAFTS" =~ ^[0-9]+$ ]] || [ "$COMPLETED_DRAFTS" -gt 1000 ]; then
+            echo "Invalid campaign progress: expected an integer from 0 to 1000."
+            exit 1
+          fi
+          echo "completed=$COMPLETED_DRAFTS" >> "$GITHUB_OUTPUT"
+          remaining=$((1000 - COMPLETED_DRAFTS))
+          batch_size=5
+          if [ "$remaining" -lt "$batch_size" ]; then
+            batch_size="$remaining"
+          fi
+          echo "batch_size=$batch_size" >> "$GITHUB_OUTPUT"
+          echo "Campaign progress: $COMPLETED_DRAFTS / 1000 successful new drafts."
+          echo "This batch will attempt $batch_size articles."
+
+      - name: Generate and save one draft batch
+        id: batch
+        if: steps.progress.outputs.batch_size != '0'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.5-flash-lite
+          WP_URL: ${{ secrets.WP_PRODUCTION_URL }}
+          WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
+          ENABLE_SCHEDULING: "false"
+          BATCH_SIZE: ${{ steps.progress.outputs.batch_size }}
+        shell: bash
+        run: |
+          set +e
+          output=$(python article_bot.py --count "$BATCH_SIZE" --interval-hours 6 2>&1)
+          status=$?
+          set -e
+          printf '%s\n' "$output"
+          created=$(printf '%s\n' "$output" | sed -nE 's/^Finished\. Created ([0-9]+); skipped ([0-9]+)\.$/\1/p' | tail -n 1)
+          if ! [[ "$created" =~ ^[0-9]+$ ]]; then
+            echo "Could not verify the number of drafts created; stopping the campaign."
+            exit 1
+          fi
+          if [ "$created" -eq 0 ]; then
+            echo "This batch created no drafts. Stopping to avoid an endless retry loop."
+            exit 1
+          fi
+          total=$((${{ steps.progress.outputs.completed }} + created))
+          if [ "$total" -gt 1000 ]; then total=1000; fi
+          echo "created=$created" >> "$GITHUB_OUTPUT"
+          echo "total=$total" >> "$GITHUB_OUTPUT"
+          echo "Campaign progress after this batch: $total / 1000 successful new drafts."
+          if [ "$status" -ne 0 ]; then
+            echo "The article process returned status $status despite reporting created drafts; stopping for review."
+            exit "$status"
+          fi
+
+      - name: Automatically start the next batch
+        if: success() && steps.batch.outputs.total != '' && fromJSON(steps.batch.outputs.total) < 1000
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TOTAL_CREATED: ${{ steps.batch.outputs.total }}
+        run: |
+          echo "Starting the next five-article batch. Successful drafts so far: $TOTAL_CREATED / 1000."
+          gh workflow run continuous-article-campaign.yml --ref main -f completed_drafts="$TOTAL_CREATED"
+
+      - name: Campaign complete
+        if: success() && steps.batch.outputs.total == '1000'
+        run: |
+          echo "Target reached: 1000 additional successful WordPress drafts. No articles were published or scheduled."
