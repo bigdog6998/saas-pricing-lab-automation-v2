@@ -146,9 +146,9 @@ def existing_posts():
                 title = html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))).strip()
                 excerpt = html.unescape(re.sub("<[^>]+>", " ", row.get("excerpt", {}).get("rendered", "")))
                 content = row.get("content", {}).get("rendered", "")
-                headings = [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\\b[^>]*>(.*?)</h[2-3]>", content)]
+                headings = [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>", content)]
                 titles.append(title)
-                history.append({"title": title, "slug": row.get("slug", ""), "excerpt": re.sub(r"\\s+", " ", excerpt).strip()[:500], "angles": headings[:8], "status": row.get("status", status)})
+                history.append({"title": title, "slug": row.get("slug", ""), "excerpt": re.sub(r"\s+", " ", excerpt).strip()[:500], "angles": headings[:8], "status": row.get("status", status)})
             for row in rows:
                 if row.get("status") == "future" and row.get("date_gmt"):
                     try:
@@ -276,7 +276,7 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
             if len(text) > 500 and final_host and "vertexaisearch.cloud.google.com" not in final_host:
                 if final_url not in {item["url"] for item in verified}:
                     source_title = str(source.get("title") or "").strip()
-                    if not source_title or re.fullmatch(r"(?:https?://)?(?:www\\.)?[^\\s/]+", source_title):
+                    if not source_title or re.fullmatch(r"(?:https?://)?(?:www\\.)?[^\s/]+", source_title):
                         source_title = page_title or final_url
                     verified.append({"title": source_title, "url": final_url, "text": text, "image_url": image_url})
     if not verified:
@@ -717,7 +717,7 @@ def main():
                 "title": article.get("title", ""),
                 "slug": article.get("slug", ""),
                 "excerpt": article.get("excerpt", ""),
-                "angles": [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\\b[^>]*>(.*?)</h[2-3]>", article.get("html", ""))][:8],
+                "angles": [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>", article.get("html", ""))][:8],
                 "status": "future" if when else "draft",
             })
             made += 1
