@@ -192,11 +192,14 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
         raise RuntimeError("No research source could be fetched and checked")
     article["sources"] = verified
     body = clean_html(article.get("html", ""))
-    if word_count(body) < MIN_WORDS:
+    for expansion_attempt in range(3):
+        if word_count(body) >= MIN_WORDS:
+            break
         expansion_prompt = f"""
-The article below is too short. Expand it into a useful, complete 350–400 word article.
-Keep its topic, title, structure and practical purpose. Add substantive explanation and useful
-analysis only when supported by the fetched sources. Do not pad, repeat points, or invent facts.
+The article below is still too short. Expand it substantially toward 400–450 words.
+Add at least 100–150 useful words in this pass, using only factual details and explanations
+supported by the fetched sources. Keep its topic, title, structure and practical purpose.
+Do not pad, repeat points, or invent facts. It must remain clear, readable and useful.
 ABSOLUTE PRICE RULE: any price wording must be copied word-for-word from one individual source.
 ABSOLUTE QUOTE RULE: do not add quotations unless copied word-for-word from one individual source.
 If a detail is not supported, leave it out. Return ONLY JSON with one key: html.
@@ -207,10 +210,11 @@ FETCHED SOURCES:
 """
         expanded, _ = gemini(expansion_prompt)
         expanded_body = clean_html(expanded.get("html", ""))
-        if expanded_body:
-            body = expanded_body
+        if not expanded_body or expanded_body == body:
+            break
+        body = expanded_body
     if word_count(body) < MIN_WORDS:
-        raise RuntimeError(f"Article is too short after one source-based expansion ({word_count(body)} words; minimum {MIN_WORDS})")
+        raise RuntimeError(f"Article is too short after three source-based expansion attempts ({word_count(body)} words; minimum {MIN_WORDS})")
     # Every price-bearing sentence and every explicit quotation must occur verbatim
     # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
     plain_body = comparable_text(body)
