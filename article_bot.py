@@ -726,12 +726,50 @@ def post_to_wordpress(article, publish_at):
     print(f"WordPress {status}: {result.get('link', result.get('id'))}")
 
 
+def wordpress_write_test():
+    """Upload a harmless test image and create one clearly labelled draft; never schedule or publish."""
+    image_bytes = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p7sAAAAASUVORK5CYII="
+    )
+    filename = "saas-pricing-lab-permission-test.png"
+    req = urllib.request.Request(
+        SITE + "/wp-json/wp/v2/media",
+        data=image_bytes,
+        headers={**wp_auth(), "Content-Type": "image/png", "Content-Disposition": f'attachment; filename="{filename}"'},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as response:
+            media = json.loads(response.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:1000]
+        raise RuntimeError(f"Permission test media upload failed (HTTP {exc.code}): {detail}") from exc
+    media_id, media_url = media.get("id"), media.get("source_url")
+    if not media_id or not media_url:
+        raise RuntimeError("WordPress did not return the test media ID and URL")
+    print(f"TEST MEDIA UPLOAD SUCCESS: media_id={media_id}; url={media_url}")
+    payload = {
+        "title": "AUTOMATION PERMISSION TEST — SAFE TO DELETE",
+        "slug": "automation-permission-test-" + str(int(time.time())),
+        "content": "<p>Temporary technical test only. This draft verifies WordPress REST media upload, post creation, and featured-image assignment. It is not an article. Please delete this draft and its test image after verification. Do not publish.</p>",
+        "status": "draft",
+        "featured_media": media_id,
+    }
+    post = request_json(SITE + "/wp-json/wp/v2/posts", payload, wp_auth(), timeout=60)
+    if not post.get("id"):
+        raise RuntimeError("WordPress did not return the test draft ID")
+    print(f"TEST DRAFT CREATION SUCCESS: post_id={post['id']}; status={post.get('status')}")
+    print(f"TEST DRAFT LINK: {post.get('link', 'not returned')}")
+    print("No article was generated. No post was scheduled or published.")
+    print("Cleanup required: delete this test draft and its test media from WordPress.")
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--count", type=int, default=1)
     parser.add_argument("--schedule", action="store_true", help="Create future posts spaced by interval")
     parser.add_argument("--interval-hours", type=int, default=6)
     parser.add_argument("--auth-check-only", action="store_true", help="Verify WordPress credentials without generating or posting an article")
+    parser.add_argument("--wp-write-test-only", action="store_true", help="Upload a test image and create one clearly labelled WordPress draft; never schedule or publish")
     parser.add_argument("--writing-only", action="store_true", help="Generate and verify one article without contacting WordPress")
     args = parser.parse_args()
     if not 1 <= args.count <= 25:
@@ -757,6 +795,9 @@ def main():
         return
     if not os.getenv("WP_USER") or not os.getenv("WP_APP_PASSWORD"):
         raise SystemExit("Missing existing WordPress username or application-password secret")
+    if args.wp_write_test_only:
+        wordpress_write_test()
+        return
     if args.auth_check_only:
         existing_posts()
         me = request_json(SITE + "/wp-json/wp/v2/users/me?context=edit", headers=wp_auth(), timeout=45)
