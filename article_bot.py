@@ -258,12 +258,12 @@ FETCHED SOURCES:
     # Every price-bearing sentence and every explicit quotation must occur verbatim
     # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
     plain_body = comparable_text(body)
-    price_pattern = re.compile(r"(?:\\$|€|£|¥|\\bUSD\\s?)\\s?\\d[\\d,]*(?:\\.\\d+)?", re.I)
+    price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
     # Repair paraphrased or unsupported prices instead of letting them through.
     # If exact wording cannot be verified, remove the price claim rather than guess.
     for price_repair_attempt in range(2):
         invalid_price_sentences = [
-            sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
+            sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
             if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
         ]
         if not invalid_price_sentences:
@@ -288,7 +288,7 @@ FETCHED SOURCES:
             body = repaired_body
             plain_body = comparable_text(body)
     invalid_price_sentences = [
-        sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
+        sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
         if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
     ]
     if invalid_price_sentences:
