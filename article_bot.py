@@ -467,13 +467,14 @@ FETCHED SOURCES:
         check_verbatim_overlap(body, verified, allowed_after_repair)
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
         if not audit_is_clean(audit):
+            print("Editorial/evidence review findings after repair: " + json.dumps(audit, ensure_ascii=False)[:6000])
             problems = []
             for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
-                problems.extend(audit.get(key, [])[:3])
+                problems.extend(str(item) for item in audit.get(key, [])[:3])
             if audit.get("title_issue"):
-                problems.append("Title: " + audit["title_issue"])
+                problems.append("Title: " + str(audit["title_issue"]))
             if audit.get("excerpt_issue"):
-                problems.append("Excerpt: " + audit["excerpt_issue"])
+                problems.append("Excerpt: " + str(audit["excerpt_issue"]))
             raise RuntimeError("Editorial/evidence review failed after one repair: " + "; ".join(problems[:8]))
 
     # Final deterministic checks for reader-facing metadata and article structure.
