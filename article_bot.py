@@ -259,9 +259,40 @@ FETCHED SOURCES:
     # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
     plain_body = comparable_text(body)
     price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
-    for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
-        if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
-            raise RuntimeError("Price claim is not copied word-for-word from one fetched source; remove or quote the exact source wording")
+    # Repair paraphrased or unsupported prices instead of letting them through.
+    # If exact wording cannot be verified, remove the price claim rather than guess.
+    for price_repair_attempt in range(2):
+        invalid_price_sentences = [
+            sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
+            if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
+        ]
+        if not invalid_price_sentences:
+            break
+        repair_prompt = f"""
+Revise this article to remove every unverified or paraphrased price claim.
+A price-bearing sentence may remain ONLY if the complete sentence is copied word-for-word
+from one individual fetched source. Do not normalize, paraphrase, round, infer, convert,
+or combine any price information. If an exact sentence cannot be verified, delete it.
+Do not replace it with another price, amount, range, or billing claim. Replace deleted
+material only with useful non-price explanation supported by the sources or neutral analysis.
+Keep the article clear and at least 300 words. Preserve all other supported information.
+Return ONLY JSON with one key: html.
+ARTICLE:
+{body}
+FETCHED SOURCES:
+{json.dumps([{"url": s["url"], "text": s["text"][:7000]} for s in verified], ensure_ascii=False)}
+"""
+        repaired, _ = gemini(repair_prompt)
+        repaired_body = clean_html(repaired.get("html", ""))
+        if repaired_body and word_count(repaired_body) >= MIN_WORDS:
+            body = repaired_body
+            plain_body = comparable_text(body)
+    invalid_price_sentences = [
+        sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
+        if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
+    ]
+    if invalid_price_sentences:
+        raise RuntimeError("Price claim is not copied word-for-word from one fetched source after two repair attempts; unsafe price wording was rejected")
     quote_passages = extract_quoted_passages(body)
     for quote in quote_passages:
         if not source_contains_exact(quote, verified):
