@@ -51,5 +51,24 @@ class PostWithoutImageTests(unittest.TestCase):
         self.assertNotIn("featured_media", payload)
 
 
+    def test_article_with_image_keeps_featured_media(self):
+        article = {
+            "title": "A practical SaaS pricing article",
+            "slug": "practical-saas-pricing-article",
+            "html": "<p>Verified article content.</p>",
+            "excerpt": "A concise summary.",
+            "image": {"alt_text": "Pricing illustration", "title": "Pricing illustration"},
+            "_image_bytes": b"image-bytes",
+        }
+        with patch.object(article_bot, "upload_featured_image", return_value=(789, "https://example.com/image.png")):
+            with patch.object(article_bot, "request_json", return_value={"id": 457, "link": "https://example.com/?p=457"}) as request:
+                with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+                    article_bot.post_to_wordpress(article, None)
+        payload = request.call_args.args[1]
+        self.assertEqual(payload["status"], "draft")
+        self.assertEqual(payload["featured_media"], 789)
+        self.assertIn("https://example.com/image.png", payload["content"])
+
+
 if __name__ == "__main__":
     unittest.main()
