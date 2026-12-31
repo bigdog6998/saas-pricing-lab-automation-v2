@@ -293,10 +293,17 @@ VERIFIED SOURCES FOR FACTUAL SUPPORT:
         if rewritten_body and word_count(rewritten_body) >= MIN_WORDS:
             body = rewritten_body
             plain_body = comparable_text(body)
+            for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
+                if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
+                    raise RuntimeError("Rewritten price claim is not copied word-for-word from one fetched source")
+            rewritten_quotes = extract_quoted_passages(body)
+            for quote in rewritten_quotes:
+                if not source_contains_exact(quote, verified):
+                    raise RuntimeError("Rewritten direct quote is not copied word-for-word from one fetched source")
             allowed_exact = [
                 sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
                 if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
-            ] + extract_quoted_passages(body)
+            ] + rewritten_quotes
     check_verbatim_overlap(body, verified, allowed_exact)
 
     audit_prompt = f"""
