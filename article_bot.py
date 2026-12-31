@@ -409,14 +409,14 @@ FETCHED SOURCES:
     def article_audit_sentences(value):
         # Build a deterministic inventory of reader-facing sentences so the model
         # cannot silently omit broad factual claims from its evidence map.
-        blocks = re.findall(r"(?is)<p\\b[^>]*>(.*?)</p>|<li\\b[^>]*>(.*?)</li>", value)
+        blocks = re.findall(r"(?is)<p\b[^>]*>(.*?)</p>|<li\b[^>]*>(.*?)</li>", value)
         found = []
         for pair in blocks:
             fragment = next((part for part in pair if part), "")
             plain = comparable_text(fragment)
-            for sentence in re.split(r"(?<=[.!?])\\s+", plain):
+            for sentence in re.split(r"(?<=[.!?])\s+", plain):
                 sentence = sentence.strip()
-                if len(re.findall(r"\\b[\\w’'-]+\\b", sentence)) >= 6 and sentence not in found:
+                if len(re.findall(r"\b[\w’'-]+\b", sentence)) >= 6 and sentence not in found:
                     found.append(sentence)
         return found
 
@@ -475,13 +475,13 @@ FETCHED SOURCES:
                     source_url = item.get("source_url")
                     excerpt = comparable_text(str(item.get("exact_excerpt", "")))
                     source = next((s for s in verified if s["url"] == source_url), None)
-                    if source and len(re.findall(r"\\b[\\w’'-]+\\b", excerpt)) >= 8 and excerpt in comparable_text(source["text"]):
+                    if source and len(re.findall(r"\b[\w’'-]+\b", excerpt)) >= 8 and excerpt in comparable_text(source["text"]):
                         valid_evidence = True
                 if not valid_evidence:
                     return False
                 # Numerical or market-size claims need primary/official/research evidence,
                 # not a secondary marketing article repeating an unsourced statistic.
-                numeric_claim = bool(re.search(r"\\b\\d+(?:[,.]\\d+)?\\s?%|\\b\\d{4}\\b|\\b(?:million|billion|trillion)\\b", exact_sentence, re.I))
+                numeric_claim = bool(re.search(r"\b\d+(?:[,.]\d+)?\s?%|\b\d{4}\b|\b(?:million|billion|trillion)\b", exact_sentence, re.I))
                 if numeric_claim and not any(
                     url in strong_source_urls and next((r.get("classification") for r in source_reviews if r.get("url") == url), "") in ("primary", "official", "specialist_research")
                     for url in urls
