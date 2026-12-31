@@ -233,7 +233,10 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
             # Keep the publisher's final destination, not Google's temporary grounding redirect.
             if len(text) > 500 and final_host and "vertexaisearch.cloud.google.com" not in final_host:
                 if final_url not in {item["url"] for item in verified}:
-                    verified.append({"title": source.get("title") or page_title or final_url, "url": final_url, "text": text})
+                    source_title = str(source.get("title") or "").strip()
+                    if not source_title or re.fullmatch(r"(?:https?://)?(?:www\\.)?[^\\s/]+", source_title):
+                        source_title = page_title or final_url
+                    verified.append({"title": source_title, "url": final_url, "text": text})
     if not verified:
         raise RuntimeError("No research source could be fetched and checked")
     article["sources"] = verified
@@ -380,7 +383,14 @@ Return ONLY JSON with this exact shape:
 "excerpt_issue":"empty if acceptable, otherwise specific issue",
 "claim_evidence":[{{"claim":"short factual claim","classification":"fact|analysis|guidance|unsupported","source_urls":["exact URL from supplied sources"]}}],
 "source_quality":[{{"url":"exact supplied source URL","classification":"primary|official|expert_secondary|weak","reason":"brief reason based on publisher, author, evidence and methodology"}}]}}
-Review every supplied source. Prefer primary research, official product/pricing documentation, filings, or reputable specialist analysis with named authors and evidence. Do not use a fixed domain allowlist. Classify generic SEO listicles, unsupported promotional claims, anonymous pages, or thin rewrites as weak. Create one source_quality record for every fetched source.
+Review every supplied source carefully. Use these exact classifications:
+- primary: original survey, dataset, experiment, financial filing, or research from the entity responsible for the data.
+- official: official product/pricing documentation, release notes, policy pages, or regulatory documents.
+- specialist_research: a dedicated research or analyst organization with relevant subject expertise and transparent evidence or methodology.
+- expert_secondary: an independent specialist publication or recognized practitioner with a named author, relevant expertise, a publication date, and clear supporting evidence or references.
+- weak: generic marketing-agency or web-development-agency blogs, generic SEO listicles, affiliate content, anonymous pages, unsupported promotional claims, thin rewrites, or sources that make claims without evidence.
+
+Do not classify a source as expert_secondary merely because it is long, polished, or discusses SaaS. A company blog can qualify only when its author and subject expertise are relevant and its claims are supported. Do not use a fixed domain allowlist. Create one source_quality record for every fetched source and explain the classification briefly.
 Create one claim_evidence record for every material factual claim. A fact requires at least one directly supporting supplied source URL. Analysis must be clearly framed as analysis in the article. Guidance may be unsourced only when it is clearly presented as general advice, not as a factual claim. Classify unsupported factual statements as unsupported and list them in unsupported_claims.
 ARTICLE TITLE:
 {current_title}
@@ -413,7 +423,7 @@ FETCHED SOURCES:
             if not isinstance(review, dict) or review.get("url") not in allowed_source_urls:
                 return False
             reviewed_urls.add(review["url"])
-            if review.get("classification") in ("primary", "official", "expert_secondary"):
+            if review.get("classification") in ("primary", "official", "specialist_research", "expert_secondary"):
                 strong_source_urls.add(review["url"])
             elif review.get("classification") != "weak":
                 return False
