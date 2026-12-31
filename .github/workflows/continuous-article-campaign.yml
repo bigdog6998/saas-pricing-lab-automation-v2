@@ -67,8 +67,13 @@ jobs:
             batch_number=$((batch_number + 1))
 
             echo "Starting batch $batch_number: up to $batch_size articles; campaign total $total / 1000; elapsed ${elapsed}s."
-            output=$(python article_bot.py --count "$batch_size" --interval-hours 6 2>&1)
-            status=$?
+            # Capture failures inside an if-condition so GitHub Actions' implicit
+            # errexit cannot terminate before the Python output and exit code are recorded.
+            if output=$(python article_bot.py --count "$batch_size" --interval-hours 6 2>&1); then
+              status=0
+            else
+              status=$?
+            fi
             printf '%s\n' "$output"
 
             if printf '%s' "$output" | grep -Eqi 'HTTP[^[:alnum:]]*403|403 Forbidden|Just a moment\.\.\.|Imunify360 bot-protection|Cloudflare'; then
