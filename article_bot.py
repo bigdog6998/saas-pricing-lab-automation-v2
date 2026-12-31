@@ -250,6 +250,7 @@ def main():
     parser.add_argument("--schedule", action="store_true", help="Create future posts spaced by interval")
     parser.add_argument("--interval-hours", type=int, default=6)
     parser.add_argument("--auth-check-only", action="store_true", help="Verify WordPress credentials without generating or posting an article")
+    parser.add_argument("--writing-only", action="store_true", help="Generate and verify one article without contacting WordPress")
     args = parser.parse_args()
     if not 1 <= args.count <= 25:
         raise SystemExit("--count must be between 1 and 25 per batch")
@@ -257,6 +258,18 @@ def main():
         raise SystemExit("--interval-hours must be 4, 5, or 6")
     if args.schedule and os.getenv("ENABLE_SCHEDULING", "false").lower() != "true":
         raise SystemExit("Scheduling is disabled. Set ENABLE_SCHEDULING=true only after review.")
+    if args.writing_only:
+        if not os.getenv("GEMINI_API_KEY"):
+            raise SystemExit("Missing existing GEMINI_API_KEY secret")
+        article = build_article([])
+        os.makedirs("article-test", exist_ok=True)
+        with open("article-test/article.html", "w", encoding="utf-8") as handle:
+            handle.write(article["html"])
+        with open("article-test/article.json", "w", encoding="utf-8") as handle:
+            json.dump(article, handle, ensure_ascii=False, indent=2)
+        print(f"Writing-only test passed: {word_count(article['html'])} words; {len(article.get('sources', []))} verified sources.")
+        print("Saved article-test/article.html and article-test/article.json. WordPress was not contacted.")
+        return
     if not os.getenv("WP_USER") or not os.getenv("WP_APP_PASSWORD"):
         raise SystemExit("Missing existing WordPress username or application-password secret")
     if args.auth_check_only:
