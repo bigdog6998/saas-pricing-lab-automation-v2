@@ -881,7 +881,7 @@ FETCHED SOURCES:
             new_sentence = str(item.get("replacement_sentence", "")).strip()
             if target not in target_sentences or target in used_targets or not new_sentence:
                 raise RuntimeError("Targeted editorial repair returned a missing, duplicate, or unknown target")
-            if word_count(new_sentence) < word_count(target):
+            if not item.get("source_url") and not item.get("exact_excerpt") and word_count(new_sentence) < word_count(target):
                 # A neutral editorial note can preserve length without inventing facts.
                 # Apply it only to the flagged sentence replacement, never to unaffected text.
                 neutral_completion = (
