@@ -67,14 +67,16 @@ def page_text(url):
     try:
         with urllib.request.urlopen(req, timeout=25) as response:
             if response.status != 200:
-                return "", url
+                return "", url, ""
             final_url = response.geturl()
             raw = response.read(1_500_000).decode("utf-8", "replace")
     except Exception:
-        return "", url
+        return "", url, ""
+    title_match = re.search(r"(?is)<title\b[^>]*>(.*?)</title>", raw)
+    page_title = html.unescape(re.sub(r"(?s)<[^>]+>", "", title_match.group(1))).strip() if title_match else ""
     raw = re.sub(r"(?is)<(script|style|noscript|svg).*?>.*?</\1>", " ", raw)
     raw = re.sub(r"(?s)<[^>]+>", " ", raw)
-    return re.sub(r"\s+", " ", html.unescape(raw))[:18000], final_url
+    return re.sub(r"\s+", " ", html.unescape(raw))[:18000], final_url, page_title
 
 
 def wp_auth():
@@ -226,12 +228,12 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
     for source in sources[:8]:
         url = source.get("url", "")
         if url.startswith("https://") or url.startswith("http://"):
-            text, final_url = page_text(url)
+            text, final_url, page_title = page_text(url)
             final_host = urllib.parse.urlparse(final_url).netloc.lower()
             # Keep the publisher's final destination, not Google's temporary grounding redirect.
             if len(text) > 500 and final_host and "vertexaisearch.cloud.google.com" not in final_host:
                 if final_url not in {item["url"] for item in verified}:
-                    verified.append({"title": source.get("title") or final_url, "url": final_url, "text": text})
+                    verified.append({"title": source.get("title") or page_title or final_url, "url": final_url, "text": text})
     if not verified:
         raise RuntimeError("No research source could be fetched and checked")
     article["sources"] = verified
@@ -376,7 +378,9 @@ Return ONLY JSON with this exact shape:
 "style_issues":["specific readability or structure issue"],
 "title_issue":"empty if acceptable, otherwise specific issue",
 "excerpt_issue":"empty if acceptable, otherwise specific issue",
-"claim_evidence":[{{"claim":"short factual claim","classification":"fact|analysis|guidance|unsupported","source_urls":["exact URL from supplied sources"]}}]}}
+"claim_evidence":[{{"claim":"short factual claim","classification":"fact|analysis|guidance|unsupported","source_urls":["exact URL from supplied sources"]}}],
+"source_quality":[{{"url":"exact supplied source URL","classification":"primary|official|expert_secondary|weak","reason":"brief reason based on publisher, author, evidence and methodology"}}]}}
+Review every supplied source. Prefer primary research, official product/pricing documentation, filings, or reputable specialist analysis with named authors and evidence. Do not use a fixed domain allowlist. Classify generic SEO listicles, unsupported promotional claims, anonymous pages, or thin rewrites as weak. Create one source_quality record for every fetched source.
 Create one claim_evidence record for every material factual claim. A fact requires at least one directly supporting supplied source URL. Analysis must be clearly framed as analysis in the article. Guidance may be unsourced only when it is clearly presented as general advice, not as a factual claim. Classify unsupported factual statements as unsupported and list them in unsupported_claims.
 ARTICLE TITLE:
 {current_title}
@@ -400,6 +404,21 @@ FETCHED SOURCES:
                 return False
         if result.get("title_issue") or result.get("excerpt_issue"):
             return False
+        source_reviews = result.get("source_quality", [])
+        if not source_reviews:
+            return False
+        strong_source_urls = set()
+        reviewed_urls = set()
+        for review in source_reviews:
+            if not isinstance(review, dict) or review.get("url") not in allowed_source_urls:
+                return False
+            reviewed_urls.add(review["url"])
+            if review.get("classification") in ("primary", "official", "expert_secondary"):
+                strong_source_urls.add(review["url"])
+            elif review.get("classification") != "weak":
+                return False
+        if reviewed_urls != allowed_source_urls or not strong_source_urls:
+            return False
         claims = result.get("claim_evidence", [])
         if not claims:
             return False
@@ -410,7 +429,7 @@ FETCHED SOURCES:
             urls = claim.get("source_urls", [])
             if classification == "unsupported":
                 return False
-            if classification == "fact" and (not urls or any(url not in allowed_source_urls for url in urls)):
+            if classification == "fact" and (not urls or not any(url in strong_source_urls for url in urls)):
                 return False
             if classification not in ("fact", "analysis", "guidance"):
                 return False
