@@ -88,7 +88,7 @@ jobs:
           fi
 
       - name: Automatically start the next batch
-        if: success() && steps.batch.outputs.total != '' && steps.batch.outputs.total < '1000'
+        if: success() && steps.batch.outputs.total != '' && fromJSON(steps.batch.outputs.total) < 1000
         env:
           GH_TOKEN: ${{ github.token }}
           TOTAL_CREATED: ${{ steps.batch.outputs.total }}
@@ -98,4 +98,5 @@ jobs:
 
       - name: Campaign complete
         if: success() && steps.batch.outputs.total == '1000'
-        run: echo "Target reached: 1000 additional successful WordPress drafts. No articles were published or scheduled."
+        run: |
+          echo "Target reached: 1000 additional successful WordPress drafts. No articles were published or scheduled."
