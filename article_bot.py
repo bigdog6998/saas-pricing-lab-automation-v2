@@ -325,7 +325,7 @@ FETCHED SOURCES:
         if candidate and word_count(candidate) >= MIN_WORDS:
             candidate_plain = comparable_text(candidate)
             invalid_prices = [
-                sentence for sentence in re.split(r"(?<=[.!?])\\s+", candidate_plain)
+                sentence for sentence in re.split(r"(?<=[.!?])\s+", candidate_plain)
                 if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
             ]
             if not invalid_prices:
