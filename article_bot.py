@@ -424,14 +424,14 @@ FETCHED SOURCES:
         article["excerpt"] = repaired_excerpt
         plain_body = comparable_text(body)
         # Recheck every price and quotation after the editor has changed the article.
-        for sentence in re.split(r"(?<=[.!?])\\s+", plain_body):
+        for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
             if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
                 raise RuntimeError("Editorial repair introduced or changed an unverified price sentence")
         for quote in extract_quoted_passages(body):
             if not source_contains_exact(quote, verified):
                 raise RuntimeError("Editorial repair introduced or changed an unverified quotation")
         allowed_after_repair = [
-            sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
+            sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
             if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
         ] + extract_quoted_passages(body)
         check_verbatim_overlap(body, verified, allowed_after_repair)
@@ -449,10 +449,10 @@ FETCHED SOURCES:
     # Final deterministic checks for reader-facing metadata and article structure.
     if len(article.get("excerpt", "").strip()) < 40 or len(article.get("excerpt", "").strip()) > 220:
         raise RuntimeError("Article excerpt must be a clear, accurate 40–220 character summary")
-    h2_count = len(re.findall(r"(?i)<h2\\b", body))
+    h2_count = len(re.findall(r"(?i)<h2\b", body))
     if h2_count < 2:
         raise RuntimeError("Article needs at least two descriptive H2 sections for reader navigation")
-    paragraphs = re.findall(r"(?is)<p\\b[^>]*>(.*?)</p>", body)
+    paragraphs = re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", body)
     if paragraphs and max(word_count(p) for p in paragraphs) > 140:
         raise RuntimeError("A paragraph is too long; break it into shorter, easier-to-scan paragraphs")
     refs = "<h2>Sources</h2><ul>" + "".join(
