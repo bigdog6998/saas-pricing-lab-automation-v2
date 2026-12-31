@@ -90,8 +90,6 @@ jobs:
 
             total=$((total + created))
             echo "Batch $batch_number complete: created $created; campaign total $total / 1000."
-            echo "campaign_total=$total" >> "$GITHUB_OUTPUT"
-
             if [ "$status" -ne 0 ]; then
               echo "Article process returned status $status after reporting draft creation. Stopping for review."
               exit "$status"
