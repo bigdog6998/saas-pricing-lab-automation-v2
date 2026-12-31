@@ -215,13 +215,14 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
         raise RuntimeError("No research source could be fetched and checked")
     article["sources"] = verified
     body = clean_html(article.get("html", ""))
-    for expansion_attempt in range(3):
+    for expansion_attempt in range(5):
         if word_count(body) >= MIN_WORDS:
             break
         expansion_prompt = f"""
-The article below is still too short. Expand it substantially toward 400–450 words.
-Add at least 100–150 useful words in this pass, using only factual details and explanations
-supported by the fetched sources. Keep its topic, title, structure and practical purpose.
+The article below is still too short. Return the complete article expanded to 400–450 words.
+Preserve every useful paragraph and heading already present, then add at least 150 useful words
+in this pass using only factual details and explanations supported by the fetched sources.
+Do not shorten, summarize, or replace the existing useful material.
 Do not pad, repeat points, or invent facts. It must remain clear, readable and useful.
 ABSOLUTE PRICE RULE: any price wording must be copied word-for-word from one individual source.
 ABSOLUTE QUOTE RULE: do not add quotations unless copied word-for-word from one individual source.
@@ -233,11 +234,11 @@ FETCHED SOURCES:
 """
         expanded, _ = gemini(expansion_prompt)
         expanded_body = clean_html(expanded.get("html", ""))
-        if not expanded_body or expanded_body == body:
-            break
+        if not expanded_body or word_count(expanded_body) <= word_count(body):
+            continue
         body = expanded_body
     if word_count(body) < MIN_WORDS:
-        raise RuntimeError(f"Article is too short after three source-based expansion attempts ({word_count(body)} words; minimum {MIN_WORDS})")
+        raise RuntimeError(f"Article is too short after five source-based expansion attempts ({word_count(body)} words; minimum {MIN_WORDS})")
     # Reject substantial verbatim overlap before the factual evidence audit.
     check_verbatim_overlap(body, verified)
     # Every price-bearing sentence and every explicit quotation must occur verbatim
