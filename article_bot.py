@@ -396,7 +396,10 @@ FETCHED SOURCES:
                 return False
         if result.get("title_issue") or result.get("excerpt_issue"):
             return False
-        for claim in result.get("claim_evidence", []):
+        claims = result.get("claim_evidence", [])
+        if not claims:
+            return False
+        for claim in claims:
             urls = claim.get("source_urls", []) if isinstance(claim, dict) else []
             if not urls or any(url not in allowed_source_urls for url in urls):
                 return False
