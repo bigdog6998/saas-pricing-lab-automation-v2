@@ -445,80 +445,22 @@ FETCHED SOURCES:
     # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
     plain_body = comparable_text(body)
     price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
-    # Repair only invalid price-bearing sentences; preserve all other article text.
-    original_price_repair_word_count = word_count(body)
-    for price_repair_attempt in range(2):
-        invalid_price_sentences = [
-            sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
-            if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
-        ]
-        if not invalid_price_sentences:
-            break
-        repair_prompt = f"""
-Make the smallest possible edit to this article.
-ONLY correct these invalid price-bearing sentences:
-{json.dumps(invalid_price_sentences, ensure_ascii=False)}
-Delete each unverified price statement or replace it with neutral, useful explanation
-that contains no price, amount, range, billing term, or unsupported factual claim.
-Do not edit any other sentence, paragraph, heading, verified quote, or verified price
-sentence. Preserve all existing wording and HTML structure outside the exact offending
-sentences. Do not rewrite, polish, shorten, or reorganize the article.
-The result MUST contain at least {original_price_repair_word_count} words and at least
-{MIN_WORDS} words. If that cannot be achieved safely, return the original article unchanged.
-Return ONLY JSON with one key: html.
-ARTICLE:
-{body}
-FETCHED SOURCES:
-{json.dumps([{"url": source["url"], "text": source["text"][:7000]} for source in verified], ensure_ascii=False)}
-"""
-        repaired, _ = gemini(repair_prompt)
-        repaired_body = clean_html(repaired.get("html", ""))
-        if repaired_body and word_count(repaired_body) >= original_price_repair_word_count:
-            repaired_plain = comparable_text(repaired_body)
-            remaining_invalid_prices = [
-                sentence for sentence in re.split(r"(?<=[.!?])\\s+", repaired_plain)
-                if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
-            ]
-            if not remaining_invalid_prices:
-                body = repaired_body
-                plain_body = repaired_plain
+    # Never repair an unverified price with generated or neutral wording.
+    # A price claim is retained only when its complete sentence occurs verbatim
+    # in one individually fetched source; otherwise reject this article.
+    invalid_price_sentences = [
+        sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
+        if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
+    ]
+    if invalid_price_sentences:
+        raise RuntimeError(
+            "Unverified price claim has no exact fetched-source evidence; article rejected without repair"
+        )
     quote_passages = extract_quoted_passages(body)
     original_word_count = word_count(body)
-    for quote_repair_attempt in range(2):
-        invalid_quotes = [quote for quote in quote_passages if not source_contains_exact(quote, verified)]
-        if not invalid_quotes:
-            break
-        # Minimal repair: preserve the existing article and all verified wording.
-        quote_repair_prompt = f"""
-Make the smallest possible edit to this article.
-ONLY correct these invalid direct quotation(s):
-{json.dumps(invalid_quotes, ensure_ascii=False)}
-Do not rewrite, polish, reorganize, shorten, or otherwise change any other text.
-Remove each invalid quotation or replace it with neutral, useful wording that makes no
-unsupported factual claim. Preserve every verified price sentence and every valid quote
-exactly. Preserve the HTML structure.
-The final article MUST contain at least {original_word_count} words, equal to or greater
-than the original word count, and at least {MIN_WORDS} words. If this cannot be done safely,
-return the original article unchanged.
-Return ONLY JSON with one key: html.
-ARTICLE:
-{body}
-FETCHED SOURCES:
-{json.dumps([{"url":source["url"],"text":source["text"][:7000]} for source in verified], ensure_ascii=False)}
-"""
-        quote_repaired, _ = gemini(quote_repair_prompt)
-        candidate = clean_html(quote_repaired.get("html", ""))
-        if candidate and word_count(candidate) >= original_word_count:
-            candidate_plain = comparable_text(candidate)
-            invalid_prices = [
-                sentence for sentence in re.split(r"(?<=[.!?])\\s+", candidate_plain)
-                if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
-            ]
-            candidate_quotes = extract_quoted_passages(candidate)
-            if not invalid_prices and all(source_contains_exact(q, verified) for q in candidate_quotes):
-                body = candidate
-                plain_body = candidate_plain
-                quote_passages = candidate_quotes
+    # Never replace an unverifiable quotation with generated wording.
+    # If a quotation is not an exact passage from a fetched source, reject the
+    # article instead of allowing a repair path to bypass source evidence.
     for quote in quote_passages:
         if not source_contains_exact(quote, verified):
             raise RuntimeError("Direct quote or blockquote could not be safely corrected without reducing the original article word count")
