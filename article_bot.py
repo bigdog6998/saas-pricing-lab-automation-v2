@@ -16,8 +16,8 @@ import urllib.request
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models/"
 SITE = os.getenv("WP_URL", "https://saaspricinglab.com").rstrip("/")
-MIN_WORDS = 1200
-MAX_WORDS = 3800
+MIN_WORDS = 800
+MAX_WORDS = 3500
 
 
 def request_json(url, payload=None, headers=None, timeout=90):
@@ -206,7 +206,7 @@ def verbatim_overlap(body, sources, allowed_passages=(), ngram_size=10):
     return max(ratios, key=lambda item: item[0]) if ratios else (0.0, None)
 
 
-def check_verbatim_overlap(body, sources, allowed_passages=(), threshold=0.20):
+def check_verbatim_overlap(body, sources, allowed_passages=(), threshold=0.25):
     overlap, _ = verbatim_overlap(body, sources, allowed_passages)
     if overlap > threshold:
         raise RuntimeError(
@@ -237,7 +237,7 @@ def build_article(previous_titles):
 You are the SaaS Pricing Lab researcher and writer. Find ONE fresh, specific, useful SaaS pricing topic.
 Avoid these existing article titles/topics: {json.dumps(previous_titles[-100:])}
 Search the open web. Use at least one strong, directly relevant source; prefer 3 or more independent sources when available. No fixed publisher allowlist.
-Write a practical, original article in plain English, aiming for 1,500–1,800 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must contain at least 1,200 words and no more than 3,800 words.
+Write a practical, original article in plain English, aiming for 1,200–1,600 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must contain at least 800 words and no more than 3,500 words.
 Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include a clearly labeled practical section with 3–5 concrete questions or checks readers can use before choosing or changing a pricing model. Where helpful, include a clearly labeled hypothetical example, but do not invent real-world customer results or numbers. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
 Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
 ABSOLUTE PRICE RULE: every price and every part of a price claim must be copied word-for-word exactly as it appears in one of the cited sources, including currency, amount, plan name, billing period, seat basis, qualifiers and surrounding wording. Do not normalize, paraphrase, round, infer, convert, or combine details from different sources. If you cannot copy the exact source wording, omit the price claim entirely.
@@ -294,7 +294,7 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
         if word_count(body) >= MIN_WORDS:
             break
         expansion_prompt = f"""
-The article below is still too short. Return the complete article expanded toward 1,500–1,800 words.
+The article below is still too short. Return the complete article expanded toward 1,200–1,600 words.
 Preserve every useful paragraph and heading already present, then add at least 250 useful words
 in this pass using only factual details and explanations supported by the fetched sources.
 Do not shorten, summarize, or replace the existing useful material.
@@ -336,7 +336,7 @@ from one individual fetched source. Do not normalize, paraphrase, round, infer, 
 or combine any price information. If an exact sentence cannot be verified, delete it.
 Do not replace it with another price, amount, range, or billing claim. Replace deleted
 material only with useful non-price explanation supported by the sources or neutral analysis.
-Keep the article clear and between 1,200 and 3,800 words. Preserve all other supported information.
+Keep the article clear and between 800 and 3,500 words. Preserve all other supported information.
 Return ONLY JSON with one key: html.
 ARTICLE:
 {body}
@@ -422,7 +422,7 @@ and a practical section containing 3–5 specific questions or checks a reader c
 Avoid generic filler, repetitive conclusions, keyword stuffing, sensational titles,
 fabricated first-hand experience, and claims of expertise not supplied by the author.
 Use clear plain English, descriptive headings, short paragraphs, and a useful non-clickbait title.
-Require a final article between 1,200 and 3,800 words. Do not reward padding or repetition.
+Require a final article between 800 and 3,500 words. Do not reward padding or repetition.
 
 Return ONLY JSON with this exact shape:
 {{"pass":true_or_false,
@@ -515,7 +515,7 @@ the evidence for a fact claim. If a claim is supported only by weak sources, rem
 only with a different factual statement directly supported by one of the strong fetched sources.
 Do not invent or infer a replacement. Ensure each fact claim's source_urls points to a strong source
 that directly supports that exact claim. If no strong source supports it, do not leave it as a fact.
-Keep at least 1,200 words and no more than 3,800 words. Keep the same topic and source URLs.
+Keep at least 800 words and no more than 3,500 words. Keep the same topic and source URLs.
 Return ONLY JSON with keys title, excerpt, html.
 EDITORIAL FINDINGS:
 {json.dumps(audit, ensure_ascii=False)}
