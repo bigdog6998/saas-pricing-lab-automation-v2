@@ -404,8 +404,15 @@ FETCHED SOURCES:
         if not claims:
             return False
         for claim in claims:
-            urls = claim.get("source_urls", []) if isinstance(claim, dict) else []
-            if not urls or any(url not in allowed_source_urls for url in urls):
+            if not isinstance(claim, dict):
+                return False
+            classification = claim.get("classification")
+            urls = claim.get("source_urls", [])
+            if classification == "unsupported":
+                return False
+            if classification == "fact" and (not urls or any(url not in allowed_source_urls for url in urls)):
+                return False
+            if classification not in ("fact", "analysis", "guidance"):
                 return False
         return True
 
