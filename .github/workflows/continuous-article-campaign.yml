@@ -1,12 +1,12 @@
-name: SaaS Pricing Lab Continuous Draft Campaign
+name: SaaS Pricing Lab Two-Hour Continuous Draft Campaign
 
 on:
   workflow_dispatch:
     inputs:
       completed_drafts:
-        description: "Successful drafts already created by this campaign (do not edit during a running campaign)"
+        description: "Successful drafts already created by this campaign"
         required: true
-        default: "0"
+        default: "9"
         type: string
 
 permissions:
@@ -18,9 +18,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  create-and-chain:
+  create-drafts:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 130
     environment: wordpress-staging
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Validate campaign progress
+      - name: Validate starting progress
         id: progress
         shell: bash
         env:
@@ -41,18 +41,10 @@ jobs:
             exit 1
           fi
           echo "completed=$COMPLETED_DRAFTS" >> "$GITHUB_OUTPUT"
-          remaining=$((1000 - COMPLETED_DRAFTS))
-          batch_size=5
-          if [ "$remaining" -lt "$batch_size" ]; then
-            batch_size="$remaining"
-          fi
-          echo "batch_size=$batch_size" >> "$GITHUB_OUTPUT"
-          echo "Campaign progress: $COMPLETED_DRAFTS / 1000 successful new drafts."
-          echo "This batch will attempt $batch_size articles."
+          echo "Starting campaign at $COMPLETED_DRAFTS successful drafts."
 
-      - name: Generate and save one draft batch
-        id: batch
-        if: steps.progress.outputs.batch_size != '0'
+      - name: Generate draft batches for up to two hours
+        id: campaign
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-3.5-flash-lite
@@ -60,43 +52,57 @@ jobs:
           WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
           ENABLE_SCHEDULING: "false"
-          BATCH_SIZE: ${{ steps.progress.outputs.batch_size }}
+          STARTING_DRAFTS: ${{ steps.progress.outputs.completed }}
         shell: bash
         run: |
-          set +e
-          output=$(python article_bot.py --count "$BATCH_SIZE" --interval-hours 6 2>&1)
-          status=$?
-          set -e
-          printf '%s\n' "$output"
-          created=$(printf '%s\n' "$output" | sed -nE 's/^Finished\. Created ([0-9]+); skipped ([0-9]+)\.$/\1/p' | tail -n 1)
-          if ! [[ "$created" =~ ^[0-9]+$ ]]; then
-            echo "Could not verify the number of drafts created; stopping the campaign."
-            exit 1
-          fi
-          if [ "$created" -eq 0 ]; then
-            echo "This batch created no drafts. Stopping to avoid an endless retry loop."
-            exit 1
-          fi
-          total=$((${{ steps.progress.outputs.completed }} + created))
-          if [ "$total" -gt 1000 ]; then total=1000; fi
-          echo "created=$created" >> "$GITHUB_OUTPUT"
-          echo "total=$total" >> "$GITHUB_OUTPUT"
-          echo "Campaign progress after this batch: $total / 1000 successful new drafts."
-          if [ "$status" -ne 0 ]; then
-            echo "The article process returned status $status despite reporting created drafts; stopping for review."
-            exit "$status"
-          fi
+          set -uo pipefail
+          total="$STARTING_DRAFTS"
+          batch_number=0
+          started_at=$SECONDS
+          deadline=7200
 
-      - name: Automatically start the next batch
-        if: success() && steps.batch.outputs.total != '' && fromJSON(steps.batch.outputs.total) < 1000
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TOTAL_CREATED: ${{ steps.batch.outputs.total }}
-        run: |
-          echo "Starting the next five-article batch. Successful drafts so far: $TOTAL_CREATED / 1000."
-          gh workflow run continuous-article-campaign.yml --ref main -f completed_drafts="$TOTAL_CREATED"
+          while [ "$SECONDS" -lt "$deadline" ] && [ "$total" -lt 1000 ]; do
+            elapsed=$((SECONDS - started_at))
+            remaining=$((1000 - total))
+            batch_size=5
+            if [ "$remaining" -lt "$batch_size" ]; then batch_size="$remaining"; fi
+            batch_number=$((batch_number + 1))
 
-      - name: Campaign complete
-        if: success() && steps.batch.outputs.total == '1000'
-        run: |
-          echo "Target reached: 1000 additional successful WordPress drafts. No articles were published or scheduled."
+            echo "Starting batch $batch_number: up to $batch_size articles; campaign total $total / 1000; elapsed ${elapsed}s."
+            output=$(python article_bot.py --count "$batch_size" --interval-hours 6 2>&1)
+            status=$?
+            printf '%s\n' "$output"
+
+            if printf '%s' "$output" | grep -Eqi 'HTTP[^[:alnum:]]*403|403 Forbidden|Just a moment\.\.\.|Imunify360 bot-protection|Cloudflare'; then
+              echo "Security layer returned a block/challenge. Stopping immediately; no security protections will be bypassed."
+              exit 1
+            fi
+
+            created=$(printf '%s\n' "$output" | sed -nE 's/^Finished\. Created ([0-9]+); skipped ([0-9]+)\.$/\1/p' | tail -n 1)
+            if ! [[ "$created" =~ ^[0-9]+$ ]]; then
+              echo "Could not verify the batch result. Stopping to prevent unsafe retries or duplicate drafts."
+              exit 1
+            fi
+            if [ "$created" -eq 0 ]; then
+              echo "This batch created no drafts. Stopping rather than retrying endlessly."
+              exit 1
+            fi
+
+            total=$((total + created))
+            echo "Batch $batch_number complete: created $created; campaign total $total / 1000."
+            echo "campaign_total=$total" >> "$GITHUB_OUTPUT"
+
+            if [ "$status" -ne 0 ]; then
+              echo "Article process returned status $status after reporting draft creation. Stopping for review."
+              exit "$status"
+            fi
+
+            if [ "$SECONDS" -lt "$deadline" ] && [ "$total" -lt 1000 ]; then
+              echo "Waiting 30 seconds before the next batch."
+              sleep 30
+            fi
+          done
+
+          echo "Two-hour window or 1000-draft target reached. Total successful campaign drafts: $total."
+          echo "No articles were published or scheduled."
+          echo "campaign_total=$total" >> "$GITHUB_OUTPUT"
