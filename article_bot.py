@@ -579,12 +579,16 @@ FETCHED SOURCES:
         repaired_body = clean_html(repaired.get("html", ""))
         # Do not rely on the language model to obey removal instructions. Deterministically
         # remove each exact sentence the first audit marked unsupported before re-auditing.
-        for unsupported_item in audit.get("unsupported_claims", []):
-            unsupported_sentence = str(unsupported_item).split(" - ", 1)[0].strip()
-            if unsupported_sentence and unsupported_sentence in comparable_text(repaired_body):
-                repaired_body = re.sub(
-                    re.escape(unsupported_sentence), "", repaired_body, count=1, flags=re.I
-                )
+        unsupported_sentences = [
+            comparable_text(str(item.get("exact_sentence", "")))
+            for item in audit.get("claim_evidence", [])
+            if isinstance(item, dict) and item.get("classification") == "unsupported"
+        ]
+        for unsupported_sentence in unsupported_sentences:
+            if unsupported_sentence:
+                # The audit's exact_sentence is the article text, unlike the
+                # explanatory unsupported_claims note. Remove only that exact text.
+                repaired_body = repaired_body.replace(unsupported_sentence, "")
         repaired_title = str(repaired.get("title", article.get("title", ""))).strip()
         repaired_excerpt = str(repaired.get("excerpt", article.get("excerpt", ""))).strip()
         if not repaired_body or word_count(repaired_body) < MIN_WORDS:
