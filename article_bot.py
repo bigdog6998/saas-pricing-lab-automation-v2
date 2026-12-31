@@ -51,8 +51,27 @@ def gemini(prompt, search=False):
     text = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", text, flags=re.I)
     try:
         parsed = json.loads(text)
-    except json.JSONDecodeError as exc:
-        raise RuntimeError(f"Gemini did not return valid JSON: {text[:500]}") from exc
+    except json.JSONDecodeError:
+        # Retry one malformed structured response once; keep the same model,
+        # source-search setting, and strict downstream validators.
+        retry_body = dict(body)
+        retry_body["contents"] = [{"role": "user", "parts": [{"text": prompt + "\n\nIMPORTANT: Your previous response was not valid JSON. Return one complete, syntactically valid JSON object only, with every required key and no Markdown fences. Do not omit any required evidence records."}]}]
+        retry_result = request_json(
+            f"{API_ROOT}{MODEL}:generateContent?key={urllib.parse.quote(key)}",
+            retry_body, {"Content-Type": "application/json"}, timeout=180,
+        )
+        retry_candidates = retry_result.get("candidates", [])
+        if not retry_candidates:
+            raise RuntimeError("Gemini returned no candidate on JSON retry")
+        retry_parts = retry_candidates[0].get("content", {}).get("parts", [])
+        retry_text = "".join(p.get("text", "") for p in retry_parts)
+        retry_text = re.sub(r"^\\s*```(?:json)?\\s*|\\s*```\\s*$", "", retry_text, flags=re.I)
+        try:
+            parsed = json.loads(retry_text)
+        except json.JSONDecodeError as exc:
+            finish_reason = retry_candidates[0].get("finishReason", "unknown")
+            raise RuntimeError(f"Gemini returned malformed JSON twice; retry finishReason={finish_reason}; response={retry_text[:1000]}") from exc
+        candidates = retry_candidates
     chunks = candidates[0].get("groundingMetadata", {}).get("groundingChunks", [])
     grounded = []
     for chunk in chunks:
