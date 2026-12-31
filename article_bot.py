@@ -834,11 +834,18 @@ FETCHED SOURCES:
             for item in audit.get("claim_evidence", [])
             if isinstance(item, dict) and item.get("classification") == "unsupported"
         ]
+        safe_original_body = body
         for unsupported_sentence in unsupported_sentences:
             if unsupported_sentence:
                 # The audit's exact_sentence is the article text, unlike the
                 # explanatory unsupported_claims note. Remove only that exact text.
                 repaired_body = repaired_body.replace(unsupported_sentence, "")
+                safe_original_body = safe_original_body.replace(unsupported_sentence, "")
+        # A full rewrite can collapse a complete draft into a short summary.
+        # Prefer the original draft with only explicitly unsupported sentences
+        # removed when that preserves the 300-word minimum; it is re-audited below.
+        if word_count(repaired_body) < MIN_WORDS and word_count(safe_original_body) >= MIN_WORDS:
+            repaired_body = safe_original_body
         repaired_title = str(repaired.get("title", article.get("title", ""))).strip()
         repaired_excerpt = str(repaired.get("excerpt", article.get("excerpt", ""))).strip()
         if not repaired_body or word_count(repaired_body) < MIN_WORDS:
