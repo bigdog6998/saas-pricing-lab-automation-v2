@@ -505,44 +505,56 @@ FETCHED SOURCES:
 
     allowed_source_urls = {source["url"] for source in verified}
 
-    def audit_is_clean(result):
+    def audit_failure_reasons(result):
+        reasons = []
         if result.get("pass") is not True:
-            return False
+            reasons.append("editorial reviewer returned pass=false")
         for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
-            if result.get(key):
-                return False
-        if result.get("title_issue") or result.get("excerpt_issue"):
-            return False
+            values = result.get(key, [])
+            if values:
+                reasons.append(f"{key}: {len(values)} finding(s)")
+        if result.get("title_issue"):
+            reasons.append("title issue: " + str(result["title_issue"]))
+        if result.get("excerpt_issue"):
+            reasons.append("excerpt issue: " + str(result["excerpt_issue"]))
         source_reviews = result.get("source_quality", [])
         if not source_reviews:
-            return False
+            reasons.append("source-quality review is missing")
         strong_source_urls = set()
         reviewed_urls = set()
         for review in source_reviews:
             if not isinstance(review, dict) or review.get("url") not in allowed_source_urls:
-                return False
+                reasons.append("source-quality review contains a missing, malformed, or unknown source URL")
+                continue
             reviewed_urls.add(review["url"])
-            if review.get("classification") in ("primary", "official", "specialist_research", "expert_secondary"):
+            classification = review.get("classification")
+            if classification in ("primary", "official", "specialist_research", "expert_secondary"):
                 strong_source_urls.add(review["url"])
-            elif review.get("classification") != "weak":
-                return False
-        if reviewed_urls != allowed_source_urls or not strong_source_urls:
-            return False
+            elif classification != "weak":
+                reasons.append("source-quality review contains an invalid classification")
+        if reviewed_urls != allowed_source_urls:
+            reasons.append("source-quality review does not cover every fetched source exactly")
+        if not strong_source_urls:
+            reasons.append("no fetched source was classified as strong")
         claims = result.get("claim_evidence", [])
         if not claims:
-            return False
+            reasons.append("claim-to-source evidence map is missing")
         for claim in claims:
             if not isinstance(claim, dict):
-                return False
+                reasons.append("claim-to-source evidence contains a malformed record")
+                continue
             classification = claim.get("classification")
             urls = claim.get("source_urls", [])
             if classification == "unsupported":
-                return False
-            if classification == "fact" and (not urls or not any(url in strong_source_urls for url in urls)):
-                return False
-            if classification not in ("fact", "analysis", "guidance"):
-                return False
-        return True
+                reasons.append("at least one material claim is classified unsupported")
+            elif classification == "fact" and (not urls or not any(url in strong_source_urls for url in urls)):
+                reasons.append("at least one factual claim lacks a matching strong-source URL")
+            elif classification not in ("fact", "analysis", "guidance"):
+                reasons.append("claim-to-source evidence contains an invalid classification")
+        return reasons
+
+    def audit_is_clean(result):
+        return not audit_failure_reasons(result)
 
     audit = run_editorial_audit(body, article.get("title", ""), article.get("excerpt", ""))
     if not audit_is_clean(audit):
@@ -550,8 +562,8 @@ FETCHED SOURCES:
 Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
 actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
-statistic, customer experience, or source. Preserve exact verified price-bearing sentences and
-exact verified quotations word-for-word, unchanged. If they cannot remain unchanged, remove them.
+statistic, customer experience, or source. Preserve exact verified price-bearing sentences word-for-word, unchanged. Remove all direct
+quotations and replace them only with natural prose whose factual content is supported by fetched sources.
 Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
 limitations, and practical buyer/operator questions or next steps. Make the article more useful,
 not longer for its own sake. Use plain English, descriptive H2 headings, short paragraphs,
@@ -603,15 +615,9 @@ FETCHED SOURCES:
         check_verbatim_overlap(body, verified, allowed_after_repair)
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
         if not audit_is_clean(audit):
+            reasons = audit_failure_reasons(audit)
             print("Editorial/evidence review findings after repair: " + json.dumps(audit, ensure_ascii=False)[:6000])
-            problems = []
-            for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
-                problems.extend(str(item) for item in audit.get(key, [])[:3])
-            if audit.get("title_issue"):
-                problems.append("Title: " + str(audit["title_issue"]))
-            if audit.get("excerpt_issue"):
-                problems.append("Excerpt: " + str(audit["excerpt_issue"]))
-            raise RuntimeError("Editorial/evidence review failed after one repair: " + "; ".join(problems[:8]))
+            raise RuntimeError("Editorial/evidence review failed after one repair: " + "; ".join(reasons[:8]))
 
     # Final deterministic checks for reader-facing metadata and article structure.
     if len(article.get("excerpt", "").strip()) < 40 or len(article.get("excerpt", "").strip()) > 220:
