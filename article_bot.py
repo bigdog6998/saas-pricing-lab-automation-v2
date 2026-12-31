@@ -623,6 +623,105 @@ FETCHED SOURCES:
 
     expected_audit_sentences = set(article_audit_sentences(body))
 
+    def audit_validation_issues(result):
+        """Return precise deterministic reasons an otherwise clean editorial audit is rejected."""
+        issues = []
+        if not isinstance(result, dict):
+            return ["Audit response is not a JSON object"]
+        if result.get("pass") is not True:
+            issues.append("Reviewer pass flag is not true")
+        for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
+            if result.get(key):
+                issues.append(f"{key} is not empty")
+        if result.get("title_issue"):
+            issues.append("Title issue remains")
+        if result.get("excerpt_issue"):
+            issues.append("Excerpt issue remains")
+
+        source_reviews = result.get("source_quality", [])
+        strong_source_urls = set()
+        reviewed_urls = []
+        valid_labels = ("primary", "official", "specialist_research", "expert_secondary", "weak")
+        for index, review in enumerate(source_reviews):
+            if not isinstance(review, dict):
+                issues.append(f"Source review #{index + 1} is not an object")
+                continue
+            url = review.get("url")
+            label = review.get("classification")
+            if url not in allowed_source_urls:
+                issues.append(f"Source review #{index + 1} uses an unknown URL: {url}")
+            reviewed_urls.append(url)
+            if label not in valid_labels:
+                issues.append(f"Source {url} has invalid classification: {label}")
+            elif label != "weak":
+                strong_source_urls.add(url)
+        duplicates = sorted({url for url in reviewed_urls if reviewed_urls.count(url) > 1})
+        missing_urls = sorted(allowed_source_urls - set(reviewed_urls))
+        if duplicates:
+            issues.append("Duplicate source-quality reviews: " + ", ".join(duplicates))
+        if missing_urls:
+            issues.append("Missing source-quality reviews: " + ", ".join(missing_urls))
+        if set(reviewed_urls) - allowed_source_urls:
+            issues.append("Source-quality review contains URLs not present in fetched sources")
+        if not strong_source_urls:
+            issues.append("No source was classified as strong")
+
+        claims = result.get("claim_evidence", [])
+        covered = []
+        for index, claim in enumerate(claims):
+            label = f"Claim #{index + 1}"
+            if not isinstance(claim, dict):
+                issues.append(f"{label} is not an object")
+                continue
+            sentence = comparable_text(str(claim.get("exact_sentence", "")))
+            classification = claim.get("classification")
+            urls = claim.get("source_urls", [])
+            evidence = claim.get("evidence", [])
+            if not sentence or sentence not in expected_audit_sentences:
+                issues.append(f"{label} sentence does not exactly match the article sentence inventory: {sentence[:180]}")
+            covered.append(sentence)
+            if classification == "unsupported":
+                issues.append(f"{label} is classified unsupported: {sentence[:180]}")
+            elif classification == "fact":
+                if not isinstance(urls, list) or not urls:
+                    issues.append(f"{label} fact has no source_urls: {sentence[:180]}")
+                elif not any(url in strong_source_urls for url in urls):
+                    issues.append(f"{label} fact cites no source classified as strong: {sentence[:180]}")
+                if not isinstance(evidence, list) or not evidence:
+                    issues.append(f"{label} fact has no evidence excerpts: {sentence[:180]}")
+                valid_evidence = False
+                for item in evidence if isinstance(evidence, list) else []:
+                    if not isinstance(item, dict):
+                        continue
+                    source_url = item.get("source_url")
+                    excerpt = comparable_text(str(item.get("exact_excerpt", "")))
+                    source = next((s for s in verified if s["url"] == source_url), None)
+                    if source and source_url in (urls if isinstance(urls, list) else []) and len(re.findall(r"\\b[\\w’'-]+\\b", excerpt)) >= 8 and excerpt in comparable_text(source["text"]):
+                        valid_evidence = True
+                if evidence and not valid_evidence:
+                    issues.append(f"{label} has no exact, contiguous (8+ word) excerpt from one of its cited source_urls: {sentence[:180]}")
+                numeric_claim = bool(re.search(r"\\b\\d+(?:[,.]\\d+)?\\s?%|\\b\\d{4}\\b|\\b(?:million|billion|trillion)\\b", sentence, re.I))
+                if numeric_claim and not any(
+                    url in strong_source_urls and next((review.get("classification") for review in source_reviews if isinstance(review, dict) and review.get("url") == url), "") in ("primary", "official", "specialist_research")
+                    for url in (urls if isinstance(urls, list) else [])
+                ):
+                    issues.append(f"{label} numerical claim lacks primary, official, or specialist-research support: {sentence[:180]}")
+            elif classification in ("analysis", "guidance"):
+                if not isinstance(urls, list) or any(url not in allowed_source_urls for url in urls):
+                    issues.append(f"{label} analysis/guidance cites an unknown source URL: {sentence[:180]}")
+            else:
+                issues.append(f"{label} has invalid classification: {classification}")
+        duplicate_claims = sorted({sentence for sentence in covered if covered.count(sentence) > 1})
+        missing_claims = sorted(expected_audit_sentences - set(covered))
+        extra_claims = sorted(set(covered) - expected_audit_sentences)
+        if duplicate_claims:
+            issues.append(f"Duplicate claim records: {len(duplicate_claims)}")
+        if missing_claims:
+            issues.append(f"Missing claim records: {len(missing_claims)}")
+        if extra_claims:
+            issues.append(f"Extra claim records: {len(extra_claims)}")
+        return issues
+
     def audit_is_clean(result):
         if result.get("pass") is not True:
             return False
@@ -871,9 +970,12 @@ FETCHED SOURCES FOR FACTUAL CHECKING ONLY:
                 )
             if diagnostics["source_quality_count"] != diagnostics["fetched_source_count"]:
                 problems.append("Source-quality review did not cover every fetched source")
+            validator_issues = audit_validation_issues(audit)
+            if validator_issues:
+                problems.extend(validator_issues[:12])
             if not problems:
                 problems.append("Evidence validator rejected source classifications or sentence-level evidence despite a clean editorial summary")
-            raise RuntimeError("Editorial/evidence review failed after one repair: " + "; ".join(problems[:8]))
+            raise RuntimeError("Editorial/evidence review failed after one repair: " + "; ".join(problems[:12]))
 
     # Final deterministic checks for reader-facing metadata and article structure.
     if len(article.get("excerpt", "").strip()) < 40 or len(article.get("excerpt", "").strip()) > 220:
