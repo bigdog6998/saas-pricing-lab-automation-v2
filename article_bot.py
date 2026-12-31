@@ -324,13 +324,25 @@ repetitive conclusions, vague claims, and phrases such as "in today's fast-paced
 Do not claim that a strategy is best for everyone. Do not overstate certainty or use unsupported
 superlatives. Avoid unnecessary rhetorical questions and empty introductory sentences.
 
-FACTUAL SAFETY — NO INVENTION
+FACTUAL SAFETY — EVIDENCE FIRST, NO INVENTION
+Before writing a factual sentence, verify that at least one fetched source contains a contiguous,
+word-for-word passage of 8 or more words that directly supports the complete claim. Do not write
+a claim first and search for a loosely related excerpt afterward. A source mentioning the same
+general topic is not enough. Do not join separate source fragments to manufacture support.
+Use strong, relevant sources for factual claims; do not rely on weak promotional or generic vendor
+blogs for market-wide conclusions. One strong source is acceptable when it directly supports the
+claim; prefer three or more independent strong sources when available.
 Every factual statement must be supported by the fetched sources or be clearly marked as analysis,
 advice, or a hypothetical illustration. Do not invent or infer statistics, market shares, adoption
 rates, dates, product capabilities, plan limits, integrations, customer outcomes, legal obligations,
 or company policies. Do not turn a possibility into a fact. Avoid broad industry claims unless
 multiple strong sources directly establish them. Keep claims within the exact product, plan,
 region, customer type, and time period covered by the source.
+For practical recommendations, use clearly recognizable advice or conditional questions (for
+example, "Ask the vendor how usage is measured" or "Check whether spending alerts can be set").
+Do not present recommendations as facts about what companies must do or what outcomes will occur.
+Avoid claims about what "most companies", "vendors", "finance leaders", or "the market" do unless
+the supplied evidence directly establishes that exact population-level claim.
 
 ABSOLUTE PRICE RULE
 Every price and every part of a price claim must be copied word-for-word exactly as it appears in
