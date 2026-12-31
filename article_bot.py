@@ -853,8 +853,11 @@ A replacement may be:
 2) neutral editorial guidance, a conditional question, or explanation that makes no factual
    claim about what companies, buyers, vendors, markets, or customers generally do.
 Do not invent facts, outcomes, statistics, prices, dates, features, policies, or quotations.
-Do not add quotation marks. Preserve the sentence's practical purpose and use approximately
-the same length. The system will reject any replacement that makes the article shorter overall.
+Do not add quotation marks. Preserve the sentence's practical purpose.
+IMPORTANT: each replacement sentence must contain at least as many words as its original
+target sentence. Prefer a slightly longer neutral, useful explanation when needed. Never
+pad with unsupported factual claims. The system will reject any replacement that makes
+the article shorter overall.
 Return ONLY JSON with key "replacements", an array of objects with:
 "exact_sentence", "replacement_sentence", "source_url", "exact_excerpt".
 Every target must appear exactly once. For neutral guidance, source_url and exact_excerpt are "".
@@ -878,6 +881,8 @@ FETCHED SOURCES:
             new_sentence = str(item.get("replacement_sentence", "")).strip()
             if target not in target_sentences or target in used_targets or not new_sentence:
                 raise RuntimeError("Targeted editorial repair returned a missing, duplicate, or unknown target")
+            if word_count(new_sentence) < word_count(target):
+                raise RuntimeError("Targeted editorial repair shortened a flagged sentence; article left unchanged")
             if item.get("source_url") or item.get("exact_excerpt"):
                 source_url = str(item.get("source_url", ""))
                 excerpt = comparable_text(str(item.get("exact_excerpt", "")))
