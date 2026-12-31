@@ -891,13 +891,16 @@ FETCHED SOURCES:
                 # generalizations without evidence are not.
                 if not re.match(r"(?i)^(?:ask|check|compare|consider|confirm|review|identify|calculate|document|decide|look|make sure|before|when|if|to)\\b", new_sentence):
                     raise RuntimeError("Targeted editorial repair supplied an unsupported factual replacement")
-            words = re.findall(r"[A-Za-z0-9’'-]+", target)
-            if not words:
+            tokens = re.findall(r"[A-Za-z0-9’'-]+|[^A-Za-z0-9’'-]+", target)
+            if not tokens:
                 raise RuntimeError("Targeted editorial repair target is empty")
-            pattern = r"(?i)" + r"(?:\\s|<[^>]*>|&nbsp;)*".join(re.escape(word) for word in words)
-            # Match the complete sentence's punctuation while allowing inline HTML tags.
-            punctuation = re.sub(r"[A-Za-z0-9’'-]+", "", target)
-            pattern += r"(?:\\s|<[^>]*>)*" + re.escape(punctuation)
+            pattern_parts = []
+            for token in tokens:
+                if token.isspace():
+                    pattern_parts.append(r"(?:\s|<[^>]*>|&nbsp;)+")
+                else:
+                    pattern_parts.append(re.escape(token))
+            pattern = r"(?i)" + "".join(pattern_parts)
             candidate_body, count = re.subn(pattern, lambda _: new_sentence, candidate_body, count=1)
             if count != 1:
                 raise RuntimeError("Targeted repair could not locate exactly one original sentence in the HTML; article left unchanged")
