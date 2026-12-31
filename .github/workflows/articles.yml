@@ -68,8 +68,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-3.5-flash-lite
-          WP_URL: https://saaspricinglab.com
-          WP_USER: saas_publisher
+          WP_URL: ${{ secrets.WP_PRODUCTION_URL }}
+          WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
           ENABLE_SCHEDULING: ${{ inputs.schedule_posts }}
         run: |
