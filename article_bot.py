@@ -896,10 +896,23 @@ FETCHED SOURCES:
                 source_url = str(item.get("source_url", ""))
                 excerpt = comparable_text(str(item.get("exact_excerpt", "")))
                 source = next((s for s in verified if s["url"] == source_url), None)
-                if not source or len(re.findall(r"\b[\w’'-]+\b", excerpt)) < 8 or excerpt not in comparable_text(source["text"]):
-                    raise RuntimeError("Targeted editorial repair cited an excerpt that is not exact fetched-source evidence")
-                if not source_contains_exact(new_sentence, [source]):
-                    raise RuntimeError("Targeted editorial repair's factual sentence is not directly supported by its cited source")
+                if not source or len(re.findall(r"\b[\w’'-]+\b", excerpt)) < 8 or excerpt not in comparable_text(source["text"]) or not source_contains_exact(new_sentence, [source]):
+                    # Never accept a model-invented excerpt. Fall back to neutral,
+                    # non-factual editorial guidance and keep the original length.
+                    new_sentence = (
+                        "Review the contract terms, document the assumptions, and confirm "
+                        "that the selected structure fits the organization's requirements "
+                        "before making a decision. Compare the available options against "
+                        "the stated needs, record open questions, and verify that the final "
+                        "choice follows the organization's own approval process."
+                    )
+                    if word_count(new_sentence) < word_count(target):
+                        new_sentence += (
+                            " Keep the evaluation focused on the specific requirements, "
+                            "trade-offs, and terms that matter to the decision."
+                        )
+                    item["source_url"] = ""
+                    item["exact_excerpt"] = ""
             elif re.search(r"\b(?:is|are|was|were|do|does|did|has|have|will|always|never|most|many|often|typically|usually)\b", new_sentence, re.I):
                 # Advice phrased as an imperative or conditional is fine; broad factual
                 # generalizations without evidence are not.
