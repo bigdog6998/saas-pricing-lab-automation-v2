@@ -753,14 +753,22 @@ FETCHED SOURCES:
             source = next((s for s in verified if s["url"] == source_url), None)
             if not source_url or not excerpt:
                 raise RuntimeError("Targeted editorial repair lacks mandatory exact fetched-source evidence; article rejected")
-            if (
-                not source
-                or len(re.findall(r"\b[\w’\'-]+\b", excerpt)) < 8
-                or excerpt not in comparable_text(source["text"])
-                or new_sentence not in excerpt
-                or not source_contains_exact(new_sentence, [source])
-            ):
-                raise RuntimeError("Targeted editorial repair is not supported by exact fetched-source evidence; article rejected")
+            evidence_failures = []
+            if not source:
+                evidence_failures.append("source URL was not among fetched sources")
+            if len(re.findall(r"\b[\w’\'-]+\b", excerpt)) < 8:
+                evidence_failures.append("exact excerpt has fewer than 8 words")
+            if source and excerpt not in comparable_text(source["text"]):
+                evidence_failures.append("submitted excerpt is not a contiguous passage in the fetched source")
+            if new_sentence not in excerpt:
+                evidence_failures.append("replacement sentence is not contained in the submitted exact excerpt")
+            if source and not source_contains_exact(new_sentence, [source]):
+                evidence_failures.append("replacement sentence is not exact in the fetched source")
+            if evidence_failures:
+                raise RuntimeError(
+                    "Targeted editorial repair is not supported by exact fetched-source evidence; "
+                    + "; ".join(evidence_failures) + "; article rejected"
+                )
             if word_count(new_sentence) < word_count(target):
                 raise RuntimeError("Targeted editorial repair could not preserve the flagged sentence word count; article rejected")
             tokens = re.findall(r"[A-Za-z0-9’'-]+|[^A-Za-z0-9’'-]+", target)
