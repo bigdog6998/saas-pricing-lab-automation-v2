@@ -196,6 +196,32 @@ def verbatim_overlap(body, sources, allowed_passages=(), ngram_size=10):
     return max(ratios, key=lambda item: item[0]) if ratios else (0.0, None)
 
 
+
+def verbatim_overlap_examples(body, sources, allowed_passages=(), ngram_size=10, limit=8):
+    """Return exact matching phrases so the rewrite can target actual overlap."""
+    words = re.findall(r"[a-z0-9]+(?:['’-][a-z0-9]+)?", comparable_text(body).lower())
+    allowed = set()
+    for passage in allowed_passages:
+        pwords = re.findall(r"[a-z0-9]+(?:['’-][a-z0-9]+)?", comparable_text(passage).lower())
+        for i in range(max(0, len(words) - len(pwords) + 1)):
+            if pwords and words[i:i + len(pwords)] == pwords:
+                allowed.update(range(i, i + len(pwords)))
+    found = []
+    for source in sources:
+        sw = re.findall(r"[a-z0-9]+(?:['’-][a-z0-9]+)?", comparable_text(source["text"]).lower())
+        grams = {tuple(sw[i:i + ngram_size]) for i in range(max(0, len(sw) - ngram_size + 1))}
+        seen = set()
+        for i in range(max(0, len(words) - ngram_size + 1)):
+            phrase = tuple(words[i:i + ngram_size])
+            if any(pos in allowed for pos in range(i, i + ngram_size)):
+                continue
+            if phrase in grams and phrase not in seen:
+                seen.add(phrase)
+                found.append({"source_url": source["url"], "phrase": " ".join(phrase)})
+                if len(found) >= limit:
+                    return found
+    return found
+
 def check_verbatim_overlap(body, sources, allowed_passages=(), threshold=0.20):
     overlap, _ = verbatim_overlap(body, sources, allowed_passages)
     if overlap > threshold:
@@ -358,40 +384,46 @@ FETCHED SOURCES:
         sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
         if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
     ] + quote_passages
-    # Rewrite independently when non-price/non-quote wording overlaps a source.
-    for rewrite_attempt in range(3):
-        overlap, _ = verbatim_overlap(body, verified, allowed_exact)
-        if overlap <= 0.20:
+    # Target the measured overlap and retain only a valid rewrite that improves it.
+    best_body, best_allowed = body, allowed_exact
+    best_overlap, _ = verbatim_overlap(best_body, verified, best_allowed)
+    for rewrite_attempt in range(5):
+        if best_overlap <= 0.20:
             break
+        examples = verbatim_overlap_examples(best_body, verified, best_allowed, limit=10)
         rewrite_prompt = f"""
-Rewrite this article independently in fresh, natural language. Do not copy source sentences,
-paragraphs, or distinctive 10-word sequences. Explain supported ideas in your own structure
-and wording. Keep the same topic and practical value. Keep the article at 350–450 words.
-Do not add facts, prices, dates, product features, or quotations. Keep every price-bearing
-sentence and every direct quotation EXACTLY unchanged from the article because those passages
-were already checked against an individual source. You may reorganize the remaining material.
+Rewrite this article independently. Its measured exact 10-word-sequence overlap with one
+source is {best_overlap:.1%}; the maximum allowed is 20%.
+The phrases below are actual matches. Rebuild the relevant passages using different sentence
+structures, order, framing, and vocabulary—not superficial synonym swaps. Preserve the same
+topic, accurate meaning, practical value, headings, and buyer checks. Use plain English and
+aim for 350–450 words, never below 300. Do not add facts, prices, dates, features, statistics,
+or quotations. Preserve each verified price-bearing sentence and direct quotation EXACTLY
+unchanged. Omit any other detail that cannot be expressed independently without adding facts.
 Return ONLY JSON with one key: html.
+MATCHING PHRASES TO REWRITE:
+{json.dumps(examples, ensure_ascii=False)}
 ARTICLE:
-{body}
-VERIFIED SOURCES FOR FACTUAL SUPPORT:
-{json.dumps([{"url": s["url"], "text": s["text"][:7000]} for s in verified], ensure_ascii=False)}
+{best_body}
+FETCHED SOURCES FOR FACTUAL CHECKING ONLY (do not copy their wording):
+{json.dumps([{"url": item["url"], "text": item["text"][:7000]} for item in verified], ensure_ascii=False)}
 """
         rewritten, _ = gemini(rewrite_prompt)
-        rewritten_body = clean_html(rewritten.get("html", ""))
-        if rewritten_body and word_count(rewritten_body) >= MIN_WORDS:
-            body = rewritten_body
-            plain_body = comparable_text(body)
-            for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
-                if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
-                    raise RuntimeError("Rewritten price claim is not copied word-for-word from one fetched source")
-            rewritten_quotes = extract_quoted_passages(body)
-            for quote in rewritten_quotes:
-                if not source_contains_exact(quote, verified):
-                    raise RuntimeError("Rewritten direct quote is not copied word-for-word from one fetched source")
-            allowed_exact = [
-                sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
-                if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
-            ] + rewritten_quotes
+        candidate = clean_html(rewritten.get("html", ""))
+        if not candidate or word_count(candidate) < MIN_WORDS:
+            continue
+        candidate_plain = comparable_text(candidate)
+        candidate_prices = [x for x in re.split(r"(?<=[.!?])\s+", candidate_plain) if price_pattern.search(x)]
+        if any(not source_contains_exact(x, verified) for x in candidate_prices):
+            continue
+        candidate_quotes = extract_quoted_passages(candidate)
+        if any(not source_contains_exact(q, verified) for q in candidate_quotes):
+            continue
+        candidate_allowed = candidate_prices + candidate_quotes
+        candidate_overlap, _ = verbatim_overlap(candidate, verified, candidate_allowed)
+        if candidate_overlap < best_overlap:
+            best_body, best_allowed, best_overlap = candidate, candidate_allowed, candidate_overlap
+    body, allowed_exact = best_body, best_allowed
     check_verbatim_overlap(body, verified, allowed_exact)
 
     # A focused editorial and evidence review: map material claims to source URLs,
@@ -610,44 +642,46 @@ FETCHED SOURCES:
             sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
             if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
         ] + extract_quoted_passages(body)
-        # Editorial repair can accidentally reintroduce source wording. Run the same
-        # originality rewrite loop again before rejecting the repaired article.
-        for post_repair_rewrite_attempt in range(3):
-            overlap, _ = verbatim_overlap(body, verified, allowed_after_repair)
-            if overlap <= 0.20:
+        # If repair reintroduced overlap, use targeted rewrites and keep the best valid result.
+        best_body, best_allowed = body, allowed_after_repair
+        best_overlap, _ = verbatim_overlap(best_body, verified, best_allowed)
+        for post_repair_rewrite_attempt in range(5):
+            if best_overlap <= 0.20:
                 break
+            examples = verbatim_overlap_examples(best_body, verified, best_allowed, limit=10)
             originality_prompt = f"""
-Rewrite this article independently in fresh, natural language. Do not copy source sentences,
-paragraphs, or distinctive 10-word sequences. Explain supported ideas in your own structure
-and wording. Keep the same topic and practical value. Keep the article at 350–450 words.
-Do not add facts, prices, dates, product features, or quotations. Keep every price-bearing
-sentence and every direct quotation EXACTLY unchanged from the article because those passages
-were already checked against an individual source. You may reorganize the remaining material.
+Rewrite this article independently to reduce exact 10-word source overlap.
+Current measured overlap: {best_overlap:.1%}; maximum allowed: 20%.
+The listed phrases are actual source matches. Rebuild the matching passages with different
+structure, order, and wording, not synonym substitutions. Preserve accurate meaning, reader
+value, headings, and at least 300 words. Do not invent facts, prices, dates, features, statistics,
+or quotations. Preserve every verified price-bearing sentence and direct quotation EXACTLY
+unchanged; omit any that cannot be preserved. Do not copy source wording elsewhere.
 Return ONLY JSON with one key: html.
+MATCHING PHRASES:
+{json.dumps(examples, ensure_ascii=False)}
 ARTICLE:
-{body}
-VERIFIED SOURCES FOR FACTUAL SUPPORT:
-{json.dumps([{"url": s["url"], "text": s["text"][:7000]} for s in verified], ensure_ascii=False)}
+{best_body}
+FETCHED SOURCES FOR FACTUAL CHECKING ONLY:
+{json.dumps([{"url": item["url"], "text": item["text"][:7000]} for item in verified], ensure_ascii=False)}
 """
-            originality_rewrite, _ = gemini(originality_prompt)
-            rewritten_body = clean_html(originality_rewrite.get("html", ""))
-            if rewritten_body and word_count(rewritten_body) >= MIN_WORDS:
-                rewritten_plain = comparable_text(rewritten_body)
-                rewritten_prices_ok = all(
-                    not price_pattern.search(sentence) or source_contains_exact(sentence, verified)
-                    for sentence in re.split(r"(?<=[.!?])\s+", rewritten_plain)
-                )
-                rewritten_quotes_ok = all(
-                    source_contains_exact(quote, verified)
-                    for quote in extract_quoted_passages(rewritten_body)
-                )
-                if rewritten_prices_ok and rewritten_quotes_ok:
-                    body = rewritten_body
-                    plain_body = rewritten_plain
-                    allowed_after_repair = [
-                        sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
-                        if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
-                    ] + extract_quoted_passages(body)
+            rewritten, _ = gemini(originality_prompt)
+            candidate = clean_html(rewritten.get("html", ""))
+            if not candidate or word_count(candidate) < MIN_WORDS:
+                continue
+            candidate_plain = comparable_text(candidate)
+            candidate_prices = [x for x in re.split(r"(?<=[.!?])\s+", candidate_plain) if price_pattern.search(x)]
+            if any(not source_contains_exact(x, verified) for x in candidate_prices):
+                continue
+            candidate_quotes = extract_quoted_passages(candidate)
+            if any(not source_contains_exact(q, verified) for q in candidate_quotes):
+                continue
+            candidate_allowed = candidate_prices + candidate_quotes
+            candidate_overlap, _ = verbatim_overlap(candidate, verified, candidate_allowed)
+            if candidate_overlap < best_overlap:
+                best_body, best_allowed, best_overlap = candidate, candidate_allowed, candidate_overlap
+        body, allowed_after_repair = best_body, best_allowed
+        plain_body = comparable_text(body)
         check_verbatim_overlap(body, verified, allowed_after_repair)
         # The editor may legitimately change sentence wording or structure.
         # Rebuild the required sentence inventory from the final repaired body.
