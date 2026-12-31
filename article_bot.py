@@ -381,7 +381,7 @@ Return ONLY JSON with this exact shape:
 "style_issues":["specific readability or structure issue"],
 "title_issue":"empty if acceptable, otherwise specific issue",
 "excerpt_issue":"empty if acceptable, otherwise specific issue",
-"claim_evidence":[{{"claim":"short factual claim","classification":"fact|analysis|guidance|unsupported","source_urls":["exact URL from supplied sources"]}}],
+"claim_evidence":[{{"exact_sentence":"copy the complete sentence exactly as it appears in the article","classification":"fact|analysis|guidance|unsupported","source_urls":["exact URL from supplied sources"],"evidence":[{{"source_url":"exact supplied URL","exact_excerpt":"a contiguous exact excerpt copied from that source that directly supports this sentence"}}]}}],
 "source_quality":[{{"url":"exact supplied source URL","classification":"primary|official|expert_secondary|weak","reason":"brief reason based on publisher, author, evidence and methodology"}}]}}
 Review every supplied source carefully. Use these exact classifications:
 - primary: original survey, dataset, experiment, financial filing, or research from the entity responsible for the data.
@@ -391,7 +391,7 @@ Review every supplied source carefully. Use these exact classifications:
 - weak: generic marketing-agency or web-development-agency blogs, generic SEO listicles, affiliate content, anonymous pages, unsupported promotional claims, thin rewrites, or sources that make claims without evidence.
 
 Do not classify a source as expert_secondary merely because it is long, polished, or discusses SaaS. A company blog can qualify only when its author and subject expertise are relevant and its claims are supported. Do not use a fixed domain allowlist. Create one source_quality record for every fetched source and explain the classification briefly.
-Create one claim_evidence record for every material factual claim. A fact requires at least one directly supporting supplied source URL. Analysis must be clearly framed as analysis in the article. Guidance may be unsourced only when it is clearly presented as general advice, not as a factual claim. Classify unsupported factual statements as unsupported and list them in unsupported_claims.
+Create one claim_evidence record for EVERY complete article sentence containing a material factual assertion, interpretation, recommendation, or decision-relevant guidance. Copy the full sentence exactly into exact_sentence; do not summarize it. Do not omit broad or qualitative market claims such as "the market has gravitated toward", "has become dominant", "companies report advantages", "typically", "most", or similar statements. A fact requires at least one directly supporting supplied source URL AND at least one exact, contiguous source excerpt that directly supports the sentence. The excerpt must be copied exactly from that source, not paraphrased. Analysis must be explicitly framed as analysis and must not smuggle in factual premises. Guidance may be unsourced only when clearly presented as advice or a conditional decision framework, not as an empirical claim. Classify unsupported factual statements as unsupported and list them in unsupported_claims.
 ARTICLE TITLE:
 {current_title}
 EXCERPT:
@@ -405,6 +405,22 @@ FETCHED SOURCES:
         return result
 
     allowed_source_urls = {source["url"] for source in verified}
+
+    def article_audit_sentences(value):
+        # Build a deterministic inventory of reader-facing sentences so the model
+        # cannot silently omit broad factual claims from its evidence map.
+        blocks = re.findall(r"(?is)<p\\b[^>]*>(.*?)</p>|<li\\b[^>]*>(.*?)</li>", value)
+        found = []
+        for pair in blocks:
+            fragment = next((part for part in pair if part), "")
+            plain = comparable_text(fragment)
+            for sentence in re.split(r"(?<=[.!?])\\s+", plain):
+                sentence = sentence.strip()
+                if len(re.findall(r"\\b[\\w’'-]+\\b", sentence)) >= 6 and sentence not in found:
+                    found.append(sentence)
+        return found
+
+    expected_audit_sentences = set(article_audit_sentences(body))
 
     def audit_is_clean(result):
         if result.get("pass") is not True:
@@ -432,17 +448,53 @@ FETCHED SOURCES:
         claims = result.get("claim_evidence", [])
         if not claims:
             return False
+        covered_sentences = set()
         for claim in claims:
             if not isinstance(claim, dict):
                 return False
+            exact_sentence = comparable_text(str(claim.get("exact_sentence", "")))
             classification = claim.get("classification")
             urls = claim.get("source_urls", [])
+            evidence = claim.get("evidence", [])
+            if not exact_sentence or exact_sentence not in expected_audit_sentences:
+                return False
+            if exact_sentence in covered_sentences:
+                return False
+            covered_sentences.add(exact_sentence)
             if classification == "unsupported":
                 return False
-            if classification == "fact" and (not urls or not any(url in strong_source_urls for url in urls)):
+            if classification == "fact":
+                if not isinstance(urls, list) or not urls or not any(url in strong_source_urls for url in urls):
+                    return False
+                if not isinstance(evidence, list) or not evidence:
+                    return False
+                valid_evidence = False
+                for item in evidence:
+                    if not isinstance(item, dict):
+                        return False
+                    source_url = item.get("source_url")
+                    excerpt = comparable_text(str(item.get("exact_excerpt", "")))
+                    source = next((s for s in verified if s["url"] == source_url), None)
+                    if source and len(re.findall(r"\\b[\\w’'-]+\\b", excerpt)) >= 8 and excerpt in comparable_text(source["text"]):
+                        valid_evidence = True
+                if not valid_evidence:
+                    return False
+                # Numerical or market-size claims need primary/official/research evidence,
+                # not a secondary marketing article repeating an unsourced statistic.
+                numeric_claim = bool(re.search(r"\\b\\d+(?:[,.]\\d+)?\\s?%|\\b\\d{4}\\b|\\b(?:million|billion|trillion)\\b", exact_sentence, re.I))
+                if numeric_claim and not any(
+                    url in strong_source_urls and next((r.get("classification") for r in source_reviews if r.get("url") == url), "") in ("primary", "official", "specialist_research")
+                    for url in urls
+                ):
+                    return False
+            elif classification in ("analysis", "guidance"):
+                if urls and not all(url in allowed_source_urls for url in urls):
+                    return False
+            else:
                 return False
-            if classification not in ("fact", "analysis", "guidance"):
-                return False
+        # Every substantive article sentence must be accounted for exactly once.
+        if covered_sentences != expected_audit_sentences:
+            return False
         return True
 
     audit = run_editorial_audit(body, article.get("title", ""), article.get("excerpt", ""))
