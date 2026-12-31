@@ -716,6 +716,33 @@ FETCHED SOURCES:
             new_sentence = str(item.get("replacement_sentence", "")).strip()
             if target not in target_sentences or target in used_targets or not new_sentence:
                 raise RuntimeError("Targeted editorial repair returned a missing, duplicate, or unknown target")
+            # If Gemini ignores the minimum-length instruction, give it one bounded
+            # retry. The retry must still return a verbatim sentence and excerpt from
+            # one fetched source; otherwise the article is rejected.
+            if word_count(new_sentence) < word_count(target):
+                retry_prompt = f"""
+Return ONE alternative replacement record for the exact target sentence below.
+The previous proposed replacement was too short and is not acceptable.
+The replacement_sentence must contain at least {word_count(target)} words.
+It must be copied word-for-word as one complete sentence from ONE supplied fetched source.
+The exact_excerpt must be a contiguous passage from that same source, contain the complete
+replacement_sentence, and contain at least 8 words. Do not paraphrase or invent anything.
+If no such sentence exists, return {"replacement": null}.
+Return ONLY JSON: {"replacement":{"exact_sentence":"...","replacement_sentence":"...","source_url":"...","exact_excerpt":"..."}}.
+TARGET SENTENCE:
+{target}
+TOO-SHORT PREVIOUS PROPOSAL:
+{new_sentence}
+FETCHED SOURCES:
+{json.dumps([{"url":source["url"],"text":source["text"][:9000]} for source in verified], ensure_ascii=False)}
+"""
+                retry_result, _ = gemini(retry_prompt)
+                retry_item = retry_result.get("replacement") if isinstance(retry_result, dict) else None
+                if isinstance(retry_item, dict) and comparable_text(str(retry_item.get("exact_sentence", ""))) == target:
+                    item = retry_item
+                    new_sentence = str(item.get("replacement_sentence", "")).strip()
+                else:
+                    raise RuntimeError("Targeted editorial repair could not produce a word-count-preserving exact-source replacement; article rejected")
             source_url = str(item.get("source_url", "")).strip()
             excerpt = comparable_text(str(item.get("exact_excerpt", "")))
             source = next((s for s in verified if s["url"] == source_url), None)
@@ -723,7 +750,7 @@ FETCHED SOURCES:
                 raise RuntimeError("Targeted editorial repair lacks mandatory exact fetched-source evidence; article rejected")
             if (
                 not source
-                or len(re.findall(r"\b[\w’'-]+\b", excerpt)) < 8
+                or len(re.findall(r"\b[\w’\'-]+\b", excerpt)) < 8
                 or excerpt not in comparable_text(source["text"])
                 or new_sentence not in excerpt
                 or not source_contains_exact(new_sentence, [source])
