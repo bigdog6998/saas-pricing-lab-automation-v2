@@ -1,6 +1,8 @@
 name: SaaS Pricing Lab Articles
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [rebuild/fresh-start]
     paths:
@@ -40,7 +42,7 @@ permissions:
 
 jobs:
   check:
-    if: github.event_name == 'push'
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
