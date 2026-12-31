@@ -269,9 +269,12 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
     if not verified:
         raise RuntimeError("No research source could be fetched and checked")
     image_result = None
+    image_source_url = ""
     for source in verified:
-        image_result = download_article_image(source.get("image_url", ""))
+        candidate_url = source.get("image_url", "")
+        image_result = download_article_image(candidate_url)
         if image_result:
+            image_source_url = candidate_url
             break
     if not image_result:
         raise RuntimeError("No usable article image was available from the fetched research sources")
@@ -281,7 +284,7 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
         "filename": re.sub(r"[^a-z0-9-]+", "-", (article.get("slug") or article.get("title", "saas-pricing")).lower()).strip("-")[:80] + "." + image_extension,
         "alt_text": image_alt[:180],
         "title": str(article.get("title") or article.get("topic") or "SaaS pricing").strip()[:180],
-        "source_url": next((s.get("image_url") for s in verified if download_article_image(s.get("image_url", ""))), ""),
+        "source_url": image_source_url,
         "content_type": image_type,
     }
     article["_image_bytes"] = image_bytes
