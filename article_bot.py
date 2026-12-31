@@ -238,6 +238,40 @@ def extract_quoted_passages(value):
     return [comparable_text(p) for p in passages if comparable_text(p)]
 
 
+def repair_quotes_with_supported_prose(body, sources):
+    """Remove direct quotations and replace them only with source-grounded natural prose."""
+    if not extract_quoted_passages(body):
+        return body
+    prompt = f"""
+Edit this article to REMOVE every direct quotation, every quoted passage, and every HTML blockquote.
+Replace each removed quotation with natural, relevant prose that reads smoothly.
+A factual replacement is allowed ONLY when the exact fetched source text below directly supports it.
+Do not paraphrase the removed quote as though it were still a quotation.
+Do not invent facts, statistics, dates, prices, features, or source attributions.
+If no source-supported factual replacement is available, use only brief connective analysis
+that makes no new factual claim, or remove the passage. Preserve the article's useful structure.
+Do not add quotation marks around phrases for emphasis. Do not add any blockquote tags.
+Preserve all existing price-bearing sentences exactly, word-for-word.
+Return ONLY JSON with one key: html.
+ARTICLE:
+{body}
+FETCHED SOURCES:
+{json.dumps([{"url": s["url"], "title": s["title"], "text": s["text"][:9000]} for s in sources], ensure_ascii=False)}
+"""
+    repaired, _ = gemini(prompt)
+    repaired_body = clean_html(repaired.get("html", ""))
+    if not repaired_body or extract_quoted_passages(repaired_body):
+        raise RuntimeError("Quote repair failed: direct quotations remained after removal; article rejected")
+    price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
+    before_prices = [s for s in re.split(r"(?<=[.!?])\s+", comparable_text(body)) if price_pattern.search(s)]
+    after_prices = [s for s in re.split(r"(?<=[.!?])\s+", comparable_text(repaired_body)) if price_pattern.search(s)]
+    if any(not source_contains_exact(s, sources) for s in after_prices):
+        raise RuntimeError("Quote repair introduced a price claim not copied word-for-word from one fetched source")
+    if any(source_contains_exact(s, sources) and s not in after_prices for s in before_prices):
+        raise RuntimeError("Quote repair changed or removed a verified price sentence")
+    return repaired_body
+
+
 def build_article(previous_titles, article_history=None):
     history_context = (article_history or [])[-150:]
     prompt = f"""
@@ -367,14 +401,14 @@ FETCHED SOURCES:
     ]
     if invalid_price_sentences:
         raise RuntimeError("Price claim is not copied word-for-word from one fetched source after two repair attempts; unsafe price wording was rejected")
-    quote_passages = extract_quoted_passages(body)
-    for quote in quote_passages:
-        if not source_contains_exact(quote, verified):
-            raise RuntimeError("Direct quote or blockquote is not copied word-for-word from one fetched source; remove it or correct it exactly")
+    body = repair_quotes_with_supported_prose(body, verified)
+    plain_body = comparable_text(body)
+    if extract_quoted_passages(body):
+        raise RuntimeError("Direct quotations must be removed and replaced with source-supported natural prose")
     allowed_exact = [
-        sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
+        sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
         if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
-    ] + quote_passages
+    ]
     # Rewrite independently when non-price/non-quote wording overlaps a source.
     for rewrite_attempt in range(3):
         overlap, _ = verbatim_overlap(body, verified, allowed_exact)
@@ -401,14 +435,14 @@ VERIFIED SOURCES FOR FACTUAL SUPPORT:
             for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
                 if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
                     raise RuntimeError("Rewritten price claim is not copied word-for-word from one fetched source")
-            rewritten_quotes = extract_quoted_passages(body)
-            for quote in rewritten_quotes:
-                if not source_contains_exact(quote, verified):
-                    raise RuntimeError("Rewritten direct quote is not copied word-for-word from one fetched source")
+            body = repair_quotes_with_supported_prose(body, verified)
+            plain_body = comparable_text(body)
+            if extract_quoted_passages(body):
+                raise RuntimeError("Rewritten article still contains direct quotations")
             allowed_exact = [
-                sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
+                sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
                 if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
-            ] + rewritten_quotes
+            ]
     check_verbatim_overlap(body, verified, allowed_exact)
 
     # A focused editorial and evidence review: map material claims to source URLs,
@@ -425,8 +459,9 @@ A source count is not proof. Do not invent support or accept unsupported claims.
 
 STRICT PRICE AND QUOTE RULES:
 Every price-bearing sentence must be copied word-for-word from one individual source.
-Every direct quote/blockquote must be word-for-word exact from one individual source.
-No rounding, paraphrasing, normalization, inference, or stitching.
+Do not include direct quotations or blockquotes. Replace removed quotations with natural prose;
+any factual replacement must be directly supported by the fetched source text.
+No rounding, paraphrasing, normalization, inference, or stitching of price claims.
 
 READER-VALUE REVIEW:
 The article should help a SaaS buyer, founder, or operator understand a specific pricing decision.
@@ -446,7 +481,7 @@ Return ONLY JSON with this exact shape:
 "title_issue":"empty if acceptable, otherwise specific issue",
 "excerpt_issue":"empty if acceptable, otherwise specific issue",
 "claim_evidence":[{{"claim":"short factual claim","classification":"fact|analysis|guidance|unsupported","source_urls":["exact URL from supplied sources"]}}],
-"source_quality":[{{"url":"exact supplied source URL","classification":"primary|official|expert_secondary|weak","reason":"brief reason based on publisher, author, evidence and methodology"}}]}}
+"source_quality":[{{"url":"exact supplied source URL","classification":"primary|official|specialist_research|expert_secondary|weak","reason":"brief reason based on publisher, author, evidence and methodology"}}]}}
 Review every supplied source carefully. Use these exact classifications:
 - primary: original survey, dataset, experiment, financial filing, or research from the entity responsible for the data.
 - official: official product/pricing documentation, release notes, policy pages, or regulatory documents.
@@ -470,44 +505,56 @@ FETCHED SOURCES:
 
     allowed_source_urls = {source["url"] for source in verified}
 
-    def audit_is_clean(result):
+    def audit_failure_reasons(result):
+        reasons = []
         if result.get("pass") is not True:
-            return False
+            reasons.append("editorial reviewer returned pass=false")
         for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
-            if result.get(key):
-                return False
-        if result.get("title_issue") or result.get("excerpt_issue"):
-            return False
+            values = result.get(key, [])
+            if values:
+                reasons.append(f"{key}: {len(values)} finding(s)")
+        if result.get("title_issue"):
+            reasons.append("title issue: " + str(result["title_issue"]))
+        if result.get("excerpt_issue"):
+            reasons.append("excerpt issue: " + str(result["excerpt_issue"]))
         source_reviews = result.get("source_quality", [])
         if not source_reviews:
-            return False
+            reasons.append("source-quality review is missing")
         strong_source_urls = set()
         reviewed_urls = set()
         for review in source_reviews:
             if not isinstance(review, dict) or review.get("url") not in allowed_source_urls:
-                return False
+                reasons.append("source-quality review contains a missing, malformed, or unknown source URL")
+                continue
             reviewed_urls.add(review["url"])
-            if review.get("classification") in ("primary", "official", "specialist_research", "expert_secondary"):
+            classification = review.get("classification")
+            if classification in ("primary", "official", "specialist_research", "expert_secondary"):
                 strong_source_urls.add(review["url"])
-            elif review.get("classification") != "weak":
-                return False
-        if reviewed_urls != allowed_source_urls or not strong_source_urls:
-            return False
+            elif classification != "weak":
+                reasons.append("source-quality review contains an invalid classification")
+        if reviewed_urls != allowed_source_urls:
+            reasons.append("source-quality review does not cover every fetched source exactly")
+        if not strong_source_urls:
+            reasons.append("no fetched source was classified as strong")
         claims = result.get("claim_evidence", [])
         if not claims:
-            return False
+            reasons.append("claim-to-source evidence map is missing")
         for claim in claims:
             if not isinstance(claim, dict):
-                return False
+                reasons.append("claim-to-source evidence contains a malformed record")
+                continue
             classification = claim.get("classification")
             urls = claim.get("source_urls", [])
             if classification == "unsupported":
-                return False
-            if classification == "fact" and (not urls or not any(url in strong_source_urls for url in urls)):
-                return False
-            if classification not in ("fact", "analysis", "guidance"):
-                return False
-        return True
+                reasons.append("at least one material claim is classified unsupported")
+            elif classification == "fact" and (not urls or not any(url in strong_source_urls for url in urls)):
+                reasons.append("at least one factual claim lacks a matching strong-source URL")
+            elif classification not in ("fact", "analysis", "guidance"):
+                reasons.append("claim-to-source evidence contains an invalid classification")
+        return reasons
+
+    def audit_is_clean(result):
+        return not audit_failure_reasons(result)
 
     audit = run_editorial_audit(body, article.get("title", ""), article.get("excerpt", ""))
     if not audit_is_clean(audit):
@@ -515,8 +562,8 @@ FETCHED SOURCES:
 Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
 actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
-statistic, customer experience, or source. Preserve exact verified price-bearing sentences and
-exact verified quotations word-for-word, unchanged. If they cannot remain unchanged, remove them.
+statistic, customer experience, or source. Preserve exact verified price-bearing sentences word-for-word, unchanged. Remove all direct
+quotations and replace them only with natural prose whose factual content is supported by fetched sources.
 Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
 limitations, and practical buyer/operator questions or next steps. Make the article more useful,
 not longer for its own sake. Use plain English, descriptive H2 headings, short paragraphs,
@@ -557,25 +604,39 @@ FETCHED SOURCES:
         for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
             if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
                 raise RuntimeError("Editorial repair introduced or changed an unverified price sentence")
-        for quote in extract_quoted_passages(body):
-            if not source_contains_exact(quote, verified):
-                raise RuntimeError("Editorial repair introduced or changed an unverified quotation")
+        body = repair_quotes_with_supported_prose(body, verified)
+        plain_body = comparable_text(body)
+        if extract_quoted_passages(body):
+            raise RuntimeError("Editorial repair left direct quotations in the article")
         allowed_after_repair = [
-            sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
+            sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
             if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
-        ] + extract_quoted_passages(body)
+        ]
         check_verbatim_overlap(body, verified, allowed_after_repair)
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
         if not audit_is_clean(audit):
+            reasons = audit_failure_reasons(audit)
             print("Editorial/evidence review findings after repair: " + json.dumps(audit, ensure_ascii=False)[:6000])
-            problems = []
-            for key in ("unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"):
-                problems.extend(str(item) for item in audit.get(key, [])[:3])
-            if audit.get("title_issue"):
-                problems.append("Title: " + str(audit["title_issue"]))
-            if audit.get("excerpt_issue"):
-                problems.append("Excerpt: " + str(audit["excerpt_issue"]))
-            raise RuntimeError("Editorial/evidence review failed after one repair: " + "; ".join(problems[:8]))
+            raise RuntimeError("Editorial/evidence review failed after one repair: " + "; ".join(reasons[:8]))
+
+    excerpt = str(article.get("excerpt", "")).strip()
+    if len(excerpt) < 40 or len(excerpt) > 220:
+        excerpt_prompt = f"""
+Write one clear, accurate article excerpt between 40 and 220 characters.
+Summarize ONLY information already stated in the article below. Do not add facts,
+numbers, prices, dates, product features, or conclusions that the article does not establish.
+Use plain English, no quotation marks, and no explanation of removed quotations.
+Return ONLY JSON with one key: excerpt.
+ARTICLE TITLE:
+{article.get("title", "")}
+ARTICLE:
+{body}
+"""
+        excerpt_result, _ = gemini(excerpt_prompt)
+        excerpt = str(excerpt_result.get("excerpt", "")).strip()
+        if len(excerpt) < 40 or len(excerpt) > 220:
+            raise RuntimeError("Excerpt repair failed: summary must be 40–220 characters and accurately reflect the article")
+        article["excerpt"] = excerpt
 
     # Final deterministic checks for reader-facing metadata and article structure.
     if len(article.get("excerpt", "").strip()) < 40 or len(article.get("excerpt", "").strip()) > 220:

@@ -49,8 +49,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check Python syntax
-        run: python -m py_compile article_bot.py
+      - name: Check Python syntax and quote-repair regressions
+        run: |
+          python -m py_compile article_bot.py
+          python -m unittest discover -s tests -v
 
   create-articles:
     if: github.event_name == 'workflow_dispatch'
