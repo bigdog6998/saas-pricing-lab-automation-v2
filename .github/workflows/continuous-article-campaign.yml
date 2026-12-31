@@ -20,12 +20,10 @@ concurrency:
 jobs:
   create-drafts:
     runs-on: ubuntu-latest
-    timeout-minutes: 130
+    timeout-minutes: 120
     environment: wordpress-staging
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
