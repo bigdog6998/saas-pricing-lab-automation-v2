@@ -743,7 +743,38 @@ FETCHED SOURCES:
         repaired_title = str(repaired.get("title", article.get("title", ""))).strip()
         repaired_excerpt = str(repaired.get("excerpt", article.get("excerpt", ""))).strip()
         if not repaired_body or word_count(repaired_body) < MIN_WORDS:
-            raise RuntimeError("Editorial repair did not produce a complete article of at least 300 words")
+            # A repair model may return a shortened draft even when the original article
+            # already met the minimum. Give it two focused chances to restore useful depth
+            # before failing; never pad with unsupported facts or lower the word minimum.
+            short_body = repaired_body or body
+            for completion_attempt in range(2):
+                completion_prompt = f"""
+Complete and improve this SaaS pricing article so it contains at least 300 words
+(aim for 400–550). The current draft is incomplete or too short. Keep the same topic,
+title direction, and factual scope. Restore useful explanation of the reader's decision,
+trade-offs, limitations, and practical checks using only the fetched sources or clearly
+identified neutral analysis. Do not add unsupported facts, statistics, prices, dates,
+features, customer outcomes, or quotations. Preserve exact verified price-bearing sentences
+and direct quotations unchanged, or omit them. Use at least three descriptive H2 headings,
+short paragraphs, and a practical list of 3–5 checks/actions. Do not pad or repeat.
+Return ONLY JSON with one key: html.
+CURRENT DRAFT:
+{short_body}
+FETCHED SOURCES:
+{json.dumps([{"url":s["url"],"text":s["text"][:9000]} for s in verified], ensure_ascii=False)}
+"""
+                completed, _ = gemini(completion_prompt)
+                candidate_body = clean_html(completed.get("html", ""))
+                if candidate_body and word_count(candidate_body) >= MIN_WORDS:
+                    repaired_body = candidate_body
+                    break
+                if candidate_body:
+                    short_body = candidate_body
+        if not repaired_body or word_count(repaired_body) < MIN_WORDS:
+            raise RuntimeError(
+                f"Editorial repair returned {word_count(repaired_body)} words after two completion attempts; "
+                f"minimum is {MIN_WORDS}"
+            )
         if not repaired_title or not repaired_excerpt:
             raise RuntimeError("Editorial repair returned a missing title or excerpt")
         body = re.sub(r"(?i)\b([a-z][a-z’'-]*)\s+\1\b", r"\1", repaired_body)
