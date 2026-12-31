@@ -365,7 +365,7 @@ FETCHED SOURCES:
     # Rewrite independently when non-price/non-quote wording overlaps a source.
     for rewrite_attempt in range(3):
         overlap, _ = verbatim_overlap(body, verified, allowed_exact)
-        if overlap <= 0.20:
+        if overlap <= 0.25:
             break
         rewrite_prompt = f"""
 Rewrite this article independently in fresh, natural language. Do not copy source sentences,
@@ -533,7 +533,7 @@ FETCHED SOURCES:
         repaired_title = str(repaired.get("title", article.get("title", ""))).strip()
         repaired_excerpt = str(repaired.get("excerpt", article.get("excerpt", ""))).strip()
         if not repaired_body or word_count(repaired_body) < MIN_WORDS:
-            raise RuntimeError("Editorial repair did not produce a complete article of at least 1,200 words")
+            raise RuntimeError("Editorial repair did not produce a complete article of at least 800 words")
         if not repaired_title or not repaired_excerpt:
             raise RuntimeError("Editorial repair returned a missing title or excerpt")
         body = repaired_body
