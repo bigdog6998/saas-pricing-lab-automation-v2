@@ -381,8 +381,8 @@ Return ONLY JSON with this exact shape:
 "style_issues":["specific readability or structure issue"],
 "title_issue":"empty if acceptable, otherwise specific issue",
 "excerpt_issue":"empty if acceptable, otherwise specific issue",
-"claim_evidence":[{{"claim":"short factual claim","classification":"fact|analysis|guidance|unsupported","source_urls":["exact URL from supplied sources"]}}],
-"source_quality":[{{"url":"exact supplied source URL","classification":"primary|official|expert_secondary|weak","reason":"brief reason based on publisher, author, evidence and methodology"}}]}}
+"claim_evidence":[{{"claim":"exact complete article sentence containing the material factual claim","classification":"fact|analysis|guidance|unsupported","source_urls":["exact URL from supplied sources"],"evidence_excerpt":"exact continuous passage copied from that source that directly supports this sentence"}}],
+"source_quality":[{{"url":"exact supplied source URL","classification":"primary|official|specialist_research|expert_secondary|weak","reason":"brief reason based on publisher, author, evidence and methodology"}}]}}
 Review every supplied source carefully. Use these exact classifications:
 - primary: original survey, dataset, experiment, financial filing, or research from the entity responsible for the data.
 - official: official product/pricing documentation, release notes, policy pages, or regulatory documents.
@@ -391,7 +391,7 @@ Review every supplied source carefully. Use these exact classifications:
 - weak: generic marketing-agency or web-development-agency blogs, generic SEO listicles, affiliate content, anonymous pages, unsupported promotional claims, thin rewrites, or sources that make claims without evidence.
 
 Do not classify a source as expert_secondary merely because it is long, polished, or discusses SaaS. A company blog can qualify only when its author and subject expertise are relevant and its claims are supported. Do not use a fixed domain allowlist. Create one source_quality record for every fetched source and explain the classification briefly.
-Create one claim_evidence record for every material factual claim. A fact requires at least one directly supporting supplied source URL. Analysis must be clearly framed as analysis in the article. Guidance may be unsourced only when it is clearly presented as general advice, not as a factual claim. Classify unsupported factual statements as unsupported and list them in unsupported_claims.
+Create one claim_evidence record for EVERY material factual claim in the article, sentence by sentence; do not provide only examples or a sample. The claim field must reproduce the complete article sentence exactly. Do not omit broad trend, market-position, comparison, prevalence, growth, retention, causal, or performance claims. Every fact must name at least one directly supporting supplied source URL AND include an evidence_excerpt copied as one exact continuous passage from that source. The excerpt must directly support the complete claim, not merely mention the topic. Analysis must be clearly framed as analysis in the article and must not smuggle in factual premises. Guidance may be unsourced only when clearly presented as general advice and not as a factual claim. Classify unsupported factual statements as unsupported and list them in unsupported_claims. Do not use weak sources to support facts. Numerical, percentage, market-size, growth, prevalence, or forecast claims require primary, official, or specialist_research evidence; expert_secondary alone is not sufficient.
 ARTICLE TITLE:
 {current_title}
 EXCERPT:
@@ -432,16 +432,46 @@ FETCHED SOURCES:
         claims = result.get("claim_evidence", [])
         if not claims:
             return False
+        article_text = comparable_text(body)
+        reviewed_claim_sentences = set()
+        source_by_url = {source["url"]: comparable_text(source["text"]) for source in verified}
+        source_class = {
+            review["url"]: review.get("classification")
+            for review in source_reviews if isinstance(review, dict) and review.get("url") in allowed_source_urls
+        }
+        numerical_claim = re.compile(r"(?:\\b\\d+(?:[,.]\\d+)?\\s?%|[$€£¥]\\s?\\d|\\b(?:million|billion|trillion)\\b|\\b(?:grew|growth|increased|decreased|forecast|projected|share|percentage|majority|most|average)\\b)", re.I)
         for claim in claims:
             if not isinstance(claim, dict):
                 return False
             classification = claim.get("classification")
+            claim_text = comparable_text(str(claim.get("claim", "")))
             urls = claim.get("source_urls", [])
+            excerpt = comparable_text(str(claim.get("evidence_excerpt", "")))
+            if not claim_text or claim_text not in article_text or claim_text in reviewed_claim_sentences:
+                return False
+            reviewed_claim_sentences.add(claim_text)
             if classification == "unsupported":
                 return False
-            if classification == "fact" and (not urls or not any(url in strong_source_urls for url in urls)):
-                return False
-            if classification not in ("fact", "analysis", "guidance"):
+            if classification == "fact":
+                if not urls or not excerpt:
+                    return False
+                valid_support = False
+                for url in urls:
+                    if url not in strong_source_urls or url not in source_by_url:
+                        continue
+                    if excerpt not in source_by_url[url]:
+                        continue
+                    if source_class.get(url) == "weak":
+                        continue
+                    if numerical_claim.search(claim_text) and source_class.get(url) not in ("primary", "official", "specialist_research"):
+                        continue
+                    valid_support = True
+                if not valid_support:
+                    return False
+            elif classification in ("analysis", "guidance"):
+                if urls and not any(url in allowed_source_urls for url in urls):
+                    return False
+            else:
                 return False
         return True
 
