@@ -267,7 +267,7 @@ FETCHED SOURCES:
         if not source_contains_exact(quote, verified):
             raise RuntimeError("Direct quote or blockquote is not copied word-for-word from one fetched source; remove it or correct it exactly")
     allowed_exact = [
-        sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
+        sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
         if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
     ] + quote_passages
     # Rewrite independently when non-price/non-quote wording overlaps a source.
@@ -294,7 +294,7 @@ VERIFIED SOURCES FOR FACTUAL SUPPORT:
             body = rewritten_body
             plain_body = comparable_text(body)
             allowed_exact = [
-                sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
+                sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
                 if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
             ] + extract_quoted_passages(body)
     check_verbatim_overlap(body, verified, allowed_exact)
