@@ -601,7 +601,7 @@ VERIFIED SOURCES FOR FACTUAL SUPPORT:
                 rewritten_plain = comparable_text(rewritten_body)
                 rewritten_prices_ok = all(
                     not price_pattern.search(sentence) or source_contains_exact(sentence, verified)
-                    for sentence in re.split(r"(?<=[.!?])\\s+", rewritten_plain)
+                    for sentence in re.split(r"(?<=[.!?])\s+", rewritten_plain)
                 )
                 rewritten_quotes_ok = all(
                     source_contains_exact(quote, verified)
