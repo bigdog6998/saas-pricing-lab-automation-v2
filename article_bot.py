@@ -619,6 +619,25 @@ FETCHED SOURCES:
             print("Editorial/evidence review findings after repair: " + json.dumps(audit, ensure_ascii=False)[:6000])
             raise RuntimeError("Editorial/evidence review failed after one repair: " + "; ".join(reasons[:8]))
 
+    excerpt = str(article.get("excerpt", "")).strip()
+    if len(excerpt) < 40 or len(excerpt) > 220:
+        excerpt_prompt = f"""
+Write one clear, accurate article excerpt between 40 and 220 characters.
+Summarize ONLY information already stated in the article below. Do not add facts,
+numbers, prices, dates, product features, or conclusions that the article does not establish.
+Use plain English, no quotation marks, and no explanation of removed quotations.
+Return ONLY JSON with one key: excerpt.
+ARTICLE TITLE:
+{article.get("title", "")}
+ARTICLE:
+{body}
+"""
+        excerpt_result, _ = gemini(excerpt_prompt)
+        excerpt = str(excerpt_result.get("excerpt", "")).strip()
+        if len(excerpt) < 40 or len(excerpt) > 220:
+            raise RuntimeError("Excerpt repair failed: summary must be 40–220 characters and accurately reflect the article")
+        article["excerpt"] = excerpt
+
     # Final deterministic checks for reader-facing metadata and article structure.
     if len(article.get("excerpt", "").strip()) < 40 or len(article.get("excerpt", "").strip()) > 220:
         raise RuntimeError("Article excerpt must be a clear, accurate 40–220 character summary")
