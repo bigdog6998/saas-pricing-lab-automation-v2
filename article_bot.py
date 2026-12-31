@@ -143,6 +143,29 @@ def source_contains_exact(phrase, sources):
     return bool(target) and any(target in comparable_text(source["text"]) for source in sources)
 
 
+def check_verbatim_overlap(body, sources, threshold=0.20, ngram_size=10):
+    """Reject substantial copied wording from any single source; no external AI detector."""
+    article_words = re.findall(r"[a-z0-9]+(?:['’-][a-z0-9]+)?", comparable_text(body).lower())
+    if len(article_words) < ngram_size:
+        raise RuntimeError("Article is too short for the originality check")
+    for source in sources:
+        source_words = re.findall(r"[a-z0-9]+(?:['’-][a-z0-9]+)?", comparable_text(source["text"]).lower())
+        source_ngrams = {
+            tuple(source_words[i:i + ngram_size])
+            for i in range(max(0, len(source_words) - ngram_size + 1))
+        }
+        matched_positions = set()
+        for i in range(max(0, len(article_words) - ngram_size + 1)):
+            if tuple(article_words[i:i + ngram_size]) in source_ngrams:
+                matched_positions.update(range(i, i + ngram_size))
+        overlap = len(matched_positions) / len(article_words)
+        if overlap > threshold:
+            raise RuntimeError(
+                f"Originality check failed: {overlap:.0%} of article wording overlaps "
+                f"one source in exact {ngram_size}-word sequences; rewrite independently"
+            )
+
+
 def extract_quoted_passages(value):
     passages = []
     # HTML blockquotes are treated as quotations even without quote marks.
@@ -215,6 +238,8 @@ FETCHED SOURCES:
         body = expanded_body
     if word_count(body) < MIN_WORDS:
         raise RuntimeError(f"Article is too short after three source-based expansion attempts ({word_count(body)} words; minimum {MIN_WORDS})")
+    # Reject substantial verbatim overlap before the factual evidence audit.
+    check_verbatim_overlap(body, verified)
     # Every price-bearing sentence and every explicit quotation must occur verbatim
     # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
     plain_body = comparable_text(body)
