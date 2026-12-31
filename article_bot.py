@@ -238,7 +238,7 @@ FETCHED SOURCES:
             continue
         body = expanded_body
     if word_count(body) < MIN_WORDS:
-        raise RuntimeError(f"Article is too short after three source-based expansion attempts ({word_count(body)} words; minimum {MIN_WORDS})")
+        raise RuntimeError(f"Article is too short after five source-based expansion attempts ({word_count(body)} words; minimum {MIN_WORDS})")
     # Reject substantial verbatim overlap before the factual evidence audit.
     check_verbatim_overlap(body, verified)
     # Every price-bearing sentence and every explicit quotation must occur verbatim
