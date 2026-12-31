@@ -882,11 +882,11 @@ FETCHED SOURCES:
                 source_url = str(item.get("source_url", ""))
                 excerpt = comparable_text(str(item.get("exact_excerpt", "")))
                 source = next((s for s in verified if s["url"] == source_url), None)
-                if not source or len(re.findall(r"\\b[\\w’'-]+\\b", excerpt)) < 8 or excerpt not in comparable_text(source["text"]):
+                if not source or len(re.findall(r"\b[\\w’'-]+\\b", excerpt)) < 8 or excerpt not in comparable_text(source["text"]):
                     raise RuntimeError("Targeted editorial repair cited an excerpt that is not exact fetched-source evidence")
                 if not source_contains_exact(new_sentence, [source]):
                     raise RuntimeError("Targeted editorial repair's factual sentence is not directly supported by its cited source")
-            elif re.search(r"\\b(?:is|are|was|were|do|does|did|has|have|will|always|never|most|many|often|typically|usually)\\b", new_sentence, re.I):
+            elif re.search(r"\b(?:is|are|was|were|do|does|did|has|have|will|always|never|most|many|often|typically|usually)\\b", new_sentence, re.I):
                 # Advice phrased as an imperative or conditional is fine; broad factual
                 # generalizations without evidence are not.
                 if not re.match(r"(?i)^(?:ask|check|compare|consider|confirm|review|identify|calculate|document|decide|look|make sure|before|when|if|to)\\b", new_sentence):
