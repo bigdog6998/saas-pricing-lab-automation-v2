@@ -508,7 +508,14 @@ Address the reader-value gaps by adding concrete, source-supported implications,
 limitations, and practical buyer/operator questions or next steps. Make the article more useful,
 not longer for its own sake. Use plain English, descriptive H2 headings, short paragraphs,
 a measured title, and a concise accurate excerpt. No generic filler or exaggerated claims.
-Keep at least 300 words. Keep the same topic and source URLs.
+SOURCE-QUALITY HANDOFF: Treat the source_quality classifications in the editorial findings as binding.
+A material factual claim may be classified as fact only when directly supported by a source classified
+primary, official, specialist_research, or expert_secondary. Never use a source classified weak as
+the evidence for a fact claim. If a claim is supported only by weak sources, remove it or replace it
+only with a different factual statement directly supported by one of the strong fetched sources.
+Do not invent or infer a replacement. Ensure each fact claim's source_urls points to a strong source
+that directly supports that exact claim. If no strong source supports it, do not leave it as a fact.
+Keep at least 300 words and no more than 2500 words. Keep the same topic and source URLs.
 Return ONLY JSON with keys title, excerpt, html.
 EDITORIAL FINDINGS:
 {json.dumps(audit, ensure_ascii=False)}
