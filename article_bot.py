@@ -936,6 +936,39 @@ FETCHED SOURCES FOR FACTUAL CHECKING ONLY:
         # Rebuild the required sentence inventory from the final repaired body.
         expected_audit_sentences = set(article_audit_sentences(body))
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
+        # If the editorial reviewer passes but deterministic evidence checks reject its
+        # evidence map, request one targeted evidence-map correction. Do not rewrite or
+        # weaken the article, source standards, or sentence inventory.
+        if audit.get("pass") is True and not any(audit.get(key) for key in (
+            "unsupported_claims", "overstatements", "reader_value_gaps", "style_issues"
+        )) and not audit.get("title_issue") and not audit.get("excerpt_issue"):
+            evidence_issues = audit_validation_issues(audit)
+            if evidence_issues:
+                evidence_repair_prompt = f"""
+Correct ONLY this evidence-review JSON. The article itself must remain unchanged.
+The deterministic validator rejected the current evidence map for the exact reasons below.
+For every claim, copy the complete article sentence exactly and use only URLs copied exactly
+from the supplied fetched-source list. For each factual claim, provide at least one contiguous,
+word-for-word excerpt of 8 or more words that is actually present in that source's fetched text
+and directly supports the complete claim. Do not invent or paraphrase excerpts. If no supplied
+source directly supports a factual claim, classify it as unsupported and list the reason in
+unsupported_claims. Keep analysis/guidance only when it is genuinely interpretation or advice,
+not a factual assertion. Provide exactly one source_quality record for every supplied fetched
+source URL, with no duplicates, and use only the allowed classifications. Numerical claims
+require primary, official, or specialist_research support. Do not change article text or relax
+any rule. Return the complete audit JSON using the exact schema in the previous audit.
+VALIDATOR REJECTIONS:
+{json.dumps(evidence_issues, ensure_ascii=False)}
+CURRENT AUDIT JSON:
+{json.dumps(audit, ensure_ascii=False)}
+EXACT ARTICLE SENTENCE INVENTORY:
+{json.dumps(article_audit_sentences(body), ensure_ascii=False)}
+FETCHED SOURCES (URL and text are authoritative):
+{json.dumps([{"url": source["url"], "title": source["title"], "text": source["text"][:18000]} for source in verified], ensure_ascii=False)}
+"""
+                corrected_audit, _ = gemini(evidence_repair_prompt)
+                if isinstance(corrected_audit, dict):
+                    audit = corrected_audit
         if not audit_is_clean(audit):
             claims = audit.get("claim_evidence", []) if isinstance(audit, dict) else []
             covered = {
