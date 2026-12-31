@@ -445,40 +445,43 @@ FETCHED SOURCES:
     # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
     plain_body = comparable_text(body)
     price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
-    # Repair paraphrased or unsupported prices instead of letting them through.
-    # If exact wording cannot be verified, remove the price claim rather than guess.
+    # Repair only invalid price-bearing sentences; preserve all other article text.
+    original_price_repair_word_count = word_count(body)
     for price_repair_attempt in range(2):
         invalid_price_sentences = [
-            sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
+            sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
             if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
         ]
         if not invalid_price_sentences:
             break
         repair_prompt = f"""
-Revise this article to remove every unverified or paraphrased price claim.
-A price-bearing sentence may remain ONLY if the complete sentence is copied word-for-word
-from one individual fetched source. Do not normalize, paraphrase, round, infer, convert,
-or combine any price information. If an exact sentence cannot be verified, delete it.
-Do not replace it with another price, amount, range, or billing claim. Replace deleted
-material only with useful non-price explanation supported by the sources or neutral analysis.
-Keep the article clear and at least 300 words. Preserve all other supported information.
+Make the smallest possible edit to this article.
+ONLY correct these invalid price-bearing sentences:
+{json.dumps(invalid_price_sentences, ensure_ascii=False)}
+Delete each unverified price statement or replace it with neutral, useful explanation
+that contains no price, amount, range, billing term, or unsupported factual claim.
+Do not edit any other sentence, paragraph, heading, verified quote, or verified price
+sentence. Preserve all existing wording and HTML structure outside the exact offending
+sentences. Do not rewrite, polish, shorten, or reorganize the article.
+The result MUST contain at least {original_price_repair_word_count} words and at least
+{MIN_WORDS} words. If that cannot be achieved safely, return the original article unchanged.
 Return ONLY JSON with one key: html.
 ARTICLE:
 {body}
 FETCHED SOURCES:
-{json.dumps([{"url": s["url"], "text": s["text"][:7000]} for s in verified], ensure_ascii=False)}
+{json.dumps([{"url": source["url"], "text": source["text"][:7000]} for source in verified], ensure_ascii=False)}
 """
         repaired, _ = gemini(repair_prompt)
         repaired_body = clean_html(repaired.get("html", ""))
-        if repaired_body and word_count(repaired_body) >= MIN_WORDS:
-            body = repaired_body
-            plain_body = comparable_text(body)
-    invalid_price_sentences = [
-        sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
-        if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
-    ]
-    if invalid_price_sentences:
-        raise RuntimeError("Price claim is not copied word-for-word from one fetched source after two repair attempts; unsafe price wording was rejected")
+        if repaired_body and word_count(repaired_body) >= original_price_repair_word_count:
+            repaired_plain = comparable_text(repaired_body)
+            remaining_invalid_prices = [
+                sentence for sentence in re.split(r"(?<=[.!?])\\s+", repaired_plain)
+                if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
+            ]
+            if not remaining_invalid_prices:
+                body = repaired_body
+                plain_body = repaired_plain
     quote_passages = extract_quoted_passages(body)
     original_word_count = word_count(body)
     for quote_repair_attempt in range(2):
