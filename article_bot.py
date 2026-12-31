@@ -790,11 +790,16 @@ def main():
         with open("article-test/article.html", "w", encoding="utf-8") as handle:
             handle.write(article["html"])
         image_bytes = article.pop("_image_bytes", b"")
+        image = article.get("image")
         with open("article-test/article.json", "w", encoding="utf-8") as handle:
             json.dump(article, handle, ensure_ascii=False, indent=2)
-        with open("article-test/featured-image." + article["image"]["filename"].rsplit(".", 1)[-1], "wb") as handle:
-            handle.write(image_bytes)
-        print(f"Writing-only test passed: {word_count(article['html'])} words; {len(article.get('sources', []))} verified sources; SEO image saved.")
+        if image and image_bytes:
+            with open("article-test/featured-image." + image["filename"].rsplit(".", 1)[-1], "wb") as handle:
+                handle.write(image_bytes)
+            image_status = "SEO image saved"
+        else:
+            image_status = "no image available; article retained without one"
+        print(f"Writing-only test passed: {word_count(article['html'])} words; {len(article.get('sources', []))} verified sources; {image_status}.")
         print("Saved article-test/article.html and article-test/article.json. WordPress was not contacted.")
         return
     if not os.getenv("WP_USER") or not os.getenv("WP_APP_PASSWORD"):
