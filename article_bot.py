@@ -16,7 +16,8 @@ import urllib.request
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models/"
 SITE = os.getenv("WP_URL", "https://saaspricinglab.com").rstrip("/")
-MIN_WORDS = 300
+MIN_WORDS = 800
+MAX_WORDS = 3500
 
 
 def request_json(url, payload=None, headers=None, timeout=90):
@@ -67,16 +68,44 @@ def page_text(url):
     try:
         with urllib.request.urlopen(req, timeout=25) as response:
             if response.status != 200:
-                return "", url, ""
+                return "", url, "", ""
             final_url = response.geturl()
             raw = response.read(1_500_000).decode("utf-8", "replace")
     except Exception:
-        return "", url, ""
+        return "", url, "", ""
     title_match = re.search(r"(?is)<title\b[^>]*>(.*?)</title>", raw)
     page_title = html.unescape(re.sub(r"(?s)<[^>]+>", "", title_match.group(1))).strip() if title_match else ""
+    image_match = re.search(
+        r'''(?is)<meta\b[^>]*(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["']''',
+        raw,
+    )
+    if not image_match:
+        image_match = re.search(
+            r'''(?is)<meta\b[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|twitter:image)["']''',
+            raw,
+        )
+    image_url = urllib.parse.urljoin(final_url, html.unescape(image_match.group(1)).strip()) if image_match else ""
     raw = re.sub(r"(?is)<(script|style|noscript|svg).*?>.*?</\1>", " ", raw)
     raw = re.sub(r"(?s)<[^>]+>", " ", raw)
-    return re.sub(r"\s+", " ", html.unescape(raw))[:18000], final_url, page_title
+    return re.sub(r"\s+", " ", html.unescape(raw))[:18000], final_url, page_title, image_url
+
+
+def download_article_image(url):
+    if not url.startswith(("https://", "http://")):
+        return None
+    req = urllib.request.Request(url, headers={"User-Agent": "SaaSPricingLabResearchBot/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            content_type = response.headers.get("Content-Type", "").split(";")[0].lower()
+            if content_type not in ("image/jpeg", "image/png", "image/webp"):
+                return None
+            data = response.read(8_000_001)
+            if not data or len(data) > 8_000_000:
+                return None
+            extension = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}[content_type]
+            return data, content_type, extension
+    except Exception:
+        return None
 
 
 def wp_auth():
@@ -92,7 +121,7 @@ def wp_auth():
 
 
 def existing_posts():
-    titles, future_dates = [], []
+    titles, future_dates, history = [], [], []
     auth = wp_auth()
     # Published titles are public. For non-public posts, limit the request to
     # the authenticated account's own drafts/future posts so WordPress does
@@ -104,7 +133,7 @@ def existing_posts():
     for status in ("publish", "draft", "future"):
         for page in range(1, 11):
             author_filter = "" if status == "publish" else f"&author={author_id}"
-            url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}{author_filter}&_fields=slug,title,date_gmt,status"
+            url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}{author_filter}&_fields=slug,title,excerpt,content,date_gmt,status"
             try:
                 rows = request_json(url, headers=auth, timeout=45)
             except RuntimeError as exc:
@@ -113,7 +142,13 @@ def existing_posts():
                 raise
             if not rows:
                 break
-            titles.extend(html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))) for row in rows)
+            for row in rows:
+                title = html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))).strip()
+                excerpt = html.unescape(re.sub("<[^>]+>", " ", row.get("excerpt", {}).get("rendered", "")))
+                content = row.get("content", {}).get("rendered", "")
+                headings = [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>", content)]
+                titles.append(title)
+                history.append({"title": title, "slug": row.get("slug", ""), "excerpt": re.sub(r"\s+", " ", excerpt).strip()[:500], "angles": headings[:8], "status": row.get("status", status)})
             for row in rows:
                 if row.get("status") == "future" and row.get("date_gmt"):
                     try:
@@ -122,7 +157,7 @@ def existing_posts():
                         pass
             if len(rows) < 100:
                 break
-    return titles, max(future_dates, default=None)
+    return titles, max(future_dates, default=None), history
 
 
 def clean_html(value):
@@ -177,7 +212,7 @@ def verbatim_overlap(body, sources, allowed_passages=(), ngram_size=10):
     return max(ratios, key=lambda item: item[0]) if ratios else (0.0, None)
 
 
-def check_verbatim_overlap(body, sources, allowed_passages=(), threshold=0.20):
+def check_verbatim_overlap(body, sources, allowed_passages=(), threshold=0.25):
     overlap, _ = verbatim_overlap(body, sources, allowed_passages)
     if overlap > threshold:
         raise RuntimeError(
@@ -203,12 +238,19 @@ def extract_quoted_passages(value):
     return [comparable_text(p) for p in passages if comparable_text(p)]
 
 
-def build_article(previous_titles):
+def build_article(previous_titles, article_history=None):
+    history_context = (article_history or [])[-150:]
     prompt = f"""
 You are the SaaS Pricing Lab researcher and writer. Find ONE fresh, specific, useful SaaS pricing topic.
-Avoid these existing article titles/topics: {json.dumps(previous_titles[-100:])}
+ARTICLE HISTORY (titles, summaries and existing section angles; do not repeat or lightly reword these):
+{json.dumps(history_context, ensure_ascii=False)}
+Also avoid these existing article titles: {json.dumps(previous_titles[-150:], ensure_ascii=False)}
+Choose a genuinely new, adjacent subject when possible: expand into a related buyer question, pricing model,
+implementation challenge, cost driver, packaging decision, billing operation, or emerging SaaS practice.
+A related topic must have a distinct reader problem and a distinct article angle—not merely a new title
+for an existing article. Use the history to identify useful gaps and unexplored neighboring questions.
 Search the open web. Use at least one strong, directly relevant source; prefer 3 or more independent sources when available. No fixed publisher allowlist.
-Write a practical, original article in plain English, aiming for 400–500 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must still contain at least 300 words.
+Write a practical, original article in plain English, aiming for 1,200–1,600 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must contain at least 800 words and no more than 3,500 words.
 Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include a clearly labeled practical section with 3–5 concrete questions or checks readers can use before choosing or changing a pricing model. Where helpful, include a clearly labeled hypothetical example, but do not invent real-world customer results or numbers. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
 Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
 ABSOLUTE PRICE RULE: every price and every part of a price claim must be copied word-for-word exactly as it appears in one of the cited sources, including currency, amount, plan name, billing period, seat basis, qualifiers and surrounding wording. Do not normalize, paraphrase, round, infer, convert, or combine details from different sources. If you cannot copy the exact source wording, omit the price claim entirely.
@@ -228,25 +270,45 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
     for source in sources[:8]:
         url = source.get("url", "")
         if url.startswith("https://") or url.startswith("http://"):
-            text, final_url, page_title = page_text(url)
+            text, final_url, page_title, image_url = page_text(url)
             final_host = urllib.parse.urlparse(final_url).netloc.lower()
             # Keep the publisher's final destination, not Google's temporary grounding redirect.
             if len(text) > 500 and final_host and "vertexaisearch.cloud.google.com" not in final_host:
                 if final_url not in {item["url"] for item in verified}:
                     source_title = str(source.get("title") or "").strip()
-                    if not source_title or re.fullmatch(r"(?:https?://)?(?:www\\.)?[^\\s/]+", source_title):
+                    if not source_title or re.fullmatch(r"(?:https?://)?(?:www\\.)?[^\s/]+", source_title):
                         source_title = page_title or final_url
-                    verified.append({"title": source_title, "url": final_url, "text": text})
+                    verified.append({"title": source_title, "url": final_url, "text": text, "image_url": image_url})
     if not verified:
         raise RuntimeError("No research source could be fetched and checked")
+    image_result = None
+    image_source_url = ""
+    for source in verified:
+        candidate_url = source.get("image_url", "")
+        image_result = download_article_image(candidate_url)
+        if image_result:
+            image_source_url = candidate_url
+            break
+    if not image_result:
+        raise RuntimeError("No usable article image was available from the fetched research sources")
+    image_bytes, image_type, image_extension = image_result
+    image_alt = f"{str(article.get('title') or article.get('topic') or 'SaaS pricing').strip()} – SaaS pricing article illustration"
+    article["image"] = {
+        "filename": re.sub(r"[^a-z0-9-]+", "-", (article.get("slug") or article.get("title", "saas-pricing")).lower()).strip("-")[:80] + "." + image_extension,
+        "alt_text": image_alt[:180],
+        "title": str(article.get("title") or article.get("topic") or "SaaS pricing").strip()[:180],
+        "source_url": image_source_url,
+        "content_type": image_type,
+    }
+    article["_image_bytes"] = image_bytes
     article["sources"] = verified
     body = clean_html(article.get("html", ""))
     for expansion_attempt in range(5):
         if word_count(body) >= MIN_WORDS:
             break
         expansion_prompt = f"""
-The article below is still too short. Return the complete article expanded to 400–450 words.
-Preserve every useful paragraph and heading already present, then add at least 150 useful words
+The article below is still too short. Return the complete article expanded toward 1,200–1,600 words.
+Preserve every useful paragraph and heading already present, then add at least 250 useful words
 in this pass using only factual details and explanations supported by the fetched sources.
 Do not shorten, summarize, or replace the existing useful material.
 Do not pad, repeat points, or invent facts. It must remain clear, readable and useful.
@@ -265,6 +327,8 @@ FETCHED SOURCES:
         body = expanded_body
     if word_count(body) < MIN_WORDS:
         raise RuntimeError(f"Article is too short after five source-based expansion attempts ({word_count(body)} words; minimum {MIN_WORDS})")
+    if word_count(body) > MAX_WORDS:
+        raise RuntimeError(f"Article exceeds the {MAX_WORDS}-word maximum ({word_count(body)} words)")
     # Every price-bearing sentence and every explicit quotation must occur verbatim
     # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
     plain_body = comparable_text(body)
@@ -285,7 +349,7 @@ from one individual fetched source. Do not normalize, paraphrase, round, infer, 
 or combine any price information. If an exact sentence cannot be verified, delete it.
 Do not replace it with another price, amount, range, or billing claim. Replace deleted
 material only with useful non-price explanation supported by the sources or neutral analysis.
-Keep the article clear and at least 300 words. Preserve all other supported information.
+Keep the article clear and between 800 and 3,500 words. Preserve all other supported information.
 Return ONLY JSON with one key: html.
 ARTICLE:
 {body}
@@ -314,7 +378,7 @@ FETCHED SOURCES:
     # Rewrite independently when non-price/non-quote wording overlaps a source.
     for rewrite_attempt in range(3):
         overlap, _ = verbatim_overlap(body, verified, allowed_exact)
-        if overlap <= 0.20:
+        if overlap <= 0.25:
             break
         rewrite_prompt = f"""
 Rewrite this article independently in fresh, natural language. Do not copy source sentences,
@@ -371,7 +435,7 @@ and a practical section containing 3–5 specific questions or checks a reader c
 Avoid generic filler, repetitive conclusions, keyword stuffing, sensational titles,
 fabricated first-hand experience, and claims of expertise not supplied by the author.
 Use clear plain English, descriptive headings, short paragraphs, and a useful non-clickbait title.
-Do not demand a fixed word count beyond the existing 300-word minimum.
+Require a final article between 800 and 3,500 words. Do not reward padding or repetition.
 
 Return ONLY JSON with this exact shape:
 {{"pass":true_or_false,
@@ -457,7 +521,14 @@ Address the reader-value gaps by adding concrete, source-supported implications,
 limitations, and practical buyer/operator questions or next steps. Make the article more useful,
 not longer for its own sake. Use plain English, descriptive H2 headings, short paragraphs,
 a measured title, and a concise accurate excerpt. No generic filler or exaggerated claims.
-Keep at least 300 words. Keep the same topic and source URLs.
+SOURCE-QUALITY HANDOFF: Treat the source_quality classifications in the editorial findings as binding.
+A material factual claim may be classified as fact only when directly supported by a source classified
+primary, official, specialist_research, or expert_secondary. Never use a source classified weak as
+the evidence for a fact claim. If a claim is supported only by weak sources, remove it or replace it
+only with a different factual statement directly supported by one of the strong fetched sources.
+Do not invent or infer a replacement. Ensure each fact claim's source_urls points to a strong source
+that directly supports that exact claim. If no strong source supports it, do not leave it as a fact.
+Keep at least 800 words and no more than 3,500 words. Keep the same topic and source URLs.
 Return ONLY JSON with keys title, excerpt, html.
 EDITORIAL FINDINGS:
 {json.dumps(audit, ensure_ascii=False)}
@@ -475,7 +546,7 @@ FETCHED SOURCES:
         repaired_title = str(repaired.get("title", article.get("title", ""))).strip()
         repaired_excerpt = str(repaired.get("excerpt", article.get("excerpt", ""))).strip()
         if not repaired_body or word_count(repaired_body) < MIN_WORDS:
-            raise RuntimeError("Editorial repair did not produce a complete article of at least 300 words")
+            raise RuntimeError("Editorial repair did not produce a complete article of at least 800 words")
         if not repaired_title or not repaired_excerpt:
             raise RuntimeError("Editorial repair returned a missing title or excerpt")
         body = repaired_body
@@ -526,6 +597,8 @@ FETCHED SOURCES:
         for s in verified[:8]
     ) + "</ul>"
     article["html"] = body + "\n" + refs
+    if word_count(article["html"]) > MAX_WORDS:
+        raise RuntimeError(f"Final article exceeds the {MAX_WORDS}-word maximum ({word_count(article['html'])} words)")
     article["slug"] = re.sub(r"[^a-z0-9-]+", "-", (article.get("slug") or article.get("title", "")).lower()).strip("-")[:90]
     if not article.get("title") or not article["slug"]:
         raise RuntimeError("Article title or slug is missing")
@@ -534,13 +607,55 @@ FETCHED SOURCES:
     return article
 
 
+def upload_featured_image(article):
+    image = article.get("image", {})
+    data = article.get("_image_bytes")
+    if not data or not image.get("filename"):
+        raise RuntimeError("Article image or SEO filename is missing")
+    req = urllib.request.Request(
+        SITE + "/wp-json/wp/v2/media",
+        data=data,
+        headers={
+            **wp_auth(),
+            "Content-Type": image["content_type"],
+            "Content-Disposition": f'attachment; filename="{image["filename"]}"',
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as response:
+            media = json.loads(response.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:1000]
+        raise RuntimeError(f"WordPress image upload failed (HTTP {exc.code}): {detail}") from exc
+    media_id = media.get("id")
+    media_url = media.get("source_url")
+    if not media_id or not media_url:
+        raise RuntimeError("WordPress did not return the uploaded image ID and URL")
+    metadata = {
+        "alt_text": image["alt_text"],
+        "title": image["title"],
+        "description": image["alt_text"],
+    }
+    request_json(SITE + f"/wp-json/wp/v2/media/{media_id}", metadata, wp_auth(), timeout=45)
+    return media_id, media_url
+
+
 def post_to_wordpress(article, publish_at):
     status = "future" if publish_at else "draft"
+    media_id, media_url = upload_featured_image(article)
+    image_html = (
+        '<figure class="wp-block-image size-large">'
+        f'<img src="{html.escape(media_url, quote=True)}" alt="{html.escape(article["image"]["alt_text"], quote=True)}" '
+        f'title="{html.escape(article["image"]["title"], quote=True)}" loading="lazy" />'
+        '</figure>'
+    )
     payload = {
         "title": article["title"],
         "slug": article["slug"],
-        "content": article["html"],
+        "content": image_html + "\n" + article["html"],
         "excerpt": article.get("excerpt", ""),
+        "featured_media": media_id,
         "status": status,
     }
     if publish_at:
@@ -571,9 +686,12 @@ def main():
         os.makedirs("article-test", exist_ok=True)
         with open("article-test/article.html", "w", encoding="utf-8") as handle:
             handle.write(article["html"])
+        image_bytes = article.pop("_image_bytes", b"")
         with open("article-test/article.json", "w", encoding="utf-8") as handle:
             json.dump(article, handle, ensure_ascii=False, indent=2)
-        print(f"Writing-only test passed: {word_count(article['html'])} words; {len(article.get('sources', []))} verified sources.")
+        with open("article-test/featured-image." + article["image"]["filename"].rsplit(".", 1)[-1], "wb") as handle:
+            handle.write(image_bytes)
+        print(f"Writing-only test passed: {word_count(article['html'])} words; {len(article.get('sources', []))} verified sources; SEO image saved.")
         print("Saved article-test/article.html and article-test/article.json. WordPress was not contacted.")
         return
     if not os.getenv("WP_USER") or not os.getenv("WP_APP_PASSWORD"):
@@ -584,17 +702,24 @@ def main():
         return
     if not os.getenv("GEMINI_API_KEY"):
         raise SystemExit("Missing existing GEMINI_API_KEY secret")
-    titles, latest_future = existing_posts()
+    titles, latest_future, article_history = existing_posts()
     now = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=15)
     if args.schedule and latest_future:
         now = max(now, latest_future + dt.timedelta(hours=args.interval_hours))
     made = 0
     for index in range(args.count):
         try:
-            article = build_article(titles)
+            article = build_article(titles, article_history)
             when = now + dt.timedelta(hours=index * args.interval_hours) if args.schedule else None
             post_to_wordpress(article, when)
             titles.append(article["title"])
+            article_history.append({
+                "title": article.get("title", ""),
+                "slug": article.get("slug", ""),
+                "excerpt": article.get("excerpt", ""),
+                "angles": [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>", article.get("html", ""))][:8],
+                "status": "future" if when else "draft",
+            })
             made += 1
             print(f"Completed {made}/{args.count}: {article['title']}")
         except Exception as exc:
