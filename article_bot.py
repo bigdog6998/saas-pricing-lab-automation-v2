@@ -711,10 +711,7 @@ FETCHED SOURCES:
     plain_body = comparable_text(body)
     if extract_quoted_passages(body):
         raise RuntimeError("Direct quotations must be removed and replaced with source-supported natural prose")
-    allowed_exact = [
-        sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
-        if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
-    ]
+    allowed_exact = validate_article_price_claims(body, verified)
     # Rewrite independently when non-price/non-quote wording overlaps a source.
     for rewrite_attempt in range(3):
         overlap, _ = verbatim_overlap(body, verified, allowed_exact)
@@ -738,17 +735,12 @@ VERIFIED SOURCES FOR FACTUAL SUPPORT:
         if rewritten_body and word_count(rewritten_body) >= MIN_WORDS:
             body = rewritten_body
             plain_body = comparable_text(body)
-            for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
-                if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
-                    raise RuntimeError("Rewritten price claim is not copied word-for-word from one fetched source")
+            allowed_exact = validate_article_price_claims(body, verified)
             body = repair_quotes_with_supported_prose(body, verified)
             plain_body = comparable_text(body)
             if extract_quoted_passages(body):
                 raise RuntimeError("Rewritten article still contains direct quotations")
-            allowed_exact = [
-                sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
-                if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
-            ]
+            allowed_exact = validate_article_price_claims(body, verified)
     check_verbatim_overlap(body, verified, allowed_exact)
 
     # A focused editorial and evidence review: map material claims to source URLs,
