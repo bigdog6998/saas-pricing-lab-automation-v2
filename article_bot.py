@@ -565,7 +565,7 @@ def is_vendor_pricing_breakdown(article):
     category = str(article.get("category", "")).strip().casefold().replace("-", "_").replace(" ", "_")
     if category == "vendor_pricing_breakdown": return True
     title = str(article.get("title", "")).strip()
-    return bool(re.match(r"^[A-Z][A-Za-z0-9&.+-]*(?:\\s+[A-Z][A-Za-z0-9&.+-]*){0,2}\\s+(?:pricing|plans|costs)\\b", title, re.I))
+    return bool(re.match(r"^[A-Z][A-Za-z0-9&.+-]*(?:\s+[A-Z][A-Za-z0-9&.+-]*){0,2}\s+(?:pricing|plans|costs)\b", title, re.I))
 
 def editorial_repair_is_safe(original_body, repaired_body):
     """Reject empty, sub-300-word, or severely truncated editorial repair output."""
