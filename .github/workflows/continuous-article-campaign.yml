@@ -69,7 +69,6 @@ jobs:
           WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
           ENABLE_SCHEDULING: "false"
-          STARTING_DRAFTS: ${{ steps.progress.outputs.completed }}
         shell: bash
         run: |
           set -uo pipefail
@@ -86,7 +85,7 @@ jobs:
             batch_size=5
             batch_number=$((batch_number + 1))
 
-            echo "Starting batch $batch_number: up to $batch_size articles; verified inventory plus campaign additions $total / 1000; elapsed ${elapsed}s."
+            echo "Starting batch $batch_number: up to $batch_size articles; campaign additions $total; elapsed ${elapsed}s."
             # Capture failures inside an if-condition so GitHub Actions' implicit
             # errexit cannot terminate before the Python output and exit code are recorded.
             if output=$(python article_bot.py --count "$batch_size" --interval-hours 6 2>&1); then
