@@ -205,29 +205,34 @@ class PracticalReaderActionTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "outside removable"):
             article_bot.remove_price_bearing_blocks("Unwrapped price: $20 per user monthly")
 
-    def test_accepts_three_specific_reader_actions(self):
+    def test_accepts_four_specific_reader_actions_in_dedicated_section(self):
         body = """
+        <h2>What to Check Before You Decide</h2>
         <ul>
           <li>Check the plan's user allowance and calculate the extra monthly cost for additional seats.</li>
           <li>Verify whether the reporting and integration features are included or require an upgrade.</li>
           <li>Compare monthly billing with annual billing and confirm the renewal commitment.</li>
+          <li>Inspect the cancellation clause and document the required notice period.</li>
         </ul>
         """
-        self.assertEqual(article_bot.validate_practical_reader_actions(body), 3)
+        self.assertEqual(article_bot.validate_practical_reader_actions(body), 4)
 
     def test_rejects_generic_advice(self):
         body = """
+        <h2>What to Check Before You Decide</h2>
         <ul>
           <li>Do your research before making a purchase decision.</li>
           <li>Consider your needs and choose the best product for your business.</li>
           <li>Compare your options and make an informed decision.</li>
+          <li>Check the plan's seat allowance and calculate expected seat costs.</li>
         </ul>
         """
-        with self.assertRaisesRegex(ValueError, "at least 3 specific"):
+        with self.assertRaisesRegex(ValueError, "4–5 specific"):
             article_bot.validate_practical_reader_actions(body)
 
     def test_rejects_fewer_than_three_specific_actions(self):
         body = """
+        <h2>What to Check Before You Decide</h2>
         <ul>
           <li>Check the plan's user allowance and calculate the extra monthly cost for additional seats.</li>
           <li>Verify whether reporting features are included in the selected plan.</li>
