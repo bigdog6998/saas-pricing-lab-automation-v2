@@ -270,7 +270,7 @@ def _price_context_key(claim):
     dimensions = ("product", "plan", "billing_period", "seat_type", "pricing_basis")
     values = []
     for field in dimensions:
-        value = re.sub(r"\\s+", " ", str(claim.get(field, "")).strip().casefold())
+        value = re.sub(r"\s+", " ", str(claim.get(field, "")).strip().casefold())
         if not value:
             raise ValueError(f"Price claim is missing required context: {field}")
         values.append(value)
@@ -285,7 +285,7 @@ def _price_signature(claim):
     amounts = claim.get("amounts")
     if not isinstance(amounts, (list, tuple)) or not amounts:
         raise ValueError("Price claim must include one or more exact amounts")
-    normalized = tuple(re.sub(r"\\s+", "", str(value)) for value in amounts)
+    normalized = tuple(re.sub(r"\s+", "", str(value)) for value in amounts)
     if kind == "fixed" and len(normalized) != 1:
         raise ValueError("A fixed price claim must contain exactly one amount")
     if kind == "range" and len(normalized) != 2:
