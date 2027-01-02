@@ -193,6 +193,13 @@ class PracticalReaderActionTests(unittest.TestCase):
         self.assertFalse(article_bot.editorial_repair_is_safe(original, half))
         self.assertTrue(article_bot.editorial_repair_is_safe(original, original))
 
+    def test_editorial_repair_enforces_seventy_percent_retention_above_word_floor(self):
+        original = "<p>" + ("useful supported article content " * 400) + "</p>"
+        below_seventy_percent = "<p>" + ("useful supported article content " * 250) + "</p>"
+        above_seventy_percent = "<p>" + ("useful supported article content " * 300) + "</p>"
+        self.assertFalse(article_bot.editorial_repair_is_safe(original, below_seventy_percent))
+        self.assertTrue(article_bot.editorial_repair_is_safe(original, above_seventy_percent))
+
     def test_unverifiable_price_scrub_removes_whole_price_block_only(self):
         body = "<p>Useful procurement context.</p><p>The Pro plan costs $20 per user monthly.</p><ul><li>Check the user limit and calculate expected seat costs.</li></ul>"
         cleaned, removed = article_bot.remove_price_bearing_blocks(body)
@@ -240,6 +247,61 @@ class PracticalReaderActionTests(unittest.TestCase):
         """
         with self.assertRaisesRegex(ValueError, "found 2"):
             article_bot.validate_practical_reader_actions(body)
+
+
+    def test_repair_replaces_incomplete_checklist_without_creating_second_section(self):
+        original = """
+        <p>Preserve this useful article explanation about billing operations.</p>
+        <h2>What to Check Before You Decide</h2>
+        <p>Use these checks to prepare for procurement.</p>
+        <ul>
+          <li>Check the plan's user allowance and calculate the extra monthly cost for additional seats.</li>
+          <li>Verify whether reporting features are included in the selected plan.</li>
+        </ul>
+        <h2>Implementation Trade-offs</h2>
+        <p>Preserve this later section too.</p>
+        """
+        checklist = """
+        <ul>
+          <li>Check the plan's user allowance and calculate the extra monthly cost for additional seats.</li>
+          <li>Verify whether the reporting and integration features are included or require an upgrade.</li>
+          <li>Compare monthly billing with annual billing and confirm the renewal commitment.</li>
+          <li>Inspect the contract renewal term and document the required notice period.</li>
+        </ul>
+        """
+        updated = article_bot.merge_practical_checklist(original, checklist)
+        self.assertIsNotNone(updated)
+        self.assertEqual(len(__import__("re").findall(r"(?i)<h2[^>]*>\\s*(?:what to check before you decide|questions to ask)\\s*</h2>", updated)), 1)
+        self.assertEqual(len(__import__("re").findall(r"(?is)<li\\b", article_bot.practical_check_section(updated))), 4)
+        self.assertIn("Use these checks to prepare for procurement.", updated)
+        self.assertIn("Preserve this later section too.", updated)
+        self.assertNotIn("Verify whether reporting features are included in the selected plan.", updated)
+        self.assertEqual(article_bot.validate_practical_reader_actions(updated), 4)
+
+    def test_repair_adds_dedicated_checklist_when_missing(self):
+        original = "<p>Preserve the original article body and all its useful details.</p>"
+        checklist = """
+        <ul>
+          <li>Check the plan's user allowance and calculate the extra monthly cost for additional seats.</li>
+          <li>Verify whether the reporting and integration features are included or require an upgrade.</li>
+          <li>Compare monthly billing with annual billing and confirm the renewal commitment.</li>
+          <li>Inspect the contract renewal term and document the required notice period.</li>
+        </ul>
+        """
+        updated = article_bot.merge_practical_checklist(original, checklist)
+        self.assertIn("Preserve the original article body", updated)
+        self.assertEqual(article_bot.validate_practical_reader_actions(updated), 4)
+
+    def test_repair_rejects_four_list_items_when_not_all_are_specific_actions(self):
+        checklist = """
+        <ul>
+          <li>Do your research before making a purchase decision.</li>
+          <li>Consider your needs and choose the best product for your business.</li>
+          <li>Compare your options and make an informed decision.</li>
+          <li>Check the plan's seat allowance and calculate expected seat costs.</li>
+        </ul>
+        """
+        self.assertIsNone(article_bot.merge_practical_checklist("<p>Article body.</p>", checklist))
 
 
 class TopicDuplicateTests(unittest.TestCase):
