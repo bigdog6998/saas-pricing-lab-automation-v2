@@ -79,7 +79,9 @@ jobs:
       - name: Restore persistent WordPress duplicate index
         uses: actions/cache/restore@v4
         with:
-          path: duplicate-index/wordpress-posts.json
+          path: |
+            duplicate-index/wordpress-posts.json
+            duplicate-index/topic-ledger.json
           key: wp-duplicate-index-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             wp-duplicate-index-${{ runner.os }}-
@@ -89,8 +91,9 @@ jobs:
           mkdir -p topic-history duplicate-index
           if git ls-remote --exit-code --heads origin topic-history >/dev/null 2>&1; then
             git fetch origin topic-history
-            git archive FETCH_HEAD | tar -x -C topic-history
-            python topic_history_store.py import --directory topic-history --ledger duplicate-index/topic-ledger.json
+            mkdir -p /tmp/topic-history-restore
+            git archive FETCH_HEAD | tar -x -C /tmp/topic-history-restore
+            python topic_history_store.py import --directory /tmp/topic-history-restore --ledger duplicate-index/topic-ledger.json
           else
             echo "No permanent topic-history branch exists yet; starting an empty archive."
           fi
@@ -153,8 +156,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin topic-history >/dev/null 2>&1; then
             git fetch origin topic-history
+            rm -rf topic-history
             git checkout -B topic-history origin/topic-history
           else
+            rm -rf topic-history
             git checkout --orphan topic-history
             git rm -rf . >/dev/null 2>&1 || true
           fi
