@@ -77,6 +77,8 @@ def main():
     v = sub.add_parser("validate")
     v.add_argument("--ledger", required=True)
     v.add_argument("--archive", required=True)
+    l = sub.add_parser("ledger-check")
+    l.add_argument("--ledger", required=True)
     c = sub.add_parser("checkpoint")
     c.add_argument("--path", default="run-state/checkpoint.json")
     c.add_argument("--run-id", required=True)
@@ -86,6 +88,9 @@ def main():
     args = parser.parse_args()
     if args.command == "validate":
         print(json.dumps(verify_export(args.ledger, args.archive), sort_keys=True))
+    elif args.command == "ledger-check":
+        payload = validate_ledger(args.ledger)
+        print("Topic ledger valid: " + str(len(payload["records"])) + " records.")
     else:
         print(json.dumps(checkpoint(args.path, args.run_id, args.phase, args.batch, args.outcome), sort_keys=True))
 
