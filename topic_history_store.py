@@ -21,7 +21,7 @@ def import_history(directory, ledger_path):
     root = Path(directory)
     records = []
     seen = set()
-    for shard in sorted(root.glob("*.jsonl.gz")):
+    for shard in sorted(root.rglob("*.jsonl.gz")):
         with gzip.open(shard, "rt", encoding="utf-8") as handle:
             for line_number, line in enumerate(handle, 1):
                 if not line.strip():
