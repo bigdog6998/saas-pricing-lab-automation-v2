@@ -209,13 +209,13 @@ def _inventory_record(row, default_status):
     content = row.get("content", {}).get("rendered", "")
     headings = [
         html.unescape(re.sub("<[^>]+>", "", heading)).strip()
-        for heading in re.findall(r"(?is)<h[2-3]\\b[^>]*>(.*?)</h[2-3]>", content)
+        for heading in re.findall(r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>", content)
     ]
     return {
         "id": row.get("id"),
         "title": title,
         "slug": row.get("slug", ""),
-        "excerpt": re.sub(r"\\s+", " ", excerpt).strip()[:500],
+        "excerpt": re.sub(r"\s+", " ", excerpt).strip()[:500],
         "angles": headings[:8],
         "status": row.get("status", default_status),
         "date_gmt": row.get("date_gmt", ""),
