@@ -868,6 +868,7 @@ FETCHED SOURCES:
 
     audit = run_editorial_audit(body, article.get("title", ""), article.get("excerpt", ""))
     if not audit_is_clean(audit):
+        print("Initial editorial/evidence review findings before repair: " + json.dumps(audit, ensure_ascii=False)[:6000])
         repair_prompt = f"""
 Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
