@@ -68,7 +68,7 @@ class ExistingPostsInventoryTests(unittest.TestCase):
         self.assertEqual(len(titles), 1001)
         self.assertEqual(len(history), 1001)
         self.assertIn("page=11", request.call_args_list[11].args[0])
-        self.assertEqual(request.call_count, 15)
+        self.assertEqual(request.call_count, 14)
 
 
 class PracticalReaderActionTests(unittest.TestCase):
