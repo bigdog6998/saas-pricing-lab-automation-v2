@@ -55,6 +55,7 @@ class OpsControlTests(unittest.TestCase):
             self.assertEqual(report["failed_batches"], 1)
             self.assertEqual(report["last_checkpoint_phase"], "batch_failed")
             self.assertEqual(report["last_checkpoint_batch"], 3)
+            self.assertEqual(report["last_completed_campaign_batch"], 2)
             self.assertEqual(report["run_id"], "run-xyz")
             self.assertEqual(report["topic_ledger_records"], 3)
             self.assertIsNone(report["gemini_usage"]["dollar_cost"])
