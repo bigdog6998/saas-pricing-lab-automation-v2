@@ -106,5 +106,37 @@ class PostWithoutImageTests(unittest.TestCase):
         self.assertIn("https://example.com/image.png", payload["content"])
 
 
+
+class GeminiJsonParsingTests(unittest.TestCase):
+    def test_parses_json_surrounded_by_prose(self):
+        self.assertEqual(
+            article_bot.parse_model_json('Here is the result:\n{"title":"Example","html":"<p>Complete</p>"}\nDone.'),
+            {"title": "Example", "html": "<p>Complete</p>"},
+        )
+
+    def test_parses_json_array(self):
+        self.assertEqual(article_bot.parse_model_json("Result: [1, 2, 3]"), [1, 2, 3])
+
+    def test_rejects_truncated_json(self):
+        with self.assertRaisesRegex(RuntimeError, "malformed or truncated"):
+            article_bot.parse_model_json('{"title":"Example","html":"<p>unfinished')
+
+    def test_rejects_multiple_json_values(self):
+        with self.assertRaisesRegex(RuntimeError, "more than one JSON"):
+            article_bot.parse_model_json('{"ok":true} {"also":true}')
+
+    def test_gemini_rejects_max_tokens_even_if_partial_json_parses(self):
+        response = {
+            "candidates": [{
+                "finishReason": "MAX_TOKENS",
+                "content": {"parts": [{"text": '{"title":"partial"}'}]},
+            }]
+        }
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}):
+            with patch.object(article_bot, "request_json", return_value=response):
+                with self.assertRaisesRegex(RuntimeError, "truncated"):
+                    article_bot.gemini("test prompt")
+
+
 if __name__ == "__main__":
     unittest.main()
