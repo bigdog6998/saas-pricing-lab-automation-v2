@@ -349,12 +349,21 @@ def practical_reader_action_count(value):
     return len(accepted)
 
 
+def practical_check_section(value):
+    """Return the dedicated reader-check section, ending at the next H2."""
+    match = re.search(r"(?is)<h2\b[^>]*>\s*(?:what to check before you decide|questions to ask)\s*</h2>(.*?)(?=<h2\b|$)", value or "")
+    return match.group(1) if match else ""
+
+def practical_check_section_action_count(value):
+    return practical_reader_action_count(practical_check_section(value))
+
 def validate_practical_reader_actions(value):
-    count = practical_reader_action_count(value)
-    if count < 3:
-        raise ValueError(
-            f"Article must contain at least 3 specific, non-generic practical reader checks or actions; found {count}"
-        )
+    section = practical_check_section(value)
+    if not section:
+        raise ValueError("Article must include a dedicated What to Check Before You Decide or Questions to Ask section")
+    count = practical_reader_action_count(section)
+    if not 4 <= count <= 5:
+        raise ValueError(f"Dedicated practical section must contain 4–5 specific, non-generic checks; found {count}")
     return count
 
 
@@ -376,6 +385,28 @@ def remove_price_bearing_blocks(value):
         raise RuntimeError("Unverified currency price remains outside removable HTML blocks")
     return cleaned, removed
 
+
+def cosine_topic_similarity(left, right):
+    """Cosine similarity over normalized terms; deterministic and dependency-free."""
+    from collections import Counter
+    a = Counter(re.findall(r"[a-z0-9]+", str(left or "").casefold()))
+    b = Counter(re.findall(r"[a-z0-9]+", str(right or "").casefold()))
+    if not a or not b: return 0.0
+    dot = sum(a[k] * b[k] for k in (set(a) & set(b)))
+    na = sum(v*v for v in a.values()) ** 0.5
+    nb = sum(v*v for v in b.values()) ** 0.5
+    return dot / (na * nb) if na and nb else 0.0
+
+def early_topic_similarity_reason(plan, history):
+    candidate = " ".join([str(plan.get("topic", "")), str(plan.get("title", "")), *[str(x) for x in plan.get("outline", [])]])
+    candidate_tokens = topic_tokens(candidate)
+    for old in history or []:
+        old_text = " ".join([str(old.get("title", "")), str(old.get("excerpt", "")), " ".join(old.get("angles", []) if isinstance(old.get("angles", []), list) else [])])
+        shared = len(candidate_tokens & topic_tokens(old_text))
+        score = cosine_topic_similarity(candidate, old_text)
+        if score >= 0.55 and shared >= 4:
+            return f"early cosine topic similarity {score:.2f} with existing article: {old.get('title', '')}"
+    return None
 
 def topic_tokens(value):
     """Return meaningful normalized words for conservative topic comparison."""
@@ -538,7 +569,29 @@ def resolve_verified_price_conflicts(claims, sources):
 
 
 
-def validate_article_price_claims(body, sources):
+def is_vendor_pricing_breakdown(article):
+    if not isinstance(article, dict): return False
+    category = str(article.get("category", "")).strip().casefold().replace("-", "_").replace(" ", "_")
+    if category:
+        return category == "vendor_pricing_breakdown"
+    title = str(article.get("title", "")).strip()
+    return bool(re.match(r"^[A-Z][A-Za-z0-9&.+-]*(?:\s+[A-Z][A-Za-z0-9&.+-]*){0,2}\s+(?:pricing|plans|costs)\b", title, re.I))
+
+def editorial_repair_is_safe(original_body, repaired_body):
+    """Reject empty, sub-300-word, or severely truncated editorial repair output."""
+    original_count = word_count(original_body)
+    repaired_count = word_count(repaired_body)
+    minimum = max(EDITORIAL_MIN_WORDS, int(original_count * 0.70))
+    return bool(repaired_body) and repaired_count >= MIN_WORDS and repaired_count >= minimum
+
+def validate_article_price_claims(body, sources, article=None):
+    if not isinstance(article, dict): return False
+    category = str(article.get("category", "")).strip().casefold().replace("-", "_").replace(" ", "_")
+    if category == "vendor_pricing_breakdown": return True
+    title = str(article.get("title", "")).strip()
+    return bool(re.match(r"^[A-Z][A-Za-z0-9&.+-]*(?:\s+[A-Z][A-Za-z0-9&.+-]*){0,2}\s+(?:pricing|plans|costs)\b", title, re.I))
+
+def validate_article_price_claims(body, sources, article=None):
     """Verify every article price sentence against structured, source-local evidence.
 
     The model only extracts candidate claims. Exact passage, context, amount,
@@ -546,11 +599,26 @@ def validate_article_price_claims(body, sources):
     checked deterministically before a price sentence is allowed to remain.
     """
     price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
+    illustrative_spans = re.findall(
+        r'(?is)<span\b(?=[^>]*data-price-example=["\']illustrative["\'])[^>]*>(.*?)</span>', body or ""
+    )
+    for span in illustrative_spans:
+        for amount in price_pattern.findall(comparable_text(span)):
+            if not any(amount.casefold() in comparable_text(source.get("text", "")).casefold() for source in sources):
+                raise RuntimeError("Illustrative price example contains an amount not present in fetched source text")
+    body_for_price_scan = re.sub(
+        r'(?is)<span\b(?=[^>]*data-price-example=["\']illustrative["\'])[^>]*>.*?</span>',
+        " ", body or ""
+    )
     article_sentences = [
-        sentence for sentence in re.split(r"(?<=[.!?])\s+", comparable_text(body))
+        sentence for sentence in re.split(r"(?<=[.!?])\s+", comparable_text(body_for_price_scan))
         if price_pattern.search(sentence)
     ]
     if not article_sentences:
+        return []
+    if article is not None and not is_vendor_pricing_breakdown(article):
+        if article_sentences:
+            raise RuntimeError("General strategy/engineering guides must not present untagged dollar amounts; tag only source-derived illustrative examples.")
         return []
 
     prompt = f"""
@@ -757,9 +825,38 @@ def assert_no_quotations(value, stage="article"):
 
 
 def build_article(previous_titles, article_history=None):
-    history_context = (article_history or [])[-150:]
+    full_history = list(article_history or [])
+    history_context = full_history[-150:]
+    known_titles = {str(item.get("title", "")).casefold() for item in full_history}
+    for old_title in previous_titles:
+        if str(old_title).casefold() not in known_titles:
+            full_history.append({"title": str(old_title), "angles": []})
+    plan_prompt = f"""
+You are the topic planner for SaaS Pricing Lab. Propose ONE article idea only; do not research or draft.
+Return JSON with topic, title, category, reader_problem, angle, and outline (5–7 concise H2 headings).
+category must be vendor_pricing_breakdown, strategy_guide, engineering_guide, or buyer_operations_guide.
+A vendor_pricing_breakdown is a named vendor's actual current plans, prices, tiers and entitlements.
+General strategy, usage-based billing education, localization, metering, engineering and procurement guides are not vendor breakdowns.
+Existing WordPress titles and H2 angles to avoid:
+{json.dumps(history_context, ensure_ascii=False)}
+Return a distinct reader problem and outline. Do not lightly reword existing articles.
+"""
+    plan, _ = gemini(plan_prompt)
+    if not isinstance(plan, dict) or not plan.get("title") or not isinstance(plan.get("outline"), list) or len(plan["outline"]) < 4:
+        raise RuntimeError("Topic planner returned an incomplete title or outline")
+    allowed_categories = {"vendor_pricing_breakdown", "strategy_guide", "engineering_guide", "buyer_operations_guide"}
+    if plan.get("category") not in allowed_categories:
+        raise RuntimeError("Topic planner returned an invalid article category; no draft will be generated")
+    early_reason = early_topic_similarity_reason(plan, full_history)
+    if early_reason:
+        raise RuntimeError("Topic rejected before research/drafting: " + early_reason)
+    planned_outline = "\n".join(str(x) for x in plan["outline"])
     prompt = f"""
-You are the SaaS Pricing Lab researcher and writer. Find ONE fresh, specific, useful SaaS pricing topic.
+You are the SaaS Pricing Lab researcher and writer. Research and write ONE article from this approved plan:
+{json.dumps(plan, ensure_ascii=False)}
+Use the planned topic, title, category, reader problem and distinct angle. Do not change the angle.
+Approved H2 outline:
+{planned_outline}
 ARTICLE HISTORY (titles, summaries and existing section angles; do not repeat or lightly reword these):
 {json.dumps(history_context, ensure_ascii=False)}
 Also avoid these existing article titles: {json.dumps(previous_titles[-150:], ensure_ascii=False)}
@@ -769,16 +866,17 @@ A related topic must have a distinct reader problem and a distinct article angle
 for an existing article. Use the history to identify useful gaps and unexplored neighboring questions.
 Search the open web. Use at least one strong, directly relevant source; prefer 3 or more independent sources when available. No fixed publisher allowlist.
 Write a practical, original article in plain English, aiming for 1,000–1,300 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must contain at least 800 words and no more than 3,500 words.
-Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include a clearly labeled practical section with 3–5 concrete buyer/operator checks or actions. Put each in a separate HTML list item, name the specific thing to inspect, and use a concrete action verb. Generic advice does not count. Include these checks in the first draft. Where helpful, include a clearly labeled hypothetical example, but do not invent real-world customer results or numbers. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
+Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include exactly one dedicated <h2>What to Check Before You Decide</h2> section containing 4–5 numbered or bulleted HTML list items. Each item must name a concrete metric, configuration, operational control, or contract term to inspect and state a specific buyer/operator action or question. Generic advice does not count. Include all 4–5 items in the first draft. For general strategy or engineering guides, do not invent hypothetical dollar amounts. If an illustrative dollar example is essential, use only an exact amount present in fetched source text and wrap the complete example sentence in <span data-price-example="illustrative">...</span>. Never tag an actual vendor plan price as illustrative. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
 Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
-ABSOLUTE PRICE RULE: every price claim must have its exact amount, product, plan, billing period, seat type, pricing basis, and any starting-price or range qualifier supported together by one exact contiguous passage in one fetched source. Natural explanatory wording around those verified details is allowed, but do not infer, normalize, round, convert, or stitch details across sources. Omit any price claim whose complete context cannot be verified.
+PRICE RULE BY ARTICLE CATEGORY: for vendor_pricing_breakdown articles, every real vendor plan price must have its exact amount, product, plan, billing period, seat type, pricing basis, qualifier, and included offering supported together by one exact contiguous passage in one fetched source. For strategy, engineering, localization, and buyer-operations guides, do not invent hypothetical dollar amounts. If an illustrative dollar example is essential, it must be an exact source-derived example wrapped in <span data-price-example="illustrative">...</span>; untagged dollar amounts are not allowed. Never use the illustrative tag for a real vendor plan price.
 ZERO-QUOTATION POLICY: do not include direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes, even when the source wording is exact. Express all supported information in original natural prose.
-Return ONLY JSON with keys: topic, title, slug, excerpt, html, sources.
+Return ONLY JSON with keys: topic, title, category, slug, excerpt, html, sources. Preserve the approved category.
 html must contain article paragraphs and h2 headings, not an h1. sources must be an array of objects with title and url. Include 3+ sources if available, and use only URLs actually found in your research.
 """
     prompt += "\n\nZERO-QUOTATION POLICY: " + NO_QUOTES_POLICY
     prompt += "\n\nPRICE-INCLUSIONS POLICY: " + PRICE_INCLUSIONS_POLICY
     article, grounded = gemini(prompt, search=True)
+    article["category"] = plan.get("category", article.get("category", ""))
     assert_no_quotations(article.get("html", ""), "initial article generation")
     assert_no_quotations(article.get("title", ""), "initial title generation")
     assert_no_quotations(article.get("excerpt", ""), "initial excerpt generation")
@@ -837,7 +935,7 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
             break
         expansion_prompt = f"""
 The article below needs more depth. Return the complete article expanded toward 1,000–1,300 words and never below 800 words.
-Preserve every useful paragraph and heading already present, then add useful detail to reach the target using only factual details and explanations supported by the fetched sources. Include a clearly labeled practical section with 3–5 separate HTML list items; each must name a specific buyer/operator check and concrete action.
+Preserve every useful paragraph and heading already present, then add useful detail to reach the target using only factual details and explanations supported by the fetched sources. Include a dedicated <h2>What to Check Before You Decide</h2> section with 4–5 separate HTML list items; each must name a specific metric, configuration, operational control, or contract term and a concrete action.
 Do not shorten, summarize, or replace the existing useful material.
 Do not pad, repeat points, or invent facts. It must remain clear, readable and useful.
 ABSOLUTE PRICE RULE: any price amount and its full product, plan, billing period, seat type, pricing basis, and qualifiers must be supported together by one exact contiguous passage in one individual source. Do not infer or combine details across sources.
@@ -868,7 +966,7 @@ FETCHED SOURCES:
     allowed_price_sentences = []
     for price_repair_attempt in range(2):
         try:
-            allowed_price_sentences = validate_article_price_claims(body, verified)
+            allowed_price_sentences = validate_article_price_claims(body, verified, article)
             price_validation_error = None
             break
         except (RuntimeError, ValueError) as exc:
@@ -905,7 +1003,7 @@ FETCHED SOURCES:
             plain_body = comparable_text(body)
     if price_validation_error is not None:
         try:
-            allowed_price_sentences = validate_article_price_claims(body, verified)
+            allowed_price_sentences = validate_article_price_claims(body, verified, article)
         except (RuntimeError, ValueError) as exc:
             # Keep useful article content, but remove whole blocks containing prices
             # when structured source evidence still cannot verify them.
@@ -913,10 +1011,10 @@ FETCHED SOURCES:
             if not removed_price_blocks:
                 raise RuntimeError("Structured price evidence failed after two repair attempts: " + str(exc)) from exc
             print(f"Removed {removed_price_blocks} price-bearing block(s) after structured price verification failed.")
-            allowed_price_sentences = validate_article_price_claims(body, verified)
+            allowed_price_sentences = validate_article_price_claims(body, verified, article)
     assert_no_quotations(body, "pre-originality validation")
     plain_body = comparable_text(body)
-    allowed_exact = validate_article_price_claims(body, verified)
+    allowed_exact = validate_article_price_claims(body, verified, article)
     # Rewrite independently when non-price/non-quote wording overlaps a source.
     for rewrite_attempt in range(3):
         overlap, _ = verbatim_overlap(body, verified, allowed_exact)
@@ -942,10 +1040,10 @@ VERIFIED SOURCES FOR FACTUAL SUPPORT:
         if rewritten_body and word_count(rewritten_body) >= MIN_WORDS:
             body = rewritten_body
             plain_body = comparable_text(body)
-            allowed_exact = validate_article_price_claims(body, verified)
+            allowed_exact = validate_article_price_claims(body, verified, article)
             assert_no_quotations(body, "post-originality rewrite")
             plain_body = comparable_text(body)
-            allowed_exact = validate_article_price_claims(body, verified)
+            allowed_exact = validate_article_price_claims(body, verified, article)
     check_verbatim_overlap(body, verified, allowed_exact)
 
     # A focused editorial and evidence review: map material claims to source URLs,
@@ -961,9 +1059,7 @@ use outdated/current language without date support, or generalize one vendor's p
 A source count is not proof. Do not invent support or accept unsupported claims.
 
 STRICT PRICE AND ZERO-QUOTATION RULES:
-Do not include direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes. All source information must be expressed in original natural prose. Every price-bearing sentence must have its exact amount, product, plan, billing period,
-seat type, pricing basis, and qualifiers supported together by one exact contiguous passage
-in one individual source. In the same paragraph, explain the actual product and plan the customer
+Do not include direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes. All source information must be expressed in original natural prose. For vendor_pricing_breakdown articles, every real plan-price sentence must have its complete structured context and included offering supported together by one exact contiguous passage in one source. For general strategy and engineering guides, do not invent hypothetical dollar examples; allow only source-derived illustrative examples explicitly wrapped in data-price-example="illustrative" markup. In the same paragraph, explain the actual product and plan the customer
 gets for that price and its source-supported inclusions (features, usage, seats, limits, support,
 or entitlements). Reject vague descriptions such as access to the product. Never infer inclusions.
 ${PRICE_INCLUSIONS_POLICY}
@@ -973,7 +1069,7 @@ rounding, conversion, or cross-source stitching. Do not include direct quotation
 READER-VALUE REVIEW:
 The article should help a SaaS buyer, founder, or operator understand a specific pricing decision.
 Check that it explains who is affected, practical implications, meaningful trade-offs or limitations,
-and a practical section containing 3–5 specific questions or checks a reader can actually use. A broad sentence such as 'consider your needs' is not actionable. Questions should name the thing to inspect (for example usage variability, budget predictability, overage controls, value metric, customer segment, or margin exposure) only when relevant to the article's topic.
+and a dedicated What to Check Before You Decide or Questions to Ask section containing 4–5 specific questions or checks a reader can actually use. A broad sentence such as 'consider your needs' is not actionable. Questions should name the thing to inspect (for example usage variability, budget predictability, overage controls, value metric, customer segment, or margin exposure) only when relevant to the article's topic.
 Avoid generic filler, repetitive conclusions, keyword stuffing, sensational titles,
 fabricated first-hand experience, and claims of expertise not supplied by the author.
 Use clear plain English, descriptive headings, short paragraphs, and a useful non-clickbait title.
@@ -1068,7 +1164,10 @@ FETCHED SOURCES:
         return not audit_failure_reasons(result)
 
     audit = run_editorial_audit(body, article.get("title", ""), article.get("excerpt", ""))
-    if not audit_is_clean(audit):
+    initial_audit_failures = audit_failure_reasons(audit)
+    if audit.get("pass") is True and not initial_audit_failures:
+        print("Initial editorial review and all deterministic gates passed; skipping repair.")
+    elif initial_audit_failures:
         print("Initial editorial/evidence review findings before repair: " + json.dumps(audit, ensure_ascii=False)[:6000])
         repair_prompt = f"""
 Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
@@ -1076,10 +1175,11 @@ ZERO-QUOTATION POLICY: do not add or retain direct quotations, quoted source wor
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
 actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
 statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. For every price, preserve a same-paragraph explanation of the actual product/plan and the exact source-supported features, usage, seats, limits, support, or entitlements included at that price. Never use vague access-only descriptions or invent inclusions; if the offering cannot be verified, remove the price claim. ${PRICE_INCLUSIONS_POLICY} Do not include direct quotations, quoted source wording, quotation-marked phrases, or blockquotes. Express supported information only in original natural prose.
-Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
-limitations, and practical buyer/operator questions or next steps. Include a clearly labeled practical
-section with 3–5 separate HTML list items, each naming a specific object to inspect and a concrete
-action. Generic advice does not count. Aim for 1,000–1,300 words and never fall below 800 words.
+Address reader-value gaps without rewriting useful existing paragraphs. When practical checks are missing,
+append a dedicated <h2>What to Check Before You Decide</h2> section with exactly 4 new, distinct HTML list items.
+Each item must identify a concrete metric, configuration, operational control, or contract term to inspect
+and state a specific buyer/operator action or question. Do not count generic advice or duplicate checks.
+Append the checklist after the existing article body. Aim for 1,000–1,300 words.
 Make the article more useful, not longer for its own sake. Use plain English, descriptive H2 headings,
 short paragraphs, a measured title, and a concise accurate excerpt. No generic filler or exaggerated claims.
 SOURCE-QUALITY HANDOFF: Treat the source_quality classifications in the editorial findings as binding.
@@ -1103,14 +1203,21 @@ FETCHED SOURCES:
 {json.dumps([{"url":s["url"],"title":s["title"],"text":s["text"][:9000]} for s in verified], ensure_ascii=False)}
 """
         repaired, _ = gemini(repair_prompt)
+        original_body_before_repair = body
+        original_title_before_repair = article.get("title", "")
+        original_excerpt_before_repair = article.get("excerpt", "")
         repaired_body = clean_html(repaired.get("html", ""))
         repaired_title = str(repaired.get("title", article.get("title", ""))).strip()
         repaired_excerpt = str(repaired.get("excerpt", article.get("excerpt", ""))).strip()
         assert_no_quotations(repaired_body, "editorial repair body")
         assert_no_quotations(repaired.get("title", ""), "editorial repair title")
         assert_no_quotations(repaired.get("excerpt", ""), "editorial repair excerpt")
-        if not repaired_body or word_count(repaired_body) < EDITORIAL_MIN_WORDS:
-            raise RuntimeError(f"Editorial repair did not produce a complete article of at least {EDITORIAL_MIN_WORDS} words")
+        minimum_safe_repair_words = max(EDITORIAL_MIN_WORDS, int(word_count(original_body_before_repair) * 0.70))
+        if not editorial_repair_is_safe(original_body_before_repair, repaired_body):
+            print(f"Rejected truncated editorial repair ({word_count(repaired_body)} words; original {word_count(original_body_before_repair)}; required {minimum_safe_repair_words}); retaining the pre-repair draft.")
+            repaired_body = original_body_before_repair
+            repaired_title = original_title_before_repair
+            repaired_excerpt = original_excerpt_before_repair
         if not repaired_title or not repaired_excerpt:
             raise RuntimeError("Editorial repair returned a missing title or excerpt")
         body = repaired_body
@@ -1119,43 +1226,35 @@ FETCHED SOURCES:
         plain_body = comparable_text(body)
         # Recheck price evidence and the zero-quotation rule after editorial repair.
         assert_no_quotations(body, "post-editorial repair")
-        allowed_after_repair = validate_article_price_claims(body, verified)
+        allowed_after_repair = validate_article_price_claims(body, verified, article)
         check_verbatim_overlap(body, verified, allowed_after_repair)
         # Repair missing practical actions and under-length output in two focused passes.
         for action_repair_attempt in range(2):
             current_list_items = re.findall(r"(?is)<li\b", body)
-            if word_count(body) >= EDITORIAL_MIN_WORDS and practical_reader_action_count(body) >= 3 and len(current_list_items) >= 3:
+            if word_count(body) >= EDITORIAL_MIN_WORDS and 4 <= practical_check_section_action_count(body) <= 5 and 4 <= len(re.findall(r"(?is)<li\b", practical_check_section(body))) <= 5:
                 break
             action_repair_prompt = f"""
-Return the complete article HTML in JSON with one key: html. Preserve the article topic,
-title, useful content, factual accuracy, source URLs, and every already-verified price.
-The complete article must contain at least 800 words (aim for 1,000–1,300).
-Add a clearly labeled practical section with 3–5 separate HTML list items. Every item must
-be a distinct, specific buyer/operator action, start with a concrete verb (check, verify,
-calculate, compare, inspect, measure, document, test, or review), and name the object to inspect
-such as seat limits, usage variability, overage controls, renewal terms, included features,
-integrations, support scope, export rights, or budget exposure where relevant.
-Generic advice does not count. General buyer guidance is allowed, but do not add unsupported
-vendor facts. Do not invent facts, statistics, prices, product features, sources, or results.
-Do not change any verified price amount or context. Do not include quotations or blockquotes.
+Return ONLY JSON with one key: checklist_html. Do not rewrite or return the article.
+Append a dedicated <h2>What to Check Before You Decide</h2> section with exactly 4 new, distinct HTML list items. Each item must name a concrete metric, configuration, operational control, or contract term to inspect and state a specific buyer/operator action or question. Do not duplicate existing checks. General guidance is allowed, but do not introduce unsupported vendor facts, prices, features, statistics, or results. Return only the short HTML fragment; do not include the existing article.
 CURRENT WORD COUNT: {word_count(body)}
-CURRENT SPECIFIC ACTION COUNT: {practical_reader_action_count(body)}
-ARTICLE:
+CURRENT ACTION COUNT: {practical_reader_action_count(body)}
+EXISTING ARTICLE:
 {body}
 FETCHED SOURCES:
 {json.dumps([{"url": source["url"], "text": source["text"][:7000]} for source in verified], ensure_ascii=False)}
 """
             action_repaired, _ = gemini(action_repair_prompt)
-            candidate_body = clean_html(action_repaired.get("html", ""))
-            assert_no_quotations(candidate_body, f"practical-action repair {action_repair_attempt + 1}")
-            if candidate_body and word_count(candidate_body) >= EDITORIAL_MIN_WORDS:
-                body = candidate_body
-                validate_article_price_claims(body, verified)
-                check_verbatim_overlap(body, verified, validate_article_price_claims(body, verified))
+            checklist_fragment = clean_html(action_repaired.get("checklist_html", ""))
+            assert_no_quotations(checklist_fragment, f"practical-checklist repair {action_repair_attempt + 1}")
+            new_items = re.findall(r"(?is)<li\b[^>]*>(.*?)</li>", checklist_fragment)
+            if len(new_items) == 4 and practical_reader_action_count(checklist_fragment) >= 4:
+                body = body + "\n" + checklist_fragment
+            else:
+                print("Rejected incomplete practical checklist repair; preserved the existing article.")
+            continue
         if word_count(body) < EDITORIAL_MIN_WORDS:
             raise RuntimeError("Article remained below the 800-word minimum after targeted repair")
-        if practical_reader_action_count(body) < 3 or len(re.findall(r"(?is)<li\b", body)) < 3:
-            raise RuntimeError("Article repair did not produce at least three specific practical reader actions")
+        validate_practical_reader_actions(body)
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
         if not audit_is_clean(audit):
             reasons = audit_failure_reasons(audit)
@@ -1196,8 +1295,7 @@ ARTICLE:
     if max(word_count(p) for p in paragraphs) > 140:
         raise RuntimeError("A paragraph is too long; break it into shorter, easier-to-scan paragraphs")
     list_items = re.findall(r"(?is)<li\b[^>]*>(.*?)</li>", body)
-    if len(list_items) < 3 or practical_reader_action_count(body) < 3:
-        raise RuntimeError("Article needs at least three specific, non-generic practical reader checks or actions in its list")
+    validate_practical_reader_actions(body)
     article["quality_review"] = audit
     refs = "<h2>Sources</h2><ul>" + "".join(
         f'<li><a href="{html.escape(s["url"], quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(s["title"])}</a></li>'
