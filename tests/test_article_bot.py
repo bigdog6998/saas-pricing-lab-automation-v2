@@ -77,7 +77,7 @@ class StructuredPriceConflictTests(unittest.TestCase):
             {"url": "https://a.example/pricing", "text":
              "Acme CRM Pro costs $20 per user monthly on a subscription basis."}
         ]
-        claim = self.evidence_claim("$25", "https://a.example/pricing")
+        claim = self.evidence_claim("$25", "https://a.example/pricing", evidence="Acme CRM Pro costs $20 per user monthly on a subscription basis.")
         with self.assertRaisesRegex(ValueError, "not present"):
             article_bot.resolve_verified_price_conflicts([claim], sources)
 
@@ -99,7 +99,7 @@ class StructuredPriceConflictTests(unittest.TestCase):
             {"url": "https://a.example/pricing", "text":
              "Acme CRM Pro costs $20 monthly."}
         ]
-        claim = self.evidence_claim("$20", "https://a.example/pricing")
+        claim = self.evidence_claim("$20", "https://a.example/pricing", evidence="Acme CRM Pro costs $20 monthly.")
         with self.assertRaisesRegex(ValueError, "context"):
             article_bot.resolve_verified_price_conflicts([claim], sources)
 
