@@ -410,6 +410,14 @@ class TopicDuplicateTests(unittest.TestCase):
             "angle": "Metering audit and reconciliation",
             "outline": ["Capture usage events", "Reconcile invoices", "Find missing events", "Audit corrections"],
         }
+        distinct = {
+            "topic": "international tax treatment for SaaS reseller contracts",
+            "title": "Managing Tax Responsibilities in SaaS Reseller Agreements",
+            "category": "buyer_operations_guide",
+            "reader_problem": "Channel teams need to identify tax responsibilities in reseller contracts",
+            "angle": "Contract allocation of tax obligations",
+            "outline": ["Map transaction roles", "Review contract clauses", "Check jurisdiction coverage", "Document responsibilities"],
+        }
         history = [{
             "title": "Auditing Multi-Tenant Usage Metering",
             "topic": duplicate["topic"],
@@ -420,7 +428,7 @@ class TopicDuplicateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "topic-ledger.json")
             with patch.dict(os.environ, {"TOPIC_LEDGER_PATH": path}):
-                with patch.object(article_bot, "gemini", return_value=({"candidates": [duplicate]}, [])):
+                with patch.object(article_bot, "gemini", return_value=({"candidates": [duplicate, distinct]}, [])):
                     with patch.object(article_bot, "semantic_topic_review", side_effect=RuntimeError("simulated interruption")):
                         with self.assertRaisesRegex(RuntimeError, "simulated interruption"):
                             article_bot.choose_independent_topic(history, [])
