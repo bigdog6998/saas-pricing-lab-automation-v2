@@ -23,6 +23,22 @@ class TopicDuplicateTests(unittest.TestCase):
         self.assertIsNotNone(reason)
         self.assertIn("near-duplicate", reason)
 
+    def test_rejects_reused_title_name_ignoring_case_punctuation_and_spacing(self):
+        article = {
+            "title": "The SaaS Billing Trap: Usage-Based Pricing!",
+            "slug": "new-slug",
+            "html": "<h2>Different sections</h2>",
+        }
+        history = [{
+            "title": "the saas billing trap usage based pricing",
+            "slug": "old-slug",
+            "excerpt": "A different excerpt.",
+            "angles": [],
+        }]
+        reason = article_bot.duplicate_topic_reason(article, history)
+        self.assertIsNotNone(reason)
+        self.assertIn("duplicate article name/title", reason)
+
     def test_allows_distinct_adjacent_topic(self):
         article = {
             "topic": "annual contract renewal negotiation",
@@ -347,9 +363,10 @@ class PostWithoutImageTests(unittest.TestCase):
             "html": "<p>Verified article content.</p>",
             "excerpt": "A concise summary.",
         }
-        with patch.object(article_bot, "request_json", return_value={"id": 456, "link": "https://example.com/?p=456"}) as request:
-            with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
-                article_bot.post_to_wordpress(article, None)
+        with patch.object(article_bot, "existing_posts", return_value=([], None, [])):
+            with patch.object(article_bot, "request_json", return_value={"id": 456, "link": "https://example.com/?p=456"}) as request:
+                with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+                    article_bot.post_to_wordpress(article, None)
         payload = request.call_args.args[1]
         self.assertEqual(payload["status"], "draft")
         self.assertEqual(payload["content"], article["html"])
@@ -366,9 +383,10 @@ class PostWithoutImageTests(unittest.TestCase):
             "_image_bytes": b"image-bytes",
         }
         with patch.object(article_bot, "upload_featured_image", return_value=(789, "https://example.com/image.png")):
-            with patch.object(article_bot, "request_json", return_value={"id": 457, "link": "https://example.com/?p=457"}) as request:
-                with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
-                    article_bot.post_to_wordpress(article, None)
+            with patch.object(article_bot, "existing_posts", return_value=([], None, [])):
+                with patch.object(article_bot, "request_json", return_value={"id": 457, "link": "https://example.com/?p=457"}) as request:
+                    with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+                        article_bot.post_to_wordpress(article, None)
         payload = request.call_args.args[1]
         self.assertEqual(payload["status"], "draft")
         self.assertEqual(payload["featured_media"], 789)
