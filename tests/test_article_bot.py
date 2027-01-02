@@ -135,6 +135,22 @@ class ExistingPostsInventoryTests(unittest.TestCase):
         self.assertEqual(request.call_count, 14)
 
 
+    def test_repeated_full_page_fails_closed_instead_of_looping(self):
+        repeated_page = [{
+            "id": i + 1, "slug": f"post-{i}", "title": {"rendered": f"Post {i}"},
+            "excerpt": {"rendered": ""}, "content": {"rendered": ""},
+            "status": "publish",
+        } for i in range(100)]
+        with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+            with patch.object(article_bot, "request_json", side_effect=[
+                {"id": 7, "capabilities": {"edit_others_posts": True}},
+                repeated_page, repeated_page,
+            ]) as request:
+                with self.assertRaisesRegex(RuntimeError, "repeated inventory page 2"):
+                    article_bot.existing_posts()
+        self.assertEqual(request.call_count, 3)
+
+
 class PracticalReaderActionTests(unittest.TestCase):
     def test_accepts_three_specific_reader_actions(self):
         body = """
