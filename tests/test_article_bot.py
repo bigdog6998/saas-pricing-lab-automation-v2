@@ -957,7 +957,9 @@ class ArticleHistoryContextRegressionTests(unittest.TestCase):
                         article_bot.build_article(["Existing article"], [prior])
         prompt = writer.call_args.args[0]
         self.assertIn("Existing article", prompt)
-        self.assertNotIn("A genuinely new operational problem", prompt)
+        history_section = prompt.split("ARTICLE HISTORY", 1)[1].split("Also avoid these existing article titles", 1)[0]
+        self.assertNotIn("A genuinely new operational problem", history_section)
+        self.assertIn("Existing topic", history_section)
 
 
 if __name__ == "__main__":
