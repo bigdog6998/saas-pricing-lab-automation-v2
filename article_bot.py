@@ -980,6 +980,17 @@ Each idea must be independently useful and substantively different from the othe
     raise RuntimeError("No sufficiently independent topic found after four candidate pools; no article was written")
 
 
+def topic_ledger_without_selected_plan(ledger, plan):
+    """Exclude only the reserved record for the plan currently being written."""
+    selected_title = normalized_article_name(plan.get("title", ""))
+    selected_topic = normalized_article_name(plan.get("topic", ""))
+    return [
+        item for item in ledger or []
+        if normalized_article_name(item.get("title", "")) != selected_title
+        and normalized_article_name(item.get("topic", "")) != selected_topic
+    ]
+
+
 def build_article(previous_titles, article_history=None):
     full_history = list(article_history or [])
     known_titles = {str(item.get("title", "")).casefold() for item in full_history}
@@ -1461,14 +1472,7 @@ ARTICLE:
         raise RuntimeError("Article title or slug is missing")
     if article["title"].strip().casefold() in {t.strip().casefold() for t in previous_titles}:
         raise RuntimeError("Duplicate article title")
-    final_ledger = load_topic_ledger()
-    selected_title = normalized_article_name(plan.get("title", ""))
-    selected_topic = normalized_article_name(plan.get("topic", ""))
-    final_ledger = [
-        item for item in final_ledger
-        if normalized_article_name(item.get("title", "")) != selected_title
-        and normalized_article_name(item.get("topic", "")) != selected_topic
-    ]
+    final_ledger = topic_ledger_without_selected_plan(load_topic_ledger(), plan)
     duplicate_reason = duplicate_topic_reason(article, list(article_history or []) + final_ledger)
     if duplicate_reason:
         raise RuntimeError("Duplicate protection rejected article: " + duplicate_reason)
