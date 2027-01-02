@@ -189,7 +189,7 @@ jobs:
             fi
           fi
       - name: Verify WordPress draft uploads
-        if: always() && hashFiles('run-state/production.log') != ''
+        if: always() && !inputs.writing_only && !inputs.auth_check_only && hashFiles('run-state/production.log') != ''
         env:
           WP_URL: ${{ secrets.WP_PRODUCTION_URL }}
           WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
@@ -215,6 +215,7 @@ jobs:
           mkdir -p run-state/topic-history-backup
           if compgen -G "/tmp/topic-history-export/*.jsonl.gz" > /dev/null; then cp /tmp/topic-history-export/*.jsonl.gz run-state/topic-history-backup/; fi
           cp operations_guard.py /tmp/operations_guard.py
+          cp ops_control.py /tmp/ops_control.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin topic-history >/dev/null 2>&1; then
@@ -242,7 +243,7 @@ jobs:
           fi
       - name: Generate detailed operational report
         if: always()
-        run: python ops_control.py report --archive run-state/topic-history-backup
+        run: python /tmp/ops_control.py report --archive run-state/topic-history-backup
       - name: Write run summary
         if: always()
         shell: bash
