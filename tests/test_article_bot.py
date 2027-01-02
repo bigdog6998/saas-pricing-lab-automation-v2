@@ -212,7 +212,7 @@ class PracticalReaderActionTests(unittest.TestCase):
           <li>Check the plan's user allowance and calculate the extra monthly cost for additional seats.</li>
           <li>Verify whether the reporting and integration features are included or require an upgrade.</li>
           <li>Compare monthly billing with annual billing and confirm the renewal commitment.</li>
-          <li>Inspect the cancellation clause and document the required notice period.</li>
+          <li>Inspect the contract renewal term and document the required notice period.</li>
         </ul>
         """
         self.assertEqual(article_bot.validate_practical_reader_actions(body), 4)
