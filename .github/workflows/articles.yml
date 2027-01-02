@@ -95,7 +95,13 @@ jobs:
           if git ls-remote --exit-code --heads origin topic-history >/dev/null 2>&1; then
             git fetch origin topic-history
             git archive FETCH_HEAD | tar -x -C /tmp/topic-history-restore
-            python topic_history_store.py import --directory /tmp/topic-history-restore --ledger duplicate-index/topic-ledger.json
+            if find /tmp/topic-history-restore -type f -name '*.jsonl.gz' -print -quit | grep -q .; then
+              python topic_history_store.py import --directory /tmp/topic-history-restore --ledger duplicate-index/topic-ledger.json
+            elif [ -f duplicate-index/topic-ledger.json ]; then
+              echo "Archive branch has no shards; preserving the cached ledger rather than replacing it with an empty history."
+            else
+              echo "Archive branch is empty and no cached ledger exists."
+            fi
           else
             echo "No permanent topic-history branch exists yet; starting an empty archive."
           fi
