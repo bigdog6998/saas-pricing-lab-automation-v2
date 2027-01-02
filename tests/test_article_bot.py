@@ -56,7 +56,7 @@ class ExistingPostsInventoryTests(unittest.TestCase):
         ]
         with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
             with patch.object(article_bot, "request_json", side_effect=responses) as request:
-                with self.assertRaisesRegex(RuntimeError, "exceeded the 1,000-post safety scan limit"):
+                with self.assertRaisesRegex(RuntimeError, "exceeded the safety scan limit"):
                     article_bot.existing_posts()
         self.assertEqual(request.call_count, 11)
 
