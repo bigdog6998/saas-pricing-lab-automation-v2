@@ -695,7 +695,8 @@ FETCHED SOURCES:
         except (RuntimeError, ValueError) as exc:
             price_validation_error = str(exc)
         repair_prompt = f"""
-ZERO-QUOTATION POLICY: do not use direct quotations, quoted source wording, quotation marks for source wording, or blockquotes. Use original natural prose only.\nRevise the article to remove any price claim that cannot be verified against one exact,
+ZERO-QUOTATION POLICY: do not use direct quotations, quoted source wording, quotation marks for source wording, or blockquotes. Use original natural prose only.
+Revise the article to remove any price claim that cannot be verified against one exact,
 contiguous passage in one individual fetched source. A price sentence may use natural
 editorial wording, but its exact amount, product, plan, billing period, seat basis,
 pricing basis, and any starting-price or range qualifier must all be directly supported
@@ -731,7 +732,8 @@ FETCHED SOURCES:
         if overlap <= 0.25:
             break
         rewrite_prompt = f"""
-ZERO-QUOTATION POLICY: do not include direct quotations, quoted source wording, quotation marks used to present source wording, or blockquotes.\nRewrite this article independently in fresh, natural language. Do not copy source sentences,
+ZERO-QUOTATION POLICY: do not include direct quotations, quoted source wording, quotation marks used to present source wording, or blockquotes.
+Rewrite this article independently in fresh, natural language. Do not copy source sentences,
 paragraphs, or distinctive 10-word sequences. Explain supported ideas in your own structure
 and wording. Keep the same topic and practical value. Keep the article at 350–450 words.
 Do not add facts, prices, dates, product features, or quotations. Keep every price amount and its verified product, plan, billing period, seat type, pricing basis,
@@ -870,7 +872,8 @@ FETCHED SOURCES:
     if not audit_is_clean(audit):
         print("Initial editorial/evidence review findings before repair: " + json.dumps(audit, ensure_ascii=False)[:6000])
         repair_prompt = f"""
-Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.\nZERO-QUOTATION POLICY: do not add or retain direct quotations, quoted source wording, quotation marks used to present source wording, or blockquotes. Use original natural prose only.
+Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
+ZERO-QUOTATION POLICY: do not add or retain direct quotations, quoted source wording, quotation marks used to present source wording, or blockquotes. Use original natural prose only.
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
 actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
 statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. Do not include direct quotations, quoted source wording, quotation-marked phrases, or blockquotes. Express supported information only in original natural prose.
