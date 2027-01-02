@@ -587,7 +587,7 @@ Search the open web. Use at least one strong, directly relevant source; prefer 3
 Write a practical, original article in plain English, aiming for 1,200–1,600 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must contain at least 300 words and no more than 3,500 words.
 Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include a clearly labeled practical section with 3–5 concrete questions or checks readers can use before choosing or changing a pricing model. Where helpful, include a clearly labeled hypothetical example, but do not invent real-world customer results or numbers. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
 Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
-ABSOLUTE PRICE RULE: every price and every part of a price claim must be copied word-for-word exactly as it appears in one of the cited sources, including currency, amount, plan name, billing period, seat basis, qualifiers and surrounding wording. Do not normalize, paraphrase, round, infer, convert, or combine details from different sources. If you cannot copy the exact source wording, omit the price claim entirely.
+ABSOLUTE PRICE RULE: every price claim must have its exact amount, product, plan, billing period, seat type, pricing basis, and any starting-price or range qualifier supported together by one exact contiguous passage in one fetched source. Natural explanatory wording around those verified details is allowed, but do not infer, normalize, round, convert, or stitch details across sources. Omit any price claim whose complete context cannot be verified.
 ABSOLUTE QUOTE RULE: every direct quote, including text in quotation marks or blockquotes, must be copied word-for-word exactly from one cited source. Do not fix grammar, shorten, stitch together, or paraphrase inside quotation marks. Prefer no quotes if exact wording cannot be verified.
 Return ONLY JSON with keys: topic, title, slug, excerpt, html, sources.
 html must contain article paragraphs and h2 headings, not an h1. sources must be an array of objects with title and url. Include 3+ sources if available, and use only URLs actually found in your research.
@@ -649,7 +649,7 @@ Preserve every useful paragraph and heading already present, then add at least 2
 in this pass using only factual details and explanations supported by the fetched sources.
 Do not shorten, summarize, or replace the existing useful material.
 Do not pad, repeat points, or invent facts. It must remain clear, readable and useful.
-ABSOLUTE PRICE RULE: any price wording must be copied word-for-word from one individual source.
+ABSOLUTE PRICE RULE: any price amount and its full product, plan, billing period, seat type, pricing basis, and qualifiers must be supported together by one exact contiguous passage in one individual source. Do not infer or combine details across sources.
 ABSOLUTE QUOTE RULE: do not add quotations unless copied word-for-word from one individual source.
 If a detail is not supported, leave it out. Return ONLY JSON with one key: html.
 CURRENT ARTICLE:
@@ -721,9 +721,9 @@ FETCHED SOURCES:
 Rewrite this article independently in fresh, natural language. Do not copy source sentences,
 paragraphs, or distinctive 10-word sequences. Explain supported ideas in your own structure
 and wording. Keep the same topic and practical value. Keep the article at 350–450 words.
-Do not add facts, prices, dates, product features, or quotations. Keep every price-bearing
-sentence and every direct quotation EXACTLY unchanged from the article because those passages
-were already checked against an individual source. You may reorganize the remaining material.
+Do not add facts, prices, dates, product features, or quotations. Keep every price amount and its verified product, plan, billing period, seat type, pricing basis,
+and qualifiers unchanged. You may use natural wording around those details, but do not add,
+remove, or alter price details. You may reorganize the remaining material.
 Return ONLY JSON with one key: html.
 ARTICLE:
 {body}
@@ -756,10 +756,10 @@ use outdated/current language without date support, or generalize one vendor's p
 A source count is not proof. Do not invent support or accept unsupported claims.
 
 STRICT PRICE AND QUOTE RULES:
-Every price-bearing sentence must be copied word-for-word from one individual source.
-Do not include direct quotations or blockquotes. Replace removed quotations with natural prose;
-any factual replacement must be directly supported by the fetched source text.
-No rounding, paraphrasing, normalization, inference, or stitching of price claims.
+Every price-bearing sentence must have its exact amount, product, plan, billing period,
+seat type, pricing basis, and qualifiers supported together by one exact contiguous passage
+in one individual source. Natural explanatory wording is allowed, but no inference,
+rounding, conversion, or cross-source stitching. Do not include direct quotations or blockquotes.
 
 READER-VALUE REVIEW:
 The article should help a SaaS buyer, founder, or operator understand a specific pricing decision.
@@ -860,7 +860,7 @@ FETCHED SOURCES:
 Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
 actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
-statistic, customer experience, or source. Preserve exact verified price-bearing sentences word-for-word, unchanged. Remove all direct
+statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. Remove all direct
 quotations and replace them only with natural prose whose factual content is supported by fetched sources.
 Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
 limitations, and practical buyer/operator questions or next steps. Make the article more useful,
