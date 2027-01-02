@@ -64,7 +64,7 @@ jobs:
           python-version: "3.12"
       - name: Check Python syntax and regression tests
         run: |
-          python -m py_compile article_bot.py topic_history_store.py operations_guard.py
+          python -m py_compile article_bot.py topic_history_store.py operations_guard.py wordpress_draft_verifier.py
           python -m unittest discover -s tests -v
 
   create-articles:
@@ -167,6 +167,19 @@ jobs:
               exit "${batch_status}"
             fi
           fi
+      - name: Verify WordPress draft uploads
+        if: always() && hashFiles('run-state/production.log') != ''
+        env:
+          WP_URL: ${{ secrets.WP_PRODUCTION_URL }}
+          WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
+        shell: bash
+        run: |
+          if [ "${{ inputs.schedule_posts }}" = "true" ]; then
+            python wordpress_draft_verifier.py --log run-state/production.log --expected-status future
+          else
+            python wordpress_draft_verifier.py --log run-state/production.log --expected-status draft
+          fi
       - name: Save persistent WordPress duplicate index
         if: always() && hashFiles('duplicate-index/wordpress-posts.json') != ''
         uses: actions/cache/save@v4
@@ -214,7 +227,7 @@ jobs:
           mkdir -p run-state
           DRAFTS=0
           if [ -f run-state/production.log ]; then
-            DRAFTS=$(grep -cE '^WordPress draft:' run-state/production.log || true)
+            DRAFTS=$(grep -cE '^WordPress (draft|future):' run-state/production.log || true)
           fi
           BATCHES=0
           if [ -f run-state/checkpoint.json ]; then
