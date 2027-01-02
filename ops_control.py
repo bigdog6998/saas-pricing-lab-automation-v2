@@ -2,6 +2,7 @@
 """Infrastructure-only safety, backup, telemetry and reporting helpers."""
 import argparse
 import datetime as dt
+import gzip
 import json
 import os
 import re
@@ -41,6 +42,7 @@ def make_report(log_path, checkpoint_path=None, verification_path=None, ledger_p
     archive_bytes = None
     if archive_dir and Path(archive_dir).exists():
         archive_bytes = sum(p.stat().st_size for p in Path(archive_dir).rglob("*.jsonl.gz"))
+    storage_warning = archive_bytes is not None and archive_bytes >= 100 * 1024 * 1024
     return {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "mode": "draft-only",
@@ -56,6 +58,8 @@ def make_report(log_path, checkpoint_path=None, verification_path=None, ledger_p
         "failed_batches": int(checkpoint.get("failed_batches", 0)),
         "topic_ledger_records": ledger_records,
         "archive_bytes": archive_bytes,
+        "storage_warning": storage_warning,
+        "storage_warning_threshold_bytes": 100 * 1024 * 1024,
         "gemini_usage": "not available from current article-bot telemetry; cost not estimated",
     }
 
@@ -76,6 +80,11 @@ def backup_archive(archive_dir, backup_dir):
         # Verify the copy byte-for-byte before the artifact is considered a backup.
         if item.read_bytes() != destination.read_bytes():
             raise ValueError(f"Topic-history backup verification failed for {relative}.")
+        # Also open and parse every archived JSONL record to verify the copied gzip is restorable.
+        with gzip.open(destination, "rt", encoding="utf-8") as handle:
+            for line_number, line in enumerate(handle, 1):
+                if line.strip() and not isinstance(json.loads(line), dict):
+                    raise ValueError(f"Topic-history backup contains a non-object record: {relative}:{line_number}.")
         copied += 1
     return {"files": copied, "bytes": sum(p.stat().st_size for p in target.rglob("*.jsonl.gz"))}
 
@@ -112,6 +121,8 @@ def main():
         temporary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         os.replace(temporary, output)
         print(json.dumps(report, indent=2))
+        if report["storage_warning"]:
+            print("WARNING: compressed topic-history archive has reached the 100 MiB monitoring threshold.")
         if report["wordpress_unverified"]:
             raise SystemExit(1)
     else:
