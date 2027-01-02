@@ -543,7 +543,7 @@ def extract_quoted_passages(value):
         r"\u201c([^\u201d]{3,})\u201d",
         r'"([^"\n]{3,})"',
         r"‘([^’]{3,})’",
-        r"(?<![A-Za-z0-9])'([^'\\n]{12,})'(?![A-Za-z0-9])",
+        r"(?<![A-Za-z0-9])'([^'\n]{12,})'(?![A-Za-z0-9])",
     ]
     for pattern in patterns:
         passages.extend(re.findall(pattern, plain))
