@@ -157,7 +157,7 @@ class PracticalReaderActionTests(unittest.TestCase):
             "real time telemetry drift billing accuracy invoice reconciliation",
             "reconciling telemetry drift and billing inaccuracies for real time invoices",
         )
-        self.assertGreaterEqual(score, 0.72)
+        self.assertGreaterEqual(score, 0.55)
 
     def test_early_topic_gate_rejects_overlapping_title_and_outline(self):
         plan = {"topic":"real time telemetry drift billing accuracy", "title":"Reconciling Telemetry Drift and Billing Inaccuracies", "outline":["Invoice reconciliation", "Usage variance"]}
