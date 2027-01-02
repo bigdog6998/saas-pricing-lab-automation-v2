@@ -12,7 +12,6 @@ on:
       - "operations_guard.py"
       - "ops_control.py"
       - "wordpress_draft_verifier.py"
-      - ".github/workflows/continuous-article-campaign.yml"
       - "tests/**"
   workflow_dispatch:
     inputs:
