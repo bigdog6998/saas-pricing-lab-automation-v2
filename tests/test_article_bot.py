@@ -318,18 +318,13 @@ class ZeroQuotationPolicyTests(unittest.TestCase):
     def test_ignores_html_attribute_quotes(self):
         self.assertFalse(article_bot.contains_quotation_markup('<p><a href="https://example.com">Source page</a></p>'))
 
-    def test_safety_hook_rejects_instead_of_attempting_ai_repair(self):
-        body = '<p>The guide says, "usage-based billing".</p>'
-        with patch.object(article_bot, "gemini") as model:
-            with self.assertRaisesRegex(RuntimeError, "Zero-quotation policy"):
-                article_bot.repair_quotes_with_supported_prose(body, [])
-            model.assert_not_called()
+    def test_deterministic_guard_rejects_quotes(self):
+        with self.assertRaisesRegex(RuntimeError, "Zero-quotation policy"):
+            article_bot.assert_no_quotations('<p>The guide says, "usage-based billing".</p>', "test stage")
 
-    def test_safety_hook_accepts_clean_natural_prose(self):
+    def test_deterministic_guard_accepts_clean_natural_prose(self):
         body = "<p>Usage-based billing connects charges to consumption.</p>"
-        with patch.object(article_bot, "gemini") as model:
-            self.assertEqual(article_bot.repair_quotes_with_supported_prose(body, []), body)
-            model.assert_not_called()
+        self.assertIsNone(article_bot.assert_no_quotations(body, "test stage"))
 
 
 class PostWithoutImageTests(unittest.TestCase):
