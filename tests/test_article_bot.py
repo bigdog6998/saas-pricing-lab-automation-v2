@@ -305,6 +305,39 @@ class PracticalReaderActionTests(unittest.TestCase):
 
 
 class TopicDuplicateTests(unittest.TestCase):
+    def test_semantic_topic_review_rejects_same_problem_with_different_wording(self):
+        candidate = {
+            "title": "Forecasting Platform Subscription Exposure",
+            "topic": "forecasting SaaS platform contract costs",
+            "reader_problem": "Finance teams cannot predict annual platform spend",
+            "angle": "Budget forecasting",
+            "outline": ["Map contracts", "Forecast renewals", "Model spend"],
+        }
+        history = [{
+            "title": "Planning for SaaS Renewal Cost Volatility",
+            "topic": "predicting software renewal expenditure",
+            "reader_problem": "Finance leaders struggle to forecast annual software spend",
+            "angle": "Budget planning",
+            "angles": ["Map renewals", "Forecast total cost"],
+        }]
+        response = {
+            "reviews": [{
+                "candidate_index": 0,
+                "duplicate": True,
+                "matching_existing_title": "Planning for SaaS Renewal Cost Volatility",
+                "reason": "Both address forecasting annual software contract spend.",
+            }]
+        }
+        with patch.object(article_bot, "gemini", return_value=(response, [])):
+            reviews = article_bot.semantic_topic_review([candidate], history)
+        self.assertTrue(reviews[0]["duplicate"])
+
+    def test_semantic_topic_review_fails_closed_when_candidate_missing(self):
+        candidate = {"title": "Example", "topic": "example", "outline": ["A"]}
+        with patch.object(article_bot, "gemini", return_value=({"reviews": []}, [])):
+            with self.assertRaisesRegex(RuntimeError, "did not assess every candidate"):
+                article_bot.semantic_topic_review([candidate], [{"title": "Old"}])
+
     def test_final_check_excludes_only_current_reserved_plan(self):
         selected = {"title": "Selected Topic", "topic": "selected concept"}
         ledger = [
