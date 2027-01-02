@@ -1046,6 +1046,7 @@ Each idea must be independently useful and substantively different from the othe
                 continue
             if plan.get("category") not in allowed_categories:
                 record_topic_ledger(ledger, plan, "rejected", "invalid category or incomplete outline")
+                save_topic_ledger(ledger)
                 combined_history.append(plan)
                 continue
             reason = early_topic_similarity_reason(plan, combined_history)
@@ -1053,6 +1054,7 @@ Each idea must be independently useful and substantively different from the othe
                 reason = early_topic_similarity_reason(plan, seen_pool)
             if reason:
                 record_topic_ledger(ledger, plan, "rejected", reason)
+                save_topic_ledger(ledger)
                 combined_history.append(plan)
                 print("TOPIC REJECTED: " + str(plan.get("title", "")) + " — " + reason)
                 continue
