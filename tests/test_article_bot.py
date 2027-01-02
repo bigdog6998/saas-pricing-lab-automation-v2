@@ -44,6 +44,23 @@ class ExistingPostsInventoryTests(unittest.TestCase):
         self.assertTrue(all("&author=" not in url for url in post_urls))
 
 
+    def test_fails_closed_when_inventory_reaches_1000_post_limit(self):
+        full_page = [{
+            "slug": f"post-{i}", "title": {"rendered": f"Post {i}"},
+            "excerpt": {"rendered": ""}, "content": {"rendered": ""},
+            "status": "publish",
+        } for i in range(100)]
+        responses = [
+            {"id": 7, "capabilities": {"edit_others_posts": True}},
+            *([full_page] * 10),
+        ]
+        with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+            with patch.object(article_bot, "request_json", side_effect=responses) as request:
+                with self.assertRaisesRegex(RuntimeError, "exceeded the 1,000-post safety scan limit"):
+                    article_bot.existing_posts()
+        self.assertEqual(request.call_count, 11)
+
+
 class PracticalReaderActionTests(unittest.TestCase):
     def test_accepts_three_specific_reader_actions(self):
         body = """
