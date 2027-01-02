@@ -1070,6 +1070,7 @@ Each idea must be independently useful and substantively different from the othe
                     + ": " + str(review.get("reason", "same underlying reader problem or purpose"))
                 )
                 record_topic_ledger(ledger, plan, "rejected", reason)
+                save_topic_ledger(ledger)
                 combined_history.append(plan)
                 print("TOPIC REJECTED: " + str(plan.get("title", "")) + " — " + reason)
                 continue
