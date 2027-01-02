@@ -873,8 +873,7 @@ FETCHED SOURCES:
 Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.\nZERO-QUOTATION POLICY: do not add or retain direct quotations, quoted source wording, quotation marks used to present source wording, or blockquotes. Use original natural prose only.
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
 actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
-statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. Remove all direct
-quotations and replace them only with natural prose whose factual content is supported by fetched sources.
+statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. Do not include direct quotations, quoted source wording, quotation-marked phrases, or blockquotes. Express supported information only in original natural prose.
 Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
 limitations, and practical buyer/operator questions or next steps. Make the article more useful,
 not longer for its own sake. Use plain English, descriptive H2 headings, short paragraphs,
