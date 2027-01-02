@@ -194,7 +194,7 @@ def duplicate_topic_reason(article, history):
     candidate_title = str(article.get("title", "")).strip()
     candidate_slug = str(article.get("slug", "")).strip().lower()
     candidate_angles = re.findall(
-        r"(?is)<h[2-3]\\b[^>]*>(.*?)</h[2-3]>",
+        r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>",
         article.get("html", ""),
     )
     candidate_text = " ".join([
@@ -215,7 +215,7 @@ def duplicate_topic_reason(article, history):
         old_title_tokens = topic_tokens(old_title)
         if len(title_tokens) >= 4 and len(old_title_tokens) >= 4:
             title_overlap = len(title_tokens & old_title_tokens) / max(1, len(title_tokens | old_title_tokens))
-            if title_overlap >= 0.72:
+            if title_overlap >= 0.30 and len(title_tokens & old_title_tokens) >= 3 and (len(title_tokens & old_title_tokens) / min(len(title_tokens), len(old_title_tokens))) >= 0.50:
                 return f"near-duplicate title/topic: {old_title}"
         old_text = " ".join([
             old_title,
@@ -226,7 +226,7 @@ def duplicate_topic_reason(article, history):
         if len(candidate_tokens) >= 8 and len(old_tokens) >= 8:
             overlap = len(candidate_tokens & old_tokens) / max(1, len(candidate_tokens | old_tokens))
             containment = len(candidate_tokens & old_tokens) / max(1, min(len(candidate_tokens), len(old_tokens)))
-            if overlap >= 0.48 and containment >= 0.68:
+            if overlap >= 0.35 and containment >= 0.60:
                 return f"near-duplicate topic and article angle: {old_title}"
     return None
 
