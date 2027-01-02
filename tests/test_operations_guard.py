@@ -19,7 +19,7 @@ class OperationsGuardTests(unittest.TestCase):
             with gzip.open(archive / "2027-01.jsonl.gz", "wt", encoding="utf-8") as handle:
                 for item in records:
                     handle.write(json.dumps(item) + "\n")
-            self.assertEqual(operations_guard.verify_export(str(ledger), str(archive)), {"ledger_records": 2, "archive_records": 2, "shards": 1})
+            self.assertEqual(operations_guard.verify_export(str(ledger), str(archive)), {"ledger_records": 2, "archive_records": 2, "shards": 1, "archive_bytes": (archive / "2027-01.jsonl.gz").stat().st_size})
 
     def test_fails_when_archive_is_missing_records(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -46,6 +46,8 @@ class OperationsGuardTests(unittest.TestCase):
             result = operations_guard.checkpoint(path, "run-1", "batch_completed", 2, "success")
             self.assertEqual(result["completed_batches"], 2)
             self.assertEqual(result["last_batch"], 2)
+            failed = operations_guard.checkpoint(path, "run-1", "batch_failed", 3, "exit 1")
+            self.assertEqual(failed["failed_batches"], 1)
 
     def test_new_run_does_not_inherit_old_batch_count(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -53,6 +55,7 @@ class OperationsGuardTests(unittest.TestCase):
             operations_guard.checkpoint(path, "run-1", "batch_completed", 4)
             result = operations_guard.checkpoint(path, "run-2", "started")
             self.assertEqual(result["completed_batches"], 0)
+            self.assertEqual(result["failed_batches"], 0)
 
 
 if __name__ == "__main__":
