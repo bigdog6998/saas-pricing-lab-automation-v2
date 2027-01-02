@@ -21,6 +21,8 @@ MAX_WORDS = 3500
 
 NO_QUOTES_POLICY = "Do not write or retain direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes. Express all source information in original natural prose supported by fetched evidence. Apply this to every article version and all reader-facing metadata."
 
+PRICE_INCLUSIONS_POLICY = "Whenever any product price is stated, explain in the same paragraph exactly what product and plan the customer receives at that price and what the price includes (such as included features, usage allowance, seats, limits, support, or entitlements). Every included item and product description must be supported by fetched source evidence for that exact product and plan. Never infer, invent, or stitch inclusions across sources or plans. If the included offering cannot be verified, remove the price claim or reject the article. Apply this rule to ideas, research, drafting, expansions, repairs, audits, validation, and final output."
+
 
 def request_json(url, payload=None, headers=None, timeout=90):
     data = None if payload is None else json.dumps(payload).encode()
@@ -345,6 +347,11 @@ def validate_price_claim_evidence(claims, sources):
             raise ValueError("Price claim evidence must be an exact contiguous passage from its source")
         context = _price_context_key(claim)
         signature = _price_signature(claim)
+        included_offering = comparable_text(claim.get("included_offering", ""))
+        if len(included_offering.split()) < 3:
+            raise ValueError("Price claim must explain the specific included product offering")
+        if included_offering.casefold() not in evidence.casefold():
+            raise ValueError("Included offering is not present in the exact source evidence passage")
         evidence_folded = evidence.casefold()
         for field_value in context:
             if field_value not in evidence_folded:
@@ -386,12 +393,16 @@ Return ONLY JSON: {{"claims":[{{"product":"exact product name","plan":"exact pla
 "billing_period":"monthly or annual or exact source wording","seat_type":"per user, per seat, flat, etc.",
 "pricing_basis":"subscription, usage, one-time, etc.","kind":"fixed|range|starting",
 "amounts":["exact amount string(s), including currency symbol"],
+"included_offering":"exact source-supported description of what the customer receives for this price, including included features, usage, seats, limits, support, or entitlements",
 "source_url":"exact supplied source URL","evidence_text":"one exact contiguous passage from that source",
 "article_sentence":"exact article sentence supported by this claim, or empty string"}}]}}.
 Rules:
 - Extract every explicit price claim in every supplied source, including differing values.
 - Do not merge or stitch information from different sources.
 - Use only exact context and amount wording actually present in the evidence passage.
+- included_offering must be a specific, useful description of the product/plan bundle the customer receives for that price; do not use vague wording such as access to the product.
+- included_offering must be copied as an exact contiguous phrase from the same evidence_text and must be present in the same article paragraph as the price sentence.
+- The article paragraph must explain the actual product/plan and what is included at that price, using only the verified included_offering phrase; do not add unsupported inclusions.
 - Each evidence_text must be copied as one contiguous passage from its own source.
 - For a range, provide exactly two exact amount strings. For starting price, provide one amount and retain the starting-at/from qualifier in evidence.
 - Do not turn non-price numbers into prices.
@@ -411,6 +422,14 @@ FETCHED SOURCES:
         raise RuntimeError("Article contains price sentences but no source-verified structured claims")
     validated = validate_price_claim_evidence(claims, sources)
 
+    # A price and its included offering must be explained together in one reader-facing block.
+    price_blocks = [
+        comparable_text(block)
+        for block in re.findall(r"<(p|li|td|th)\\b[^>]*>(.*?)</\\1>", body, flags=re.I | re.S)
+    ]
+    if not price_blocks:
+        price_blocks = [comparable_text(body)]
+
     sentence_claims = {}
     for claim in validated:
         sentence = comparable_text(claim.get("article_sentence", ""))
@@ -420,6 +439,10 @@ FETCHED SOURCES:
             raise ValueError("Structured price claim maps to an article sentence that is not present verbatim")
         context = _price_context_key(claim)
         signature = _price_signature(claim)
+        included_offering = comparable_text(claim.get("included_offering", ""))
+        matching_blocks = [block for block in price_blocks if sentence.casefold() in block.casefold()]
+        if not matching_blocks or not any(included_offering.casefold() in block.casefold() for block in matching_blocks):
+            raise ValueError("Price paragraph must explain the product and what is included at that price")
         folded_sentence = sentence.casefold()
         if any(value not in folded_sentence for value in context):
             raise ValueError("Article price sentence omits or changes required pricing context")
@@ -587,6 +610,7 @@ Return ONLY JSON with keys: topic, title, slug, excerpt, html, sources.
 html must contain article paragraphs and h2 headings, not an h1. sources must be an array of objects with title and url. Include 3+ sources if available, and use only URLs actually found in your research.
 """
     prompt += "\n\nZERO-QUOTATION POLICY: " + NO_QUOTES_POLICY
+    prompt += "\n\nPRICE-INCLUSIONS POLICY: " + PRICE_INCLUSIONS_POLICY
     article, grounded = gemini(prompt, search=True)
     assert_no_quotations(article.get("html", ""), "initial article generation")
     assert_no_quotations(article.get("title", ""), "initial title generation")
