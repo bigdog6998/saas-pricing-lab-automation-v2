@@ -75,7 +75,7 @@ def checkpoint(path, run_id, phase, batch=0, outcome="", preserve_campaign=False
     temp = target.with_name(target.name + ".tmp")
     with temp.open("w", encoding="utf-8") as handle:
         json.dump(current, handle, indent=2)
-        handle.write("\\n")
+        handle.write("\n")
     os.replace(temp, target)
     return current
 
