@@ -66,6 +66,7 @@ def checkpoint(path, run_id, phase, batch=0, outcome=""):
     else:
         current["started_at"] = current["updated_at"]
         current["completed_batches"] = 1 if phase == "batch_completed" else 0
+        current["failed_batches"] = 1 if phase == "batch_failed" else 0
     temp = target.with_name(target.name + ".tmp")
     with temp.open("w", encoding="utf-8") as handle:
         json.dump(current, handle, indent=2)
