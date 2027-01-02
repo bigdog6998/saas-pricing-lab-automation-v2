@@ -57,7 +57,7 @@ class OpsControlTests(unittest.TestCase):
             self.assertEqual(report["last_checkpoint_batch"], 3)
             self.assertEqual(report["run_id"], "run-xyz")
             self.assertEqual(report["topic_ledger_records"], 3)
-            self.assertIn("not available", report["gemini_usage"])
+            self.assertIsNone(report["gemini_usage"]["dollar_cost"])
 
     def test_report_aggregates_provider_reported_gemini_tokens(self):
         import os
@@ -65,9 +65,9 @@ class OpsControlTests(unittest.TestCase):
             root = Path(temp)
             usage = root / "gemini-usage.jsonl"
             usage.write_text(
-                json.dumps({"usage_metadata_available": True, "prompt_tokens": 100, "candidate_tokens": 40, "total_tokens": 140}) + "\\n" +
-                json.dumps({"usage_metadata_available": True, "prompt_tokens": 60, "candidate_tokens": 20, "total_tokens": 80}) + "\\n" +
-                "not-json\\n",
+                json.dumps({"usage_metadata_available": True, "prompt_tokens": 100, "candidate_tokens": 40, "total_tokens": 140}) + "\n" +
+                json.dumps({"usage_metadata_available": True, "prompt_tokens": 60, "candidate_tokens": 20, "total_tokens": 80}) + "\n" +
+                "not-json\n",
                 encoding="utf-8",
             )
             old_cwd = Path.cwd()
