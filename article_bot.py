@@ -1011,7 +1011,6 @@ def choose_independent_topic(full_history, ledger):
     """Generate candidate pools and retain only concepts distinct from all known ideas."""
     combined_history = list(full_history) + list(ledger)
     allowed_categories = {"vendor_pricing_breakdown", "strategy_guide", "engineering_guide", "buyer_operations_guide"}
-    history_context = topic_history_context(combined_history, 150)
     diversity_directions = [
         "healthcare, logistics, education, financial services, manufacturing, cybersecurity",
         "CRM, ERP, analytics, developer platforms, AI tools, infrastructure and data software",
@@ -1020,6 +1019,9 @@ def choose_independent_topic(full_history, ledger):
         "implementation, migration, governance, metering accuracy, auditability and operational controls",
     ]
     for pool_attempt in range(4):
+        # Refresh after every rejected pool so the model sees concepts already
+        # rejected during this selection cycle and does not keep regenerating them.
+        history_context = topic_history_context(combined_history, 150)
         prompt = f"""
 You are the SaaS Pricing Lab topic discovery engine. Generate exactly 20 genuinely different article concepts.
 Return a JSON object with a candidates array. Each candidate must contain topic, title, category,
