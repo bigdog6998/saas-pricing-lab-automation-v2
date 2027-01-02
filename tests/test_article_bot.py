@@ -301,34 +301,38 @@ class StructuredPriceConflictTests(unittest.TestCase):
         self.assertEqual(len(result["conflicts"]), 2)
 
 
-class QuoteRepairTests(unittest.TestCase):
-    def setUp(self):
-        self.sources = [{
-            "url": "https://example.com/pricing-guide",
-            "title": "Pricing Guide",
-            "text": "A source document describing usage-based billing and customer budgeting.",
-        }]
+class ZeroQuotationPolicyTests(unittest.TestCase):
+    def test_allows_normal_prose_without_quotation_marks(self):
+        body = "<p>Usage-based billing connects charges to consumption.</p>"
+        self.assertEqual(article_bot.assert_no_quotations(body, "test stage"), body)
 
-    def test_article_without_quotes_does_not_call_model(self):
-        body = "<p>Usage-based billing can make costs vary with consumption.</p>"
-        with patch.object(article_bot, "gemini") as model:
-            self.assertEqual(article_bot.repair_quotes_with_supported_prose(body, self.sources), body)
-            model.assert_not_called()
+    def test_rejects_straight_double_quoted_passage(self):
+        with self.assertRaisesRegex(RuntimeError, "Zero-quotation policy"):
+            article_bot.assert_no_quotations('<p>The vendor calls this "flexible billing".</p>')
 
-    def test_quote_is_replaced_with_natural_prose(self):
-        body = '<p>The guide says, "usage-based billing and customer budgeting."</p>'
-        replacement = "<p>Usage-based billing connects charges to consumption, so teams should plan how they will monitor usage.</p>"
-        with patch.object(article_bot, "gemini", return_value=({"html": replacement}, [])):
-            result = article_bot.repair_quotes_with_supported_prose(body, self.sources)
-        self.assertEqual(result, replacement)
-        self.assertEqual(article_bot.extract_quoted_passages(result), [])
+    def test_rejects_curly_double_quoted_passage(self):
+        with self.assertRaisesRegex(RuntimeError, "Zero-quotation policy"):
+            article_bot.assert_no_quotations("<p>The vendor calls this “flexible billing”.</p>")
 
-    def test_rejects_repair_that_leaves_a_quote(self):
-        body = '<p>The guide says, "usage-based billing and customer budgeting."</p>'
-        still_quoted = '<p>The guide says, "usage-based billing."</p>'
-        with patch.object(article_bot, "gemini", return_value=({"html": still_quoted}, [])):
-            with self.assertRaisesRegex(RuntimeError, "direct quotations remained"):
-                article_bot.repair_quotes_with_supported_prose(body, self.sources)
+    def test_rejects_single_quoted_passage(self):
+        with self.assertRaisesRegex(RuntimeError, "Zero-quotation policy"):
+            article_bot.assert_no_quotations("<p>The vendor calls this 'flexible billing for teams'.</p>")
+
+    def test_rejects_html_blockquote_without_quote_marks(self):
+        with self.assertRaisesRegex(RuntimeError, "Zero-quotation policy"):
+            article_bot.assert_no_quotations("<blockquote><p>Source wording here.</p></blockquote>")
+
+    def test_allows_contractions_and_possessives(self):
+        body = "<p>Customers don't always know how a vendor's usage fees are calculated.</p>"
+        self.assertEqual(article_bot.assert_no_quotations(body), body)
+
+    def test_legacy_quote_repair_helper_is_now_a_rejecting_guard(self):
+        with self.assertRaisesRegex(RuntimeError, "Zero-quotation policy"):
+            article_bot.repair_quotes_with_supported_prose(
+                '<p>The guide says "usage-based billing".</p>',
+                [{"url": "https://example.com", "text": "usage-based billing"}],
+            )
+
 
 
 class PostWithoutImageTests(unittest.TestCase):
