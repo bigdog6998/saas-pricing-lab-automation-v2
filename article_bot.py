@@ -215,6 +215,44 @@ def comparable_text(value):
     return re.sub(r"\s+", " ", plain).strip()
 
 
+def practical_reader_action_count(value):
+    """Count concrete buyer/operator checks, not generic advice or repeated filler."""
+    blocks = re.findall(r"(?is)<(?:li|p)\\b[^>]*>(.*?)</(?:li|p)>", value or "")
+    if not blocks:
+        blocks = [value or ""]
+    generic = re.compile(
+        r"\\b(do your research|consider your needs|compare your options|choose the best|"
+        r"make an informed decision|evaluate your options|find the right solution)\\b", re.I
+    )
+    action = re.compile(
+        r"\\b(check|verify|confirm|calculate|compare|inspect|identify|review|test|measure|"
+        r"ask|request|map|estimate|audit|document|model|track|validate|look for)\\b", re.I
+    )
+    specific = re.compile(
+        r"\\b(price|pricing|plan|seat|user|usage|limit|overage|renewal|contract|billing|"
+        r"feature|integration|support|export|security|permission|workflow|budget|cost|"
+        r"margin|customer|volume|allowance|term|discount|fee|data|capacity)\\w*\\b", re.I
+    )
+    accepted = set()
+    for block in blocks:
+        text = comparable_text(block)
+        normalized = re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+        if len(normalized.split()) < 7 or generic.search(text):
+            continue
+        if action.search(text) and specific.search(text):
+            accepted.add(normalized)
+    return len(accepted)
+
+
+def validate_practical_reader_actions(value):
+    count = practical_reader_action_count(value)
+    if count < 3:
+        raise ValueError(
+            f"Article must contain at least 3 specific, non-generic practical reader checks or actions; found {count}"
+        )
+    return count
+
+
 def topic_tokens(value):
     """Return meaningful normalized words for conservative topic comparison."""
     stop = {
@@ -853,6 +891,10 @@ FETCHED SOURCES:
             values = result.get(key, [])
             if values:
                 reasons.append(f"{key}: {len(values)} finding(s)")
+        try:
+            validate_practical_reader_actions(body)
+        except ValueError as exc:
+            reasons.append("practical reader-action gate: " + str(exc))
         if result.get("title_issue"):
             reasons.append("title issue: " + str(result["title_issue"]))
         if result.get("excerpt_issue"):
