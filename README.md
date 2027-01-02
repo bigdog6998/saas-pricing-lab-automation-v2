@@ -16,22 +16,20 @@ A small workflow: find one fresh SaaS topic, research it with Google Search grou
 GitHub Actions → **SaaS Pricing Lab Articles** → **Run workflow**.
 
 - Choose 1–25 articles per batch.
-- Leave **Schedule future WordPress posts** off to save the results as drafts.
-- Turn it on only when you want WordPress to schedule the posts.
-- Choose 4, 5, or 6 hours between scheduled releases.
-
-WordPress future posts are dated in UTC and published by WordPress when their scheduled time arrives. GitHub does not need to run every four to six hours to release each queued post.
+- Every workflow run saves **drafts only**. Publishing and scheduling are disabled in the automation workflow.
+- Use the six-hour continuous campaign workflow for repeated batches of five.
+- Each run verifies WordPress draft status through the REST API and saves a run report artifact.
 
 ## Safety
 - The workflow is manual only; pushing code runs a syntax check, not article generation.
 - No articles are generated and no WordPress posts are created by a code push.
-- Scheduling is off by default.
+- Scheduling and automatic publishing are blocked by the workflow safety preflight.
 - No secrets are created, edited, deleted, or rotated by this project.
 - The workflow uses the existing `GEMINI_API_KEY`, `WP_USER`, and `WP_PRODUCTION_APP_PASSWORD`.
 - Target site is `https://saaspricinglab.com`.
 
 ## Batch size
-The workflow accepts up to 25 articles per run to keep runs manageable. Repeat batches to build a backlog of 100–1,000. It checks the latest 1,000 WordPress posts and starts each new scheduled batch after the last queued future post.
+The workflow accepts up to 25 articles per run to keep runs manageable. Repeat batches as needed; there is no lifetime article or draft ceiling. Duplicate protection checks the complete WordPress inventory and persistent topic history.
 
 ## Local syntax check
 ```bash
