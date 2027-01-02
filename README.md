@@ -17,7 +17,7 @@ GitHub Actions → **SaaS Pricing Lab Articles** → **Run workflow**.
 
 - Choose 1–25 articles per batch.
 - Every workflow run saves **drafts only**. Publishing and scheduling are disabled in the automation workflow.
-- Use the six-hour continuous campaign workflow for repeated batches of five.
+- Select **Continuous six-hour mode** in the main article workflow for repeated batches of five.
 - Each run verifies WordPress draft status through the REST API and saves a run report artifact.
 
 ## Safety
