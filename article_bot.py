@@ -349,12 +349,21 @@ def practical_reader_action_count(value):
     return len(accepted)
 
 
+def practical_check_section(value):
+    """Return the dedicated reader-check section, ending at the next H2."""
+    match = re.search(r"(?is)<h2\b[^>]*>\s*(?:what to check before you decide|questions to ask)\s*</h2>(.*?)(?=<h2\b|$)", value or "")
+    return match.group(1) if match else ""
+
+def practical_check_section_action_count(value):
+    return practical_reader_action_count(practical_check_section(value))
+
 def validate_practical_reader_actions(value):
-    count = practical_reader_action_count(value)
-    if count < 3:
-        raise ValueError(
-            f"Article must contain at least 3 specific, non-generic practical reader checks or actions; found {count}"
-        )
+    section = practical_check_section(value)
+    if not section:
+        raise ValueError("Article must include a dedicated What to Check Before You Decide or Questions to Ask section")
+    count = practical_reader_action_count(section)
+    if not 4 <= count <= 5:
+        raise ValueError(f"Dedicated practical section must contain 4–5 specific, non-generic checks; found {count}")
     return count
 
 
@@ -1057,7 +1066,7 @@ rounding, conversion, or cross-source stitching. Do not include direct quotation
 READER-VALUE REVIEW:
 The article should help a SaaS buyer, founder, or operator understand a specific pricing decision.
 Check that it explains who is affected, practical implications, meaningful trade-offs or limitations,
-and a practical section containing 3–5 specific questions or checks a reader can actually use. A broad sentence such as 'consider your needs' is not actionable. Questions should name the thing to inspect (for example usage variability, budget predictability, overage controls, value metric, customer segment, or margin exposure) only when relevant to the article's topic.
+and a dedicated What to Check Before You Decide or Questions to Ask section containing 4–5 specific questions or checks a reader can actually use. A broad sentence such as 'consider your needs' is not actionable. Questions should name the thing to inspect (for example usage variability, budget predictability, overage controls, value metric, customer segment, or margin exposure) only when relevant to the article's topic.
 Avoid generic filler, repetitive conclusions, keyword stuffing, sensational titles,
 fabricated first-hand experience, and claims of expertise not supplied by the author.
 Use clear plain English, descriptive headings, short paragraphs, and a useful non-clickbait title.
@@ -1219,7 +1228,7 @@ FETCHED SOURCES:
         # Repair missing practical actions and under-length output in two focused passes.
         for action_repair_attempt in range(2):
             current_list_items = re.findall(r"(?is)<li\b", body)
-            if word_count(body) >= EDITORIAL_MIN_WORDS and practical_reader_action_count(body) >= 3 and len(current_list_items) >= 3:
+            if word_count(body) >= EDITORIAL_MIN_WORDS and 4 <= practical_check_section_action_count(body) <= 5 and 4 <= len(re.findall(r"(?is)<li\\b", practical_check_section(body))) <= 5:
                 break
             action_repair_prompt = f"""
 Return ONLY JSON with one key: checklist_html. Do not rewrite or return the article.
@@ -1284,8 +1293,7 @@ ARTICLE:
     if max(word_count(p) for p in paragraphs) > 140:
         raise RuntimeError("A paragraph is too long; break it into shorter, easier-to-scan paragraphs")
     list_items = re.findall(r"(?is)<li\b[^>]*>(.*?)</li>", body)
-    if len(list_items) < 3 or practical_reader_action_count(body) < 3:
-        raise RuntimeError("Article needs at least three specific, non-generic practical reader checks or actions in its list")
+    validate_practical_reader_actions(body)
     article["quality_review"] = audit
     refs = "<h2>Sources</h2><ul>" + "".join(
         f'<li><a href="{html.escape(s["url"], quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(s["title"])}</a></li>'
