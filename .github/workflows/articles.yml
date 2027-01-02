@@ -40,6 +40,11 @@ on:
         required: true
         default: false
         type: boolean
+      resume_campaign:
+        description: "Resume the last saved campaign after its last fully completed batch"
+        required: true
+        default: false
+        type: boolean
       interval_hours:
         description: "Hours between scheduled releases (4, 5, or 6)"
         required: true
@@ -89,9 +94,13 @@ jobs:
         shell: bash
         run: |
           mkdir -p topic-history duplicate-index /tmp/topic-history-restore
+          mkdir -p run-state
           if git ls-remote --exit-code --heads origin topic-history >/dev/null 2>&1; then
             git fetch origin topic-history
             git archive FETCH_HEAD | tar -x -C /tmp/topic-history-restore
+            if [ -f /tmp/topic-history-restore/topic-history/campaign-checkpoint.json ]; then
+              cp /tmp/topic-history-restore/topic-history/campaign-checkpoint.json run-state/checkpoint.json
+            fi
             if find /tmp/topic-history-restore -type f -name '*.jsonl.gz' -print -quit | grep -q .; then
               python topic_history_store.py import --directory /tmp/topic-history-restore --ledger duplicate-index/topic-ledger.json
             elif [ -f duplicate-index/topic-ledger.json ]; then
@@ -116,7 +125,17 @@ jobs:
           python -m py_compile article_bot.py topic_history_store.py operations_guard.py
           python operations_guard.py ledger-check --ledger duplicate-index/topic-ledger.json
           mkdir -p run-state
-          python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase started --outcome "Preflight passed"
+          if [ "${{ inputs.resume_campaign }}" = "true" ] && [ "${{ inputs.continuous_six_hours }}" != "true" ]; then
+            echo "Campaign resume is only supported for continuous six-hour runs."
+            exit 1
+          fi
+          if [ "${{ inputs.resume_campaign }}" = "true" ]; then
+            test -s run-state/checkpoint.json || { echo "Resume requested but no saved campaign checkpoint exists."; exit 1; }
+            python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase started --outcome "Resumed from last completed batch" --preserve-campaign
+          else
+            rm -f run-state/checkpoint.json
+            python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase started --outcome "Preflight passed"
+          fi
       - name: Verify production configuration and WordPress authentication
         if: ${{ !inputs.writing_only && !inputs.auth_check_only }}
         env:
@@ -164,7 +183,12 @@ jobs:
             python article_bot.py --wp-write-test-only 2>&1 | tee -a run-state/production.log
           elif [ "${{ inputs.continuous_six_hours }}" = "true" ]; then
             start_seconds=$SECONDS
-            batch_number=0
+            if [ "${{ inputs.resume_campaign }}" = "true" ]; then
+              batch_number=$(python -c 'import json; print(int(json.load(open("run-state/checkpoint.json", encoding="utf-8")).get("last_completed_batch", 0)))')
+              echo "Resuming after completed batch ${batch_number}."
+            else
+              batch_number=0
+            fi
             while (( SECONDS - start_seconds < 21540 )); do
               batch_number=$((batch_number + 1))
               echo "===== SIX-HOUR SESSION: starting batch ${batch_number} (5 articles) =====" | tee -a run-state/production.log
@@ -211,6 +235,7 @@ jobs:
           set -euo pipefail
           rm -rf /tmp/topic-history-export
           python topic_history_store.py export --ledger duplicate-index/topic-ledger.json --directory /tmp/topic-history-export
+          if [ -f run-state/checkpoint.json ]; then cp run-state/checkpoint.json /tmp/campaign-checkpoint.json; fi
           mkdir -p run-state/topic-history-backup
           if compgen -G "/tmp/topic-history-export/*.jsonl.gz" > /dev/null; then cp /tmp/topic-history-export/*.jsonl.gz run-state/topic-history-backup/; fi
           cp operations_guard.py /tmp/operations_guard.py
@@ -226,6 +251,7 @@ jobs:
           fi
           rm -rf topic-history
           mkdir -p topic-history
+          if [ -f /tmp/campaign-checkpoint.json ]; then cp /tmp/campaign-checkpoint.json topic-history/campaign-checkpoint.json; fi
           if compgen -G "/tmp/topic-history-export/*.jsonl.gz" > /dev/null; then
             cp /tmp/topic-history-export/*.jsonl.gz topic-history/
           else

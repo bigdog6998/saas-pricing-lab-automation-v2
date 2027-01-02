@@ -49,6 +49,29 @@ class OperationsGuardTests(unittest.TestCase):
             failed = operations_guard.checkpoint(path, "run-1", "batch_failed", 3, "exit 1")
             self.assertEqual(failed["failed_batches"], 1)
 
+    def test_checkpoint_preserves_campaign_position_only_when_requested(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = str(Path(temp) / "checkpoint.json")
+            operations_guard.checkpoint(path, "run-1", "started")
+            operations_guard.checkpoint(path, "run-1", "batch_completed", 4)
+            fresh = operations_guard.checkpoint(path, "run-2", "started")
+            self.assertEqual(fresh["last_completed_batch"], 0)
+            resumed = operations_guard.checkpoint(path, "run-3", "started", preserve_campaign=True)
+            self.assertEqual(resumed["last_completed_batch"], 0)
+            operations_guard.checkpoint(path, "run-3", "batch_completed", 5)
+            resumed_again = operations_guard.checkpoint(path, "run-4", "started", preserve_campaign=True)
+            self.assertEqual(resumed_again["last_completed_batch"], 5)
+
+    def test_failed_batch_does_not_advance_resume_position(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = str(Path(temp) / "checkpoint.json")
+            operations_guard.checkpoint(path, "run-1", "started")
+            operations_guard.checkpoint(path, "run-1", "batch_completed", 1)
+            result = operations_guard.checkpoint(path, "run-1", "batch_failed", 2, "exit 1")
+            self.assertEqual(result["last_completed_batch"], 1)
+            resumed = operations_guard.checkpoint(path, "run-2", "started", preserve_campaign=True)
+            self.assertEqual(resumed["last_completed_batch"], 1)
+
     def test_new_run_does_not_inherit_old_batch_count(self):
         with tempfile.TemporaryDirectory() as temp:
             path = str(Path(temp) / "checkpoint.json")

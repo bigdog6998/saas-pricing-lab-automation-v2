@@ -72,6 +72,7 @@ def make_report(log_path, checkpoint_path=None, verification_path=None, ledger_p
         "failed_batches": int(checkpoint.get("failed_batches", 0)),
         "last_checkpoint_phase": checkpoint.get("phase"),
         "last_checkpoint_batch": checkpoint.get("last_batch"),
+        "last_completed_campaign_batch": int(checkpoint.get("last_completed_batch", 0)),
         "last_checkpoint_outcome": checkpoint.get("outcome"),
         "run_id": checkpoint.get("run_id"),
         "topic_ledger_records": ledger_records,
