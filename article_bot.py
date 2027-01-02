@@ -550,39 +550,31 @@ def extract_quoted_passages(value):
     return [comparable_text(p) for p in passages if comparable_text(p)]
 
 
-def repair_quotes_with_supported_prose(body, sources):
-    """Remove direct quotations and replace them only with source-grounded natural prose."""
-    if not extract_quoted_passages(body):
-        return body
-    prompt = f"""
-Edit this article to REMOVE every direct quotation, every quoted passage, and every HTML blockquote.
-Replace each removed quotation with natural, relevant prose that reads smoothly.
-A factual replacement is allowed ONLY when the exact fetched source text below directly supports it.
-Do not paraphrase the removed quote as though it were still a quotation.
-Do not invent facts, statistics, dates, prices, features, or source attributions.
-If no source-supported factual replacement is available, use only brief connective analysis
-that makes no new factual claim, or remove the passage. Preserve the article's useful structure.
-Do not add quotation marks around phrases for emphasis. Do not add any blockquote tags.
-Preserve all existing price-bearing sentences exactly, word-for-word.
-Return ONLY JSON with one key: html.
-ARTICLE:
-{body}
-FETCHED SOURCES:
-{json.dumps([{"url": s["url"], "title": s["title"], "text": s["text"][:9000]} for s in sources], ensure_ascii=False)}
-"""
-    repaired, _ = gemini(prompt)
-    repaired_body = clean_html(repaired.get("html", ""))
-    if not repaired_body or extract_quoted_passages(repaired_body):
-        raise RuntimeError("Quote repair failed: direct quotations remained after removal; article rejected")
-    price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
-    before_prices = [s for s in re.split(r"(?<=[.!?])\s+", comparable_text(body)) if price_pattern.search(s)]
-    after_prices = [s for s in re.split(r"(?<=[.!?])\s+", comparable_text(repaired_body)) if price_pattern.search(s)]
-    if before_prices != after_prices:
-        raise RuntimeError("Quote repair changed, added, or removed a price-bearing sentence")
-    if after_prices:
-        validate_article_price_claims(repaired_body, sources)
-    return repaired_body
+def contains_quotation_markup(value):
+    """Detect quotations in reader-facing text while ignoring HTML attribute delimiters and apostrophes."""
+    source = str(value or "")
+    if re.search(r"(?is)<blockquote\b", source):
+        return True
+    plain = html.unescape(re.sub(r"(?s)<[^>]+>", " ", source))
+    if re.search(r'["“”„‟«»]', plain):
+        return True
+    if re.search(r"‘[^’]+’", plain):
+        return True
+    # Paired straight single quotes are prohibited; contractions and possessives remain valid.
+    if re.search(r"(?<![A-Za-z0-9])'[^'\n]+'(?![A-Za-z0-9])", plain):
+        return True
+    return False
 
+
+def assert_no_quotations(value, stage="article"):
+    if contains_quotation_markup(value):
+        raise RuntimeError(f"Zero-quotation policy violation at {stage}; article rejected")
+
+
+def repair_quotes_with_supported_prose(body, sources=None):
+    """Legacy safety hook: reject quotes rather than generating a repair that might add more."""
+    assert_no_quotations(body, "quote-safety check")
+    return body
 
 def build_article(previous_titles, article_history=None):
     history_context = (article_history or [])[-150:]
