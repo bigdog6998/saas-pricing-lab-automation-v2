@@ -51,6 +51,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Restore persistent WordPress duplicate index
+        uses: actions/cache/restore@v4
+        with:
+          path: duplicate-index/wordpress-posts.json
+          key: wp-duplicate-index-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            wp-duplicate-index-${{ runner.os }}-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -61,6 +68,9 @@ jobs:
 
   create-articles:
     if: github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: saas-pricing-lab-wordpress-writes
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 360
     environment: wordpress-staging
@@ -92,6 +102,20 @@ jobs:
               --interval-hours "${{ inputs.interval_hours }}" \
               ${{ inputs.schedule_posts && '--schedule' || '' }}
           fi
+      - name: Check whether duplicate index was updated
+        if: always()
+        id: duplicate-index-cache
+        shell: bash
+        run: |
+          if [ -s duplicate-index/wordpress-posts.json ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save persistent WordPress duplicate index
+        if: always() && steps.duplicate-index-cache.outputs.available == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: duplicate-index/wordpress-posts.json
+          key: wp-duplicate-index-${{ runner.os }}-${{ github.run_id }}
       - name: Save writing-only article artifact
         if: ${{ inputs.writing_only && success() }}
         uses: actions/upload-artifact@v4
