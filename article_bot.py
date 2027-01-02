@@ -249,7 +249,7 @@ def existing_posts(force_full=False):
     modified_after = None
     if not full_rebuild:
         overlap = cached["synced_at"] - dt.timedelta(seconds=DUPLICATE_INDEX_OVERLAP_SECONDS)
-        modified_after = overlap.isoformat(timespec="seconds").replace("+00:00", "")
+        modified_after = overlap.isoformat(timespec="seconds")
 
     for status in ("publish", "draft", "future"):
         page = 1
