@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "run_id": "53360714048",
+  "updated_at": "2027-01-02T21:28:31.547810+00:00",
+  "phase": "batch_failed",
+  "last_batch": 1,
+  "last_completed_batch": 0,
+  "outcome": "exit 1",
+  "completed_batches": 0,
+  "failed_batches": 1,
+  "started_at": "2027-01-02T21:27:09.732835+00:00"
+}
