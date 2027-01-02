@@ -35,6 +35,11 @@ on:
         required: true
         default: false
         type: boolean
+      continuous_six_hours:
+        description: "Repeat batches of five continuously for up to six hours; save drafts only"
+        required: true
+        default: false
+        type: boolean
       interval_hours:
         description: "Hours between scheduled releases (4, 5, or 6)"
         required: true
@@ -96,6 +101,24 @@ jobs:
             python article_bot.py --auth-check-only
           elif [ "${{ inputs.wp_write_test_only }}" = "true" ]; then
             python article_bot.py --wp-write-test-only
+          elif [ "${{ inputs.continuous_six_hours }}" = "true" ]; then
+            if [ "${{ inputs.schedule_posts }}" = "true" ]; then
+              echo "Continuous six-hour mode is draft-only; scheduling must remain disabled."
+              exit 1
+            fi
+            start_seconds=$SECONDS
+            batch_number=0
+            while (( SECONDS - start_seconds < 21540 )); do
+              batch_number=$((batch_number + 1))
+              echo "===== SIX-HOUR SESSION: starting batch ${batch_number} (5 articles) ====="
+              if python article_bot.py --count "5" --interval-hours "6"; then
+                echo "===== SIX-HOUR SESSION: batch ${batch_number} finished ====="
+              else
+                batch_status=$?
+                echo "===== SIX-HOUR SESSION: batch ${batch_number} exited with code ${batch_status}; continuing ====="
+              fi
+            done
+            echo "Six-hour production window ended after ${batch_number} batches."
           else
             python article_bot.py \
               --count "${{ inputs.count }}" \
