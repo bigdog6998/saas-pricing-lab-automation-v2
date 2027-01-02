@@ -71,7 +71,7 @@ def record_gemini_usage(result):
     try:
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         with open(path, "a", encoding="utf-8") as handle:
-            handle.write(json.dumps(record, separators=(",", ":")) + "\\n")
+            handle.write(json.dumps(record, separators=(",", ":")) + "\n")
     except OSError as exc:
         # Telemetry must never interrupt article generation.
         print(f"WARNING: Could not record Gemini token usage: {exc}")
