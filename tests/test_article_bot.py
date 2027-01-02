@@ -74,22 +74,33 @@ class StructuredPriceConflictTests(unittest.TestCase):
 
     def evidence_claim(self, amount, source, evidence=None, **overrides):
         claim = self.claim(amount, source, **overrides)
+        claim["included_offering"] = overrides.get("included_offering", "contact management, deal tracking, and reporting")
         claim["evidence_text"] = evidence or (
-            f"Acme CRM Pro costs {amount} per user monthly on a subscription basis."
+            f"Acme CRM Pro costs {amount} per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         )
         return claim
 
     def test_article_price_sentence_requires_structured_source_support(self):
-        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [{"url":"https://a.example/pricing","text":sentence}]
         claim = self.evidence_claim("$20", "https://a.example/pricing", evidence=sentence)
         claim["article_sentence"] = sentence
         with patch.object(article_bot, "gemini", return_value=({"claims":[claim]}, [])):
             self.assertEqual(article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources), [sentence])
 
+    def test_article_price_requires_included_offering_in_same_paragraph(self):
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
+        sources = [{"url":"https://a.example/pricing","text":sentence}]
+        claim = self.evidence_claim("$20", "https://a.example/pricing", evidence=sentence)
+        claim["article_sentence"] = sentence
+        body = f"<p>{sentence}</p><p>The plan includes contact management, deal tracking, and reporting.</p>"
+        with patch.object(article_bot, "gemini", return_value=({"claims":[claim]}, [])):
+            with self.assertRaisesRegex(ValueError, "same paragraph"):
+                article_bot.validate_article_price_claims(body, sources)
+
     def test_article_price_uses_two_source_majority_and_discards_outlier(self):
-        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
-        outlier_sentence = "Acme CRM Pro costs $25 per user monthly on a subscription basis."
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
+        outlier_sentence = "Acme CRM Pro costs $25 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [
             {"url":"https://a.example/pricing","text":sentence},
             {"url":"https://b.example/pricing","text":sentence},
@@ -107,8 +118,8 @@ class StructuredPriceConflictTests(unittest.TestCase):
             self.assertEqual(article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources), [sentence])
 
     def test_article_price_cannot_use_discarded_outlier(self):
-        sentence = "Acme CRM Pro costs $25 per user monthly on a subscription basis."
-        majority = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sentence = "Acme CRM Pro costs $25 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
+        majority = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [
             {"url":"https://a.example/pricing","text":majority},
             {"url":"https://b.example/pricing","text":majority},
@@ -127,8 +138,8 @@ class StructuredPriceConflictTests(unittest.TestCase):
                 article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources)
 
     def test_article_starting_price_and_range_are_not_conflicts(self):
-        starting = "Acme CRM Pro starts at $20 per user monthly on a subscription basis."
-        range_sentence = "Acme CRM Pro costs $20 to $50 per user monthly on a subscription basis."
+        starting = "Acme CRM Pro starts at $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
+        range_sentence = "Acme CRM Pro costs $20 to $50 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [
             {"url":"https://a.example/pricing","text":starting},
             {"url":"https://b.example/pricing","text":range_sentence},
@@ -151,14 +162,14 @@ class StructuredPriceConflictTests(unittest.TestCase):
             )
 
     def test_article_price_sentence_without_extracted_claim_is_rejected(self):
-        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [{"url":"https://a.example/pricing","text":sentence}]
         with patch.object(article_bot, "gemini", return_value=({"claims":[]}, [])):
             with self.assertRaisesRegex(RuntimeError, "no source-verified"):
                 article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources)
 
     def test_article_price_sentence_cannot_omit_context(self):
-        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         article_sentence = "The Pro plan costs $20."
         sources = [{"url":"https://a.example/pricing","text":sentence}]
         claim = self.evidence_claim("$20", "https://a.example/pricing", evidence=sentence)
@@ -168,8 +179,8 @@ class StructuredPriceConflictTests(unittest.TestCase):
                 article_bot.validate_article_price_claims(f"<p>{article_sentence}</p>", sources)
 
     def test_article_price_sentence_rejects_unresolved_source_disagreement(self):
-        sentence_a = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
-        sentence_b = "Acme CRM Pro costs $25 per user monthly on a subscription basis."
+        sentence_a = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
+        sentence_b = "Acme CRM Pro costs $25 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [
             {"url":"https://a.example/pricing","text":sentence_a},
             {"url":"https://b.example/pricing","text":sentence_b},
@@ -185,7 +196,7 @@ class StructuredPriceConflictTests(unittest.TestCase):
     def test_verified_claim_requires_exact_passage_from_its_own_source(self):
         sources = [
             {"url": "https://a.example/pricing", "text":
-             "Acme CRM Pro costs $20 per user monthly on a subscription basis."}
+             "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."}
         ]
         claim = self.evidence_claim("$20", "https://a.example/pricing")
         result = article_bot.resolve_verified_price_conflicts([claim], sources)
@@ -194,9 +205,9 @@ class StructuredPriceConflictTests(unittest.TestCase):
     def test_rejects_price_amount_not_in_source_passage(self):
         sources = [
             {"url": "https://a.example/pricing", "text":
-             "Acme CRM Pro costs $20 per user monthly on a subscription basis."}
+             "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."}
         ]
-        claim = self.evidence_claim("$25", "https://a.example/pricing", evidence="Acme CRM Pro costs $20 per user monthly on a subscription basis.")
+        claim = self.evidence_claim("$25", "https://a.example/pricing", evidence="Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting.")
         with self.assertRaisesRegex(ValueError, "not present"):
             article_bot.resolve_verified_price_conflicts([claim], sources)
 
@@ -204,11 +215,11 @@ class StructuredPriceConflictTests(unittest.TestCase):
         sources = [
             {"url": "https://a.example/pricing", "text": "Acme CRM Pro costs $20."},
             {"url": "https://b.example/pricing", "text":
-             "The $20 price is per user monthly on a subscription basis."},
+             "The $20 price is per user monthly on a subscription basis, including contact management, deal tracking, and reporting."},
         ]
         claim = self.evidence_claim(
             "$20", "https://a.example/pricing",
-            evidence="Acme CRM Pro costs $20 per user monthly on a subscription basis."
+            evidence="Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         )
         with self.assertRaisesRegex(ValueError, "contiguous passage"):
             article_bot.resolve_verified_price_conflicts([claim], sources)
