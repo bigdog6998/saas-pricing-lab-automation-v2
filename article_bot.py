@@ -825,12 +825,13 @@ def assert_no_quotations(value, stage="article"):
 
 
 def build_article(previous_titles, article_history=None):
-    history_context = (article_history or [])[-150:]
-    known_titles = {str(item.get("title", "")).casefold() for item in history_context}
-    for old_title in previous_titles[-150:]:
+    full_history = list(article_history or [])
+    history_context = full_history[-150:]
+    known_titles = {str(item.get("title", "")).casefold() for item in full_history}
+    for old_title in previous_titles:
         if str(old_title).casefold() not in known_titles:
-            history_context.append({"title": str(old_title), "angles": []})
-    history_context = history_context[-150:]
+            full_history.append({"title": str(old_title), "angles": []})
+    history_context = full_history[-150:]
     plan_prompt = f"""
 You are the topic planner for SaaS Pricing Lab. Propose ONE article idea only; do not research or draft.
 Return JSON with topic, title, category, reader_problem, angle, and outline (5–7 concise H2 headings).
@@ -844,7 +845,10 @@ Return a distinct reader problem and outline. Do not lightly reword existing art
     plan, _ = gemini(plan_prompt)
     if not isinstance(plan, dict) or not plan.get("title") or not isinstance(plan.get("outline"), list) or len(plan["outline"]) < 4:
         raise RuntimeError("Topic planner returned an incomplete title or outline")
-    early_reason = early_topic_similarity_reason(plan, history_context)
+    allowed_categories = {"vendor_pricing_breakdown", "strategy_guide", "engineering_guide", "buyer_operations_guide"}
+    if plan.get("category") not in allowed_categories:
+        raise RuntimeError("Topic planner returned an invalid article category; no draft will be generated")
+    early_reason = early_topic_similarity_reason(plan, full_history)
     if early_reason:
         raise RuntimeError("Topic rejected before research/drafting: " + early_reason)
     planned_outline = "\n".join(str(x) for x in plan["outline"])
