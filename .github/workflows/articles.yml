@@ -9,6 +9,7 @@ on:
       - "article_bot.py"
       - ".github/workflows/articles.yml"
       - "topic_history_store.py"
+      - "operations_guard.py"
       - "tests/**"
   workflow_dispatch:
     inputs:
@@ -61,9 +62,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check Python syntax, pricing evidence, and quote-repair regressions
+      - name: Check Python syntax and regression tests
         run: |
-          python -m py_compile article_bot.py
+          python -m py_compile article_bot.py topic_history_store.py operations_guard.py
           python -m unittest discover -s tests -v
 
   create-articles:
@@ -90,20 +91,29 @@ jobs:
       - name: Restore permanent compressed topic history
         shell: bash
         run: |
-          mkdir -p topic-history duplicate-index
+          mkdir -p topic-history duplicate-index /tmp/topic-history-restore
           if git ls-remote --exit-code --heads origin topic-history >/dev/null 2>&1; then
             git fetch origin topic-history
-            mkdir -p /tmp/topic-history-restore
             git archive FETCH_HEAD | tar -x -C /tmp/topic-history-restore
             python topic_history_store.py import --directory /tmp/topic-history-restore --ledger duplicate-index/topic-ledger.json
           else
             echo "No permanent topic-history branch exists yet; starting an empty archive."
           fi
+          if [ -f duplicate-index/topic-ledger.json ]; then
+            python operations_guard.py ledger-check --ledger duplicate-index/topic-ledger.json
+          else
+            echo '{"version":1,"records":[]}' > duplicate-index/topic-ledger.json
+            echo "Initialized a valid empty topic ledger."
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check Python syntax
-        run: python -m py_compile article_bot.py
+      - name: Check Python syntax and operational preflight
+        run: |
+          python -m py_compile article_bot.py topic_history_store.py operations_guard.py
+          python operations_guard.py ledger-check --ledger duplicate-index/topic-ledger.json
+          mkdir -p run-state
+          python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase started --outcome "Preflight passed"
       - name: Generate and save article batch
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -112,13 +122,16 @@ jobs:
           WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
           ENABLE_SCHEDULING: ${{ inputs.schedule_posts }}
+        shell: bash
         run: |
+          mkdir -p run-state
+          : > run-state/production.log
           if [ "${{ inputs.writing_only }}" = "true" ]; then
-            python article_bot.py --writing-only
+            python article_bot.py --writing-only 2>&1 | tee -a run-state/production.log
           elif [ "${{ inputs.auth_check_only }}" = "true" ]; then
-            python article_bot.py --auth-check-only
+            python article_bot.py --auth-check-only 2>&1 | tee -a run-state/production.log
           elif [ "${{ inputs.wp_write_test_only }}" = "true" ]; then
-            python article_bot.py --wp-write-test-only
+            python article_bot.py --wp-write-test-only 2>&1 | tee -a run-state/production.log
           elif [ "${{ inputs.continuous_six_hours }}" = "true" ]; then
             if [ "${{ inputs.schedule_posts }}" = "true" ]; then
               echo "Continuous six-hour mode is draft-only; scheduling must remain disabled."
@@ -128,20 +141,25 @@ jobs:
             batch_number=0
             while (( SECONDS - start_seconds < 21540 )); do
               batch_number=$((batch_number + 1))
-              echo "===== SIX-HOUR SESSION: starting batch ${batch_number} (5 articles) ====="
-              if python article_bot.py --count "5" --interval-hours "6"; then
-                echo "===== SIX-HOUR SESSION: batch ${batch_number} finished ====="
+              echo "===== SIX-HOUR SESSION: starting batch ${batch_number} (5 articles) =====" | tee -a run-state/production.log
+              if python article_bot.py --count "5" --interval-hours "6" 2>&1 | tee -a run-state/production.log; then
+                python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase batch_completed --batch "$batch_number" --outcome success
+                echo "===== SIX-HOUR SESSION: batch ${batch_number} finished =====" | tee -a run-state/production.log
               else
-                batch_status=$?
-                echo "===== SIX-HOUR SESSION: batch ${batch_number} exited with code ${batch_status}; continuing ====="
+                batch_status=${PIPESTATUS[0]}
+                python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase batch_failed --batch "$batch_number" --outcome "exit ${batch_status}"
+                echo "===== SIX-HOUR SESSION: batch ${batch_number} exited with code ${batch_status}; continuing =====" | tee -a run-state/production.log
               fi
             done
-            echo "Six-hour production window ended after ${batch_number} batches."
+            echo "Six-hour production window ended after ${batch_number} batches." | tee -a run-state/production.log
           else
-            python article_bot.py \
-              --count "${{ inputs.count }}" \
-              --interval-hours "${{ inputs.interval_hours }}" \
-              ${{ inputs.schedule_posts && '--schedule' || '' }}
+            if python article_bot.py --count "${{ inputs.count }}" --interval-hours "${{ inputs.interval_hours }}" ${{ inputs.schedule_posts && '--schedule' || '' }} 2>&1 | tee -a run-state/production.log; then
+              python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase batch_completed --batch 1 --outcome success
+            else
+              batch_status=${PIPESTATUS[0]}
+              python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase batch_failed --batch 1 --outcome "exit ${batch_status}"
+              exit "${batch_status}"
+            fi
           fi
       - name: Save persistent WordPress duplicate index
         if: always() && hashFiles('duplicate-index/wordpress-posts.json') != ''
@@ -151,10 +169,11 @@ jobs:
             duplicate-index/wordpress-posts.json
             duplicate-index/topic-ledger.json
           key: wp-duplicate-index-${{ runner.os }}-${{ github.run_id }}
-      - name: Persist compressed topic-history shards
+      - name: Persist and verify compressed topic-history shards
         if: always() && hashFiles('duplicate-index/topic-ledger.json') != ''
         shell: bash
         run: |
+          set -euo pipefail
           rm -rf /tmp/topic-history-export
           python topic_history_store.py export --ledger duplicate-index/topic-ledger.json --directory /tmp/topic-history-export
           git config user.name "github-actions[bot]"
@@ -173,18 +192,52 @@ jobs:
           else
             echo "No topic records to archive yet."
           fi
+          python operations_guard.py validate --ledger duplicate-index/topic-ledger.json --archive topic-history
           git add -A topic-history
           if ! git diff --cached --quiet; then
             git commit -m "Update compressed topic history"
             git push origin HEAD:topic-history
           else
             echo "Topic history archive is already current."
-          git status --short
           fi
-      - name: Save writing-only article artifact
-        if: ${{ inputs.writing_only && success() }}
+      - name: Write run summary
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p run-state
+          DRAFTS=0
+          if [ -f run-state/production.log ]; then
+            DRAFTS=$(grep -cE '^WordPress draft:' run-state/production.log || true)
+          fi
+          BATCHES=0
+          if [ -f run-state/checkpoint.json ]; then
+            BATCHES=$(python -c 'import json; print(json.load(open("run-state/checkpoint.json", encoding="utf-8")).get("completed_batches", 0))')
+          fi
+          RECORDS=0
+          if [ -f duplicate-index/topic-ledger.json ]; then
+            RECORDS=$(python -c 'import json; print(len(json.load(open("duplicate-index/topic-ledger.json", encoding="utf-8")).get("records", [])))')
+          fi
+          {
+            echo "# SaaS Pricing Lab run summary"
+            echo ""
+            echo "- GitHub run: ${{ github.run_id }}"
+            echo "- Workflow result: ${{ job.status }}"
+            echo "- Successfully completed batches: ${BATCHES}"
+            echo "- WordPress draft confirmations in log: ${DRAFTS}"
+            echo "- Topic-history records in ledger: ${RECORDS}"
+            echo "- Scheduling requested: ${{ inputs.schedule_posts }}"
+            echo "- Continuous six-hour mode: ${{ inputs.continuous_six_hours }}"
+            echo ""
+            echo "Draft confirmations are counted from explicit WordPress response lines; they are not inferred from article attempts."
+          } > run-state/summary.md
+          cat run-state/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload recovery and run-report artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: article-writing-test-${{ github.run_number }}
-          path: article-test/
-          retention-days: 7
+          name: saas-pricing-lab-run-${{ github.run_id }}
+          path: |
+            run-state/
+            duplicate-index/topic-ledger.json
+          if-no-files-found: warn
+          retention-days: 30
