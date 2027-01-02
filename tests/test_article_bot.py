@@ -1,7 +1,63 @@
 import unittest
+import os
+import tempfile
 from unittest.mock import patch
 
 import article_bot
+
+
+class PersistentDuplicateIndexTests(unittest.TestCase):
+    def test_first_run_builds_full_index_and_second_run_uses_modified_after(self):
+        with tempfile.TemporaryDirectory() as directory:
+            index_path = os.path.join(directory, "wordpress-posts.json")
+            published = [{
+                "id": 101, "slug": "first-post", "title": {"rendered": "First Post"},
+                "excerpt": {"rendered": "Summary"}, "content": {"rendered": "<h2>Angle</h2>"},
+                "date_gmt": "2027-01-01T00:00:00", "modified_gmt": "2027-01-01T00:00:00",
+                "status": "publish",
+            }]
+            base_responses = [
+                {"id": 7, "capabilities": {"edit_others_posts": True}},
+                published, [], [],
+            ]
+            with patch.dict(os.environ, {"WP_DUPLICATE_INDEX_PATH": index_path}):
+                with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+                    with patch.object(article_bot, "request_json", side_effect=base_responses) as request:
+                        titles, _, history = article_bot.existing_posts()
+                    self.assertEqual(titles, ["First Post"])
+                    self.assertEqual(history[0]["id"], 101)
+                    self.assertTrue(os.path.exists(index_path))
+                    changed = [{
+                        "id": 102, "slug": "second-post", "title": {"rendered": "Second Post"},
+                        "excerpt": {"rendered": "New summary"}, "content": {"rendered": "<h2>New angle</h2>"},
+                        "date_gmt": "2027-01-02T00:00:00", "modified_gmt": "2027-01-02T00:00:00",
+                        "status": "draft",
+                    }]
+                    with patch.object(article_bot, "request_json", side_effect=[
+                        {"id": 7, "capabilities": {"edit_others_posts": True}},
+                        [], changed, [],
+                    ]) as incremental_request:
+                        titles, _, history = article_bot.existing_posts()
+                self.assertEqual(set(titles), {"First Post", "Second Post"})
+                self.assertEqual({item["id"] for item in history}, {101, 102})
+                queried_urls = [call.args[0] for call in incremental_request.call_args_list[1:]]
+                self.assertTrue(all("modified_after=" in url for url in queried_urls))
+
+
+    def test_corrupt_index_falls_back_to_full_wordpress_inventory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            index_path = os.path.join(directory, "wordpress-posts.json")
+            with open(index_path, "w", encoding="utf-8") as handle:
+                handle.write("{broken")
+            with patch.dict(os.environ, {"WP_DUPLICATE_INDEX_PATH": index_path}):
+                with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+                    with patch.object(article_bot, "request_json", side_effect=[
+                        {"id": 7, "capabilities": {"edit_others_posts": True}},
+                        [], [], [],
+                    ]) as request:
+                        article_bot.existing_posts()
+            urls = [call.args[0] for call in request.call_args_list[1:]]
+            self.assertTrue(all("modified_after=" not in url for url in urls))
 
 
 class ExistingPostsInventoryTests(unittest.TestCase):
