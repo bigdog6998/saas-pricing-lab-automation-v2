@@ -395,7 +395,7 @@ def early_topic_similarity_reason(plan, history):
         old_text = " ".join([str(old.get("title", "")), str(old.get("excerpt", "")), " ".join(old.get("angles", []) if isinstance(old.get("angles", []), list) else [])])
         shared = len(candidate_tokens & topic_tokens(old_text))
         score = cosine_topic_similarity(candidate, old_text)
-        if score >= 0.72 and shared >= 4:
+        if score >= 0.55 and shared >= 4:
             return f"early cosine topic similarity {score:.2f} with existing article: {old.get('title', '')}"
     return None
 
@@ -563,7 +563,8 @@ def resolve_verified_price_conflicts(claims, sources):
 def is_vendor_pricing_breakdown(article):
     if not isinstance(article, dict): return False
     category = str(article.get("category", "")).strip().casefold().replace("-", "_").replace(" ", "_")
-    if category == "vendor_pricing_breakdown": return True
+    if category:
+        return category == "vendor_pricing_breakdown"
     title = str(article.get("title", "")).strip()
     return bool(re.match(r"^[A-Z][A-Za-z0-9&.+-]*(?:\s+[A-Z][A-Za-z0-9&.+-]*){0,2}\s+(?:pricing|plans|costs)\b", title, re.I))
 
