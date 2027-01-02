@@ -565,10 +565,10 @@ FETCHED SOURCES:
     price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
     before_prices = [s for s in re.split(r"(?<=[.!?])\s+", comparable_text(body)) if price_pattern.search(s)]
     after_prices = [s for s in re.split(r"(?<=[.!?])\s+", comparable_text(repaired_body)) if price_pattern.search(s)]
-    if any(not source_contains_exact(s, sources) for s in after_prices):
-        raise RuntimeError("Quote repair introduced a price claim not copied word-for-word from one fetched source")
-    if any(source_contains_exact(s, sources) and s not in after_prices for s in before_prices):
-        raise RuntimeError("Quote repair changed or removed a verified price sentence")
+    if before_prices != after_prices:
+        raise RuntimeError("Quote repair changed, added, or removed a price-bearing sentence")
+    if after_prices:
+        validate_article_price_claims(repaired_body, sources)
     return repaired_body
 
 
