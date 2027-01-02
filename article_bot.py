@@ -357,12 +357,28 @@ def resolve_price_conflicts(claims):
 
     accepted, outliers, conflicts = [], [], []
     for context, signatures in grouped.items():
+        # One URL is one independent source. If that URL makes incompatible
+        # claims for the same context, exclude all of its claims from voting.
+        claims_by_source = {}
+        for signature, source_claims in signatures.items():
+            for source_url, claim in source_claims.items():
+                claims_by_source.setdefault(source_url, []).append((signature, claim))
+        internally_conflicted_sources = {
+            source_url for source_url, entries in claims_by_source.items()
+            if len({signature for signature, _ in entries}) > 1
+        }
+        for source_url in internally_conflicted_sources:
+            conflicts.extend(claim for _, claim in claims_by_source[source_url])
+            for source_claims in signatures.values():
+                source_claims.pop(source_url, None)
+
         # Compare fixed prices only with fixed prices, ranges only with ranges,
         # and starting prices only with starting prices. A starting price and a
         # range may coexist without either one overriding other claim types.
         by_kind = {}
         for signature, source_claims in signatures.items():
-            by_kind.setdefault(signature[0], {})[signature] = source_claims
+            if source_claims:
+                by_kind.setdefault(signature[0], {})[signature] = source_claims
         for kind_signatures in by_kind.values():
             ranked = sorted(kind_signatures.items(), key=lambda item: len(item[1]), reverse=True)
             if len(ranked) == 1:
