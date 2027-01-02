@@ -63,7 +63,9 @@ class OpsControlTests(unittest.TestCase):
         import os
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            usage = root / "gemini-usage.jsonl"
+            usage_dir = root / "run-state"
+            usage_dir.mkdir()
+            usage = usage_dir / "gemini-usage.jsonl"
             usage.write_text(
                 json.dumps({"usage_metadata_available": True, "prompt_tokens": 100, "candidate_tokens": 40, "total_tokens": 140}) + "\n" +
                 json.dumps({"usage_metadata_available": True, "prompt_tokens": 60, "candidate_tokens": 20, "total_tokens": 80}) + "\n" +
