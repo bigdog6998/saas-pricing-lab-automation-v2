@@ -61,6 +61,13 @@ class PersistentDuplicateIndexTests(unittest.TestCase):
 
 
 class ExistingPostsInventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.tempdir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tempdir.cleanup)
+        self.env_patch = patch.dict(os.environ, {"WP_DUPLICATE_INDEX_PATH": os.path.join(self.tempdir.name, "index.json")})
+        self.env_patch.start()
+        self.addCleanup(self.env_patch.stop)
+
     def test_requires_visibility_into_other_authors_posts(self):
         with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
             with patch.object(article_bot, "request_json", return_value={"id": 7, "capabilities": {"edit_others_posts": False}}) as request:
@@ -70,17 +77,17 @@ class ExistingPostsInventoryTests(unittest.TestCase):
 
     def test_reads_published_drafts_and_scheduled_posts_without_author_filter(self):
         published = [{
-            "slug": "published-one", "title": {"rendered": "Published One"},
+            "id": 1, "slug": "published-one", "title": {"rendered": "Published One"},
             "excerpt": {"rendered": "Published summary"}, "content": {"rendered": "<h2>Published angle</h2>"},
             "status": "publish",
         }]
         draft = [{
-            "slug": "draft-one", "title": {"rendered": "Draft One"},
+            "id": 2, "slug": "draft-one", "title": {"rendered": "Draft One"},
             "excerpt": {"rendered": "Draft summary"}, "content": {"rendered": "<h2>Draft angle</h2>"},
             "status": "draft",
         }]
         future = [{
-            "slug": "future-one", "title": {"rendered": "Future One"},
+            "id": 3, "slug": "future-one", "title": {"rendered": "Future One"},
             "excerpt": {"rendered": "Future summary"}, "content": {"rendered": "<h2>Future angle</h2>"},
             "date_gmt": "2027-01-03T12:00:00", "status": "future",
         }]
@@ -101,19 +108,20 @@ class ExistingPostsInventoryTests(unittest.TestCase):
 
 
     def test_inventory_paginates_beyond_ten_pages_until_complete(self):
-        full_page = [{
-            "slug": f"post-{i}", "title": {"rendered": f"Post {i}"},
+        pages = [[{
+            "id": page * 100 + i + 1, "slug": f"post-{page * 100 + i}",
+            "title": {"rendered": f"Post {page * 100 + i}"},
             "excerpt": {"rendered": ""}, "content": {"rendered": ""},
             "status": "publish",
-        } for i in range(100)]
+        } for i in range(100)] for page in range(10)]
         final_page = [{
-            "slug": "post-1000", "title": {"rendered": "Post 1000"},
+            "id": 1001, "slug": "post-1000", "title": {"rendered": "Post 1000"},
             "excerpt": {"rendered": ""}, "content": {"rendered": ""},
             "status": "publish",
         }]
         responses = [
             {"id": 7, "capabilities": {"edit_others_posts": True}},
-            *([full_page] * 10),
+            *pages,
             final_page,
             [],
             [],
