@@ -26,6 +26,7 @@ def validate_archive(directory):
     root = Path(directory)
     shards = sorted(root.rglob("*.jsonl.gz")) if root.exists() else []
     count = 0
+    archive_bytes = sum(shard.stat().st_size for shard in shards)
     for shard in shards:
         with gzip.open(shard, "rt", encoding="utf-8") as handle:
             for line_no, line in enumerate(handle, 1):
@@ -35,17 +36,17 @@ def validate_archive(directory):
                 if not isinstance(record, dict):
                     raise ValueError(f"{shard}:{line_no} is not a JSON object.")
                 count += 1
-    return len(shards), count
+    return len(shards), count, archive_bytes
 
 
 def verify_export(ledger_path, archive_dir):
     ledger = validate_ledger(ledger_path)
-    shards, archived = validate_archive(archive_dir)
+    shards, archived, archive_bytes = validate_archive(archive_dir)
     if archived != len(ledger["records"]):
         raise ValueError(f"Archive record count {archived} does not match ledger count {len(ledger['records'])}.")
     if len(ledger["records"]) and not shards:
         raise ValueError("Non-empty topic ledger produced no compressed archive shards.")
-    return {"ledger_records": len(ledger["records"]), "archive_records": archived, "shards": shards}
+    return {"ledger_records": len(ledger["records"]), "archive_records": archived, "shards": shards, "archive_bytes": archive_bytes}
 
 
 def checkpoint(path, run_id, phase, batch=0, outcome=""):
@@ -57,9 +58,11 @@ def checkpoint(path, run_id, phase, batch=0, outcome=""):
         if previous.get("run_id") == str(run_id):
             current["started_at"] = previous.get("started_at") or previous.get("updated_at")
             current["completed_batches"] = int(previous.get("completed_batches", 0)) + (1 if phase == "batch_completed" else 0)
+            current["failed_batches"] = int(previous.get("failed_batches", 0)) + (1 if phase == "batch_failed" else 0)
         else:
             current["started_at"] = current["updated_at"]
             current["completed_batches"] = 1 if phase == "batch_completed" else 0
+            current["failed_batches"] = 1 if phase == "batch_failed" else 0
     else:
         current["started_at"] = current["updated_at"]
         current["completed_batches"] = 1 if phase == "batch_completed" else 0
