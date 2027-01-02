@@ -40,6 +40,267 @@ class TopicDuplicateTests(unittest.TestCase):
         self.assertIsNone(article_bot.duplicate_topic_reason(article, history))
 
 
+class StructuredPriceConflictTests(unittest.TestCase):
+    def claim(self, amount, source, **overrides):
+        claim = {
+            "product": "Acme CRM",
+            "plan": "Pro",
+            "billing_period": "monthly",
+            "seat_type": "per user",
+            "pricing_basis": "subscription",
+            "kind": "fixed",
+            "amounts": [amount],
+            "source_url": source,
+        }
+        claim.update(overrides)
+        return claim
+
+
+    def evidence_claim(self, amount, source, evidence=None, **overrides):
+        claim = self.claim(amount, source, **overrides)
+        claim["evidence_text"] = evidence or (
+            f"Acme CRM Pro costs {amount} per user monthly on a subscription basis."
+        )
+        return claim
+
+    def test_article_price_sentence_requires_structured_source_support(self):
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sources = [{"url":"https://a.example/pricing","text":sentence}]
+        claim = self.evidence_claim("$20", "https://a.example/pricing", evidence=sentence)
+        claim["article_sentence"] = sentence
+        with patch.object(article_bot, "gemini", return_value=({"claims":[claim]}, [])):
+            self.assertEqual(article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources), [sentence])
+
+    def test_article_price_uses_two_source_majority_and_discards_outlier(self):
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        outlier_sentence = "Acme CRM Pro costs $25 per user monthly on a subscription basis."
+        sources = [
+            {"url":"https://a.example/pricing","text":sentence},
+            {"url":"https://b.example/pricing","text":sentence},
+            {"url":"https://c.example/pricing","text":outlier_sentence},
+        ]
+        claims = []
+        for url in ("https://a.example/pricing", "https://b.example/pricing"):
+            claim = self.evidence_claim("$20", url, evidence=sentence)
+            claim["article_sentence"] = sentence
+            claims.append(claim)
+        outlier = self.evidence_claim("$25", "https://c.example/pricing", evidence=outlier_sentence)
+        outlier["article_sentence"] = ""
+        claims.append(outlier)
+        with patch.object(article_bot, "gemini", return_value=({"claims":claims}, [])):
+            self.assertEqual(article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources), [sentence])
+
+    def test_article_price_cannot_use_discarded_outlier(self):
+        sentence = "Acme CRM Pro costs $25 per user monthly on a subscription basis."
+        majority = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sources = [
+            {"url":"https://a.example/pricing","text":majority},
+            {"url":"https://b.example/pricing","text":majority},
+            {"url":"https://c.example/pricing","text":sentence},
+        ]
+        claims = []
+        for url in ("https://a.example/pricing", "https://b.example/pricing"):
+            claim = self.evidence_claim("$20", url, evidence=majority)
+            claim["article_sentence"] = ""
+            claims.append(claim)
+        outlier = self.evidence_claim("$25", "https://c.example/pricing", evidence=sentence)
+        outlier["article_sentence"] = sentence
+        claims.append(outlier)
+        with patch.object(article_bot, "gemini", return_value=({"claims":claims}, [])):
+            with self.assertRaisesRegex(RuntimeError, "outlier"):
+                article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources)
+
+    def test_article_starting_price_and_range_are_not_conflicts(self):
+        starting = "Acme CRM Pro starts at $20 per user monthly on a subscription basis."
+        range_sentence = "Acme CRM Pro costs $20 to $50 per user monthly on a subscription basis."
+        sources = [
+            {"url":"https://a.example/pricing","text":starting},
+            {"url":"https://b.example/pricing","text":range_sentence},
+        ]
+        first = self.evidence_claim(
+            "$20", "https://a.example/pricing", evidence=starting,
+            kind="starting"
+        )
+        first["article_sentence"] = starting
+        second = self.evidence_claim(
+            None, "https://b.example/pricing", evidence=range_sentence,
+            kind="range", amounts=["$20", "$50"]
+        )
+        second["article_sentence"] = range_sentence
+        body = f"<p>{starting}</p><p>{range_sentence}</p>"
+        with patch.object(article_bot, "gemini", return_value=({"claims":[first,second]}, [])):
+            self.assertEqual(
+                article_bot.validate_article_price_claims(body, sources),
+                [starting, range_sentence],
+            )
+
+    def test_article_price_sentence_without_extracted_claim_is_rejected(self):
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sources = [{"url":"https://a.example/pricing","text":sentence}]
+        with patch.object(article_bot, "gemini", return_value=({"claims":[]}, [])):
+            with self.assertRaisesRegex(RuntimeError, "no source-verified"):
+                article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources)
+
+    def test_article_price_sentence_cannot_omit_context(self):
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        article_sentence = "The Pro plan costs $20."
+        sources = [{"url":"https://a.example/pricing","text":sentence}]
+        claim = self.evidence_claim("$20", "https://a.example/pricing", evidence=sentence)
+        claim["article_sentence"] = article_sentence
+        with patch.object(article_bot, "gemini", return_value=({"claims":[claim]}, [])):
+            with self.assertRaisesRegex(ValueError, "pricing context"):
+                article_bot.validate_article_price_claims(f"<p>{article_sentence}</p>", sources)
+
+    def test_article_price_sentence_rejects_unresolved_source_disagreement(self):
+        sentence_a = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sentence_b = "Acme CRM Pro costs $25 per user monthly on a subscription basis."
+        sources = [
+            {"url":"https://a.example/pricing","text":sentence_a},
+            {"url":"https://b.example/pricing","text":sentence_b},
+        ]
+        first = self.evidence_claim("$20", "https://a.example/pricing", evidence=sentence_a)
+        first["article_sentence"] = sentence_a
+        second = self.evidence_claim("$25", "https://b.example/pricing", evidence=sentence_b)
+        second["article_sentence"] = ""
+        with patch.object(article_bot, "gemini", return_value=({"claims":[first,second]}, [])):
+            with self.assertRaisesRegex(RuntimeError, "unresolved"):
+                article_bot.validate_article_price_claims(f"<p>{sentence_a}</p>", sources)
+
+    def test_verified_claim_requires_exact_passage_from_its_own_source(self):
+        sources = [
+            {"url": "https://a.example/pricing", "text":
+             "Acme CRM Pro costs $20 per user monthly on a subscription basis."}
+        ]
+        claim = self.evidence_claim("$20", "https://a.example/pricing")
+        result = article_bot.resolve_verified_price_conflicts([claim], sources)
+        self.assertEqual(len(result["accepted"]), 1)
+
+    def test_rejects_price_amount_not_in_source_passage(self):
+        sources = [
+            {"url": "https://a.example/pricing", "text":
+             "Acme CRM Pro costs $20 per user monthly on a subscription basis."}
+        ]
+        claim = self.evidence_claim("$25", "https://a.example/pricing", evidence="Acme CRM Pro costs $20 per user monthly on a subscription basis.")
+        with self.assertRaisesRegex(ValueError, "not present"):
+            article_bot.resolve_verified_price_conflicts([claim], sources)
+
+    def test_rejects_context_stitched_from_another_source(self):
+        sources = [
+            {"url": "https://a.example/pricing", "text": "Acme CRM Pro costs $20."},
+            {"url": "https://b.example/pricing", "text":
+             "The $20 price is per user monthly on a subscription basis."},
+        ]
+        claim = self.evidence_claim(
+            "$20", "https://a.example/pricing",
+            evidence="Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        )
+        with self.assertRaisesRegex(ValueError, "contiguous passage"):
+            article_bot.resolve_verified_price_conflicts([claim], sources)
+
+    def test_rejects_context_not_present_in_source_passage(self):
+        sources = [
+            {"url": "https://a.example/pricing", "text":
+             "Acme CRM Pro costs $20 monthly."}
+        ]
+        claim = self.evidence_claim("$20", "https://a.example/pricing", evidence="Acme CRM Pro costs $20 monthly.")
+        with self.assertRaisesRegex(ValueError, "context"):
+            article_bot.resolve_verified_price_conflicts([claim], sources)
+
+    def test_two_matching_sources_discard_one_outlier(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$20", "https://b.example/pricing"),
+            self.claim("$25", "https://c.example/pricing"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(len(result["accepted"]), 2)
+        self.assertEqual([c["amounts"][0] for c in result["outliers"]], ["$25"])
+        self.assertEqual(result["conflicts"], [])
+
+    def test_one_source_cannot_vote_for_two_conflicting_prices(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$25", "https://a.example/pricing"),
+            self.claim("$20", "https://b.example/pricing"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(result["accepted"], [])
+        self.assertEqual(len(result["conflicts"]), 2)
+
+    def test_same_context_unresolved_disagreement_is_conflict(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$25", "https://b.example/pricing"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(result["accepted"], [])
+        self.assertEqual(len(result["conflicts"]), 2)
+
+    def test_different_plan_is_not_compared(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$25", "https://b.example/pricing", plan="Enterprise"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(len(result["accepted"]), 2)
+        self.assertEqual(result["conflicts"], [])
+
+    def test_different_billing_period_is_not_compared(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$200", "https://b.example/pricing", billing_period="annual"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(len(result["accepted"]), 2)
+        self.assertEqual(result["conflicts"], [])
+
+    def test_range_and_starting_price_alone_are_not_conflict(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing", kind="starting"),
+            self.claim(
+                None, "https://b.example/pricing",
+                kind="range", amounts=["$20", "$50"],
+            ),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(len(result["accepted"]), 2)
+        self.assertEqual(result["conflicts"], [])
+
+    def test_starting_and_range_do_not_hide_a_fixed_price_conflict(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing", kind="starting"),
+            self.claim(None, "https://b.example/pricing", kind="range", amounts=["$20", "$50"]),
+            self.claim("$30", "https://c.example/pricing"),
+            self.claim("$35", "https://d.example/pricing"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(len(result["accepted"]), 2)
+        self.assertEqual(len(result["conflicts"]), 2)
+
+    def test_pricing_context_whitespace_is_normalized(self):
+        first = self.claim("$20", "https://a.example/pricing", product="Acme   CRM")
+        second = self.claim("$20", "https://b.example/pricing", product=" acme\tCRM ")
+        result = article_bot.resolve_price_conflicts([first, second])
+        self.assertEqual(len(result["accepted"]), 2)
+        self.assertEqual(result["conflicts"], [])
+
+    def test_missing_pricing_context_is_rejected(self):
+        claim = self.claim("$20", "https://a.example/pricing")
+        del claim["seat_type"]
+        with self.assertRaisesRegex(ValueError, "seat_type"):
+            article_bot.resolve_price_conflicts([claim])
+
+    def test_duplicate_source_does_not_count_as_independent_support(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$25", "https://b.example/pricing"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(result["accepted"], [])
+        self.assertEqual(len(result["conflicts"]), 2)
+
+
 class QuoteRepairTests(unittest.TestCase):
     def setUp(self):
         self.sources = [{

@@ -265,6 +265,221 @@ def source_contains_exact(phrase, sources):
     target = comparable_text(phrase)
     return bool(target) and any(target in comparable_text(source["text"]) for source in sources)
 
+def _price_context_key(claim):
+    """Return the exact pricing dimensions that must match before comparing prices."""
+    dimensions = ("product", "plan", "billing_period", "seat_type", "pricing_basis")
+    values = []
+    for field in dimensions:
+        value = re.sub(r"\s+", " ", str(claim.get(field, "")).strip().casefold())
+        if not value:
+            raise ValueError(f"Price claim is missing required context: {field}")
+        values.append(value)
+    return tuple(values)
+
+
+def _price_signature(claim):
+    """Preserve exact numeric values and range structure; do not convert currencies."""
+    kind = str(claim.get("kind", "fixed")).strip().casefold()
+    if kind not in ("fixed", "range", "starting"):
+        raise ValueError("Price claim kind must be fixed, range, or starting")
+    amounts = claim.get("amounts")
+    if not isinstance(amounts, (list, tuple)) or not amounts:
+        raise ValueError("Price claim must include one or more exact amounts")
+    normalized = tuple(re.sub(r"\s+", "", str(value)) for value in amounts)
+    if kind == "fixed" and len(normalized) != 1:
+        raise ValueError("A fixed price claim must contain exactly one amount")
+    if kind == "range" and len(normalized) != 2:
+        raise ValueError("A range price claim must contain exactly two amounts")
+    if kind == "starting" and len(normalized) != 1:
+        raise ValueError("A starting price claim must contain exactly one amount")
+    return kind, normalized
+
+
+
+def validate_price_claim_evidence(claims, sources):
+    """Accept structured claims only when one exact fetched-source passage proves them.
+
+    The passage must be contiguous within one source and contain every pricing
+    dimension and exact amount. This deliberately rejects inferred or cross-source
+    context. It is a validation primitive, not an automatic claim extractor.
+    """
+    source_text = {
+        str(source.get("url", "")).strip(): comparable_text(source.get("text", ""))
+        for source in sources
+        if isinstance(source, dict) and str(source.get("url", "")).strip()
+    }
+    validated = []
+    for claim in claims:
+        if not isinstance(claim, dict):
+            raise ValueError("Each price claim must be a structured object")
+        source_url = str(claim.get("source_url", "")).strip()
+        if source_url not in source_text:
+            raise ValueError("Price claim source URL is not one of the fetched sources")
+        evidence = comparable_text(claim.get("evidence_text", ""))
+        if not evidence or evidence not in source_text[source_url]:
+            raise ValueError("Price claim evidence must be an exact contiguous passage from its source")
+        context = _price_context_key(claim)
+        signature = _price_signature(claim)
+        evidence_folded = evidence.casefold()
+        for field_value in context:
+            if field_value not in evidence_folded:
+                raise ValueError("Price claim context is not fully present in its evidence passage")
+        for amount in signature[1]:
+            if amount.casefold() not in evidence_folded:
+                raise ValueError("Exact price amount is not present in its evidence passage")
+        if signature[0] == "starting" and not re.search(r"\b(starting\s+at|starts?\s+at|from)\b", evidence, re.I):
+            raise ValueError("Starting-price qualifier is not present in its evidence passage")
+        validated.append(claim)
+    return validated
+
+
+def resolve_verified_price_conflicts(claims, sources):
+    """Validate each claim against one fetched source before comparing sources."""
+    return resolve_price_conflicts(validate_price_claim_evidence(claims, sources))
+
+
+
+def validate_article_price_claims(body, sources):
+    """Verify every article price sentence against structured, source-local evidence.
+
+    The model only extracts candidate claims. Exact passage, context, amount,
+    article-sentence coverage, and cross-source conflict decisions are all
+    checked deterministically before a price sentence is allowed to remain.
+    """
+    price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
+    article_sentences = [
+        sentence for sentence in re.split(r"(?<=[.!?])\s+", comparable_text(body))
+        if price_pattern.search(sentence)
+    ]
+    if not article_sentences:
+        return []
+
+    prompt = f"""
+Extract ALL explicit SaaS product-price claims from the fetched source text below.
+Also identify which exact article price sentence, if any, each source claim supports.
+Return ONLY JSON: {{"claims":[{{"product":"exact product name","plan":"exact plan name",
+"billing_period":"monthly or annual or exact source wording","seat_type":"per user, per seat, flat, etc.",
+"pricing_basis":"subscription, usage, one-time, etc.","kind":"fixed|range|starting",
+"amounts":["exact amount string(s), including currency symbol"],
+"source_url":"exact supplied source URL","evidence_text":"one exact contiguous passage from that source",
+"article_sentence":"exact article sentence supported by this claim, or empty string"}}]}}.
+Rules:
+- Extract every explicit price claim in every supplied source, including differing values.
+- Do not merge or stitch information from different sources.
+- Use only exact context and amount wording actually present in the evidence passage.
+- Each evidence_text must be copied as one contiguous passage from its own source.
+- For a range, provide exactly two exact amount strings. For starting price, provide one amount and retain the starting-at/from qualifier in evidence.
+- Do not turn non-price numbers into prices.
+- article_sentence must exactly match one of the article sentences below, and only when that source passage supports its full product, plan, billing period, seat type, pricing basis, amount and qualifier.
+- Include source claims even when they support no article sentence; set article_sentence to empty string.
+- If a required pricing dimension is absent or ambiguous, do not guess; omit that claim.
+ARTICLE PRICE SENTENCES:
+{json.dumps(article_sentences, ensure_ascii=False)}
+FETCHED SOURCES:
+{json.dumps([{"url":s["url"],"text":s["text"][:12000]} for s in sources], ensure_ascii=False)}
+"""
+    extracted, _ = gemini(prompt)
+    claims = extracted.get("claims") if isinstance(extracted, dict) else None
+    if not isinstance(claims, list):
+        raise RuntimeError("Structured price extraction did not return a claims array")
+    if not claims:
+        raise RuntimeError("Article contains price sentences but no source-verified structured claims")
+    validated = validate_price_claim_evidence(claims, sources)
+
+    sentence_claims = {}
+    for claim in validated:
+        sentence = comparable_text(claim.get("article_sentence", ""))
+        if not sentence:
+            continue
+        if sentence not in article_sentences:
+            raise ValueError("Structured price claim maps to an article sentence that is not present verbatim")
+        context = _price_context_key(claim)
+        signature = _price_signature(claim)
+        folded_sentence = sentence.casefold()
+        if any(value not in folded_sentence for value in context):
+            raise ValueError("Article price sentence omits or changes required pricing context")
+        if any(amount.casefold() not in folded_sentence for amount in signature[1]):
+            raise ValueError("Article price sentence omits or changes an exact source-backed amount")
+        if signature[0] == "starting" and not re.search(r"\b(starting\s+at|starts?\s+at|from)\b", folded_sentence):
+            raise ValueError("Article price sentence omits the starting-price qualifier")
+        sentence_claims.setdefault(sentence, []).append(claim)
+
+    source_claims = [
+        {key:value for key,value in claim.items() if key != "article_sentence"}
+        for claim in validated
+    ]
+    resolution = resolve_price_conflicts(source_claims)
+    if resolution["conflicts"]:
+        raise RuntimeError("Conflicting same-context price evidence remains unresolved; article rejected")
+    accepted_keys = {
+        (_price_context_key(claim), _price_signature(claim))
+        for claim in resolution["accepted"]
+    }
+    for sentence in article_sentences:
+        mapped = sentence_claims.get(sentence, [])
+        if not mapped:
+            raise RuntimeError("Article price sentence has no exact source-backed structured claim")
+        if not any(
+            (_price_context_key(claim), _price_signature(claim)) in accepted_keys
+            for claim in mapped
+        ):
+            raise RuntimeError("Article price sentence relies on an outlier or unresolved price claim")
+    return article_sentences
+
+def resolve_price_conflicts(claims):
+    """Resolve only same-context, independently sourced exact price claims.
+
+    Returns majority-supported claims, minority outliers, and unresolved conflicts.
+    A range-versus-starting-price pair is not itself treated as a contradiction.
+    """
+    grouped = {}
+    for claim in claims:
+        if not isinstance(claim, dict):
+            raise ValueError("Each price claim must be a structured object")
+        context = _price_context_key(claim)
+        signature = _price_signature(claim)
+        source = str(claim.get("source_url", "")).strip()
+        if not source:
+            raise ValueError("Each price claim must identify its source URL")
+        grouped.setdefault(context, {}).setdefault(signature, {})[source] = claim
+
+    accepted, outliers, conflicts = [], [], []
+    for context, signatures in grouped.items():
+        # Compare fixed prices only with fixed prices, ranges only with ranges,
+        # and starting prices only with starting prices. A starting price and a
+        # range may coexist without either one overriding other claim types.
+        by_kind = {}
+        for signature, source_claims in signatures.items():
+            by_kind.setdefault(signature[0], {})[signature] = source_claims
+        for kind_signatures in by_kind.values():
+            claims_by_source = {}
+            for signature, source_claims in kind_signatures.items():
+                for source_url, claim in source_claims.items():
+                    claims_by_source.setdefault(source_url, []).append((signature, claim))
+            internally_conflicted = {
+                source_url for source_url, entries in claims_by_source.items()
+                if len({signature for signature, _ in entries}) > 1
+            }
+            if internally_conflicted:
+                # A self-conflicting source makes this pricing dimension
+                # unresolved; remaining single-source claims cannot settle it.
+                conflicts.extend(
+                    claim
+                    for source_url in internally_conflicted
+                    for _, claim in claims_by_source[source_url]
+                )
+                continue
+            ranked = sorted(kind_signatures.items(), key=lambda item: len(item[1]), reverse=True)
+            if len(ranked) == 1:
+                accepted.extend(ranked[0][1].values())
+            elif len(ranked[0][1]) >= 2 and len(ranked[0][1]) > len(ranked[1][1]):
+                accepted.extend(ranked[0][1].values())
+                for _, source_claims in ranked[1:]:
+                    outliers.extend(source_claims.values())
+            else:
+                conflicts.extend(claim for source_claims in kind_signatures.values() for claim in source_claims.values())
+    return {"accepted": accepted, "outliers": outliers, "conflicts": conflicts}
+
 
 def verbatim_overlap(body, sources, allowed_passages=(), ngram_size=10):
     """Measure exact long-phrase overlap, excluding verified exact price/quote passages."""
@@ -350,10 +565,10 @@ FETCHED SOURCES:
     price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
     before_prices = [s for s in re.split(r"(?<=[.!?])\s+", comparable_text(body)) if price_pattern.search(s)]
     after_prices = [s for s in re.split(r"(?<=[.!?])\s+", comparable_text(repaired_body)) if price_pattern.search(s)]
-    if any(not source_contains_exact(s, sources) for s in after_prices):
-        raise RuntimeError("Quote repair introduced a price claim not copied word-for-word from one fetched source")
-    if any(source_contains_exact(s, sources) and s not in after_prices for s in before_prices):
-        raise RuntimeError("Quote repair changed or removed a verified price sentence")
+    if before_prices != after_prices:
+        raise RuntimeError("Quote repair changed, added, or removed a price-bearing sentence")
+    if after_prices:
+        validate_article_price_claims(repaired_body, sources)
     return repaired_body
 
 
@@ -372,7 +587,7 @@ Search the open web. Use at least one strong, directly relevant source; prefer 3
 Write a practical, original article in plain English, aiming for 1,200–1,600 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must contain at least 300 words and no more than 3,500 words.
 Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include a clearly labeled practical section with 3–5 concrete questions or checks readers can use before choosing or changing a pricing model. Where helpful, include a clearly labeled hypothetical example, but do not invent real-world customer results or numbers. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
 Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
-ABSOLUTE PRICE RULE: every price and every part of a price claim must be copied word-for-word exactly as it appears in one of the cited sources, including currency, amount, plan name, billing period, seat basis, qualifiers and surrounding wording. Do not normalize, paraphrase, round, infer, convert, or combine details from different sources. If you cannot copy the exact source wording, omit the price claim entirely.
+ABSOLUTE PRICE RULE: every price claim must have its exact amount, product, plan, billing period, seat type, pricing basis, and any starting-price or range qualifier supported together by one exact contiguous passage in one fetched source. Natural explanatory wording around those verified details is allowed, but do not infer, normalize, round, convert, or stitch details across sources. Omit any price claim whose complete context cannot be verified.
 ABSOLUTE QUOTE RULE: every direct quote, including text in quotation marks or blockquotes, must be copied word-for-word exactly from one cited source. Do not fix grammar, shorten, stitch together, or paraphrase inside quotation marks. Prefer no quotes if exact wording cannot be verified.
 Return ONLY JSON with keys: topic, title, slug, excerpt, html, sources.
 html must contain article paragraphs and h2 headings, not an h1. sources must be an array of objects with title and url. Include 3+ sources if available, and use only URLs actually found in your research.
@@ -434,7 +649,7 @@ Preserve every useful paragraph and heading already present, then add at least 2
 in this pass using only factual details and explanations supported by the fetched sources.
 Do not shorten, summarize, or replace the existing useful material.
 Do not pad, repeat points, or invent facts. It must remain clear, readable and useful.
-ABSOLUTE PRICE RULE: any price wording must be copied word-for-word from one individual source.
+ABSOLUTE PRICE RULE: any price amount and its full product, plan, billing period, seat type, pricing basis, and qualifiers must be supported together by one exact contiguous passage in one individual source. Do not infer or combine details across sources.
 ABSOLUTE QUOTE RULE: do not add quotations unless copied word-for-word from one individual source.
 If a detail is not supported, leave it out. Return ONLY JSON with one key: html.
 CURRENT ARTICLE:
@@ -451,52 +666,52 @@ FETCHED SOURCES:
         raise RuntimeError(f"Article is too short after five source-based expansion attempts ({word_count(body)} words; minimum {MIN_WORDS})")
     if word_count(body) > MAX_WORDS:
         raise RuntimeError(f"Article exceeds the {MAX_WORDS}-word maximum ({word_count(body)} words)")
-    # Every price-bearing sentence and every explicit quotation must occur verbatim
-    # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
+    # Validate structured price claims against exact passages from individual sources.
+    # Amounts and pricing dimensions remain exact; surrounding editorial prose need not
+    # be a verbatim copy of an entire source sentence.
     plain_body = comparable_text(body)
-    price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
-    # Repair paraphrased or unsupported prices instead of letting them through.
-    # If exact wording cannot be verified, remove the price claim rather than guess.
+    price_pattern = re.compile(r"(?:\\$|€|£|¥|\\bUSD\\s?)\\s?\\d[\\d,]*(?:\\.\\d+)?", re.I)
+    price_validation_error = None
+    allowed_price_sentences = []
     for price_repair_attempt in range(2):
-        invalid_price_sentences = [
-            sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
-            if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
-        ]
-        if not invalid_price_sentences:
+        try:
+            allowed_price_sentences = validate_article_price_claims(body, verified)
+            price_validation_error = None
             break
+        except (RuntimeError, ValueError) as exc:
+            price_validation_error = str(exc)
         repair_prompt = f"""
-Revise this article to remove every unverified or paraphrased price claim.
-A price-bearing sentence may remain ONLY if the complete sentence is copied word-for-word
-from one individual fetched source. Do not normalize, paraphrase, round, infer, convert,
-or combine any price information. If an exact sentence cannot be verified, delete it.
-Do not replace it with another price, amount, range, or billing claim. Replace deleted
-material only with useful non-price explanation supported by the sources or neutral analysis.
-Keep the article clear and between 800 and 3,500 words. Preserve all other supported information.
+Revise the article to remove any price claim that cannot be verified against one exact,
+contiguous passage in one individual fetched source. A price sentence may use natural
+editorial wording, but its exact amount, product, plan, billing period, seat basis,
+pricing basis, and any starting-price or range qualifier must all be directly supported
+together by that one source passage. Do not infer, normalize, convert, round, or stitch
+details across sources. Do not retain a price when same-context sources conflict and no
+two-source majority resolves the disagreement. Remove unsupported or disputed price claims
+rather than substituting another amount. Keep all other supported information.
 Return ONLY JSON with one key: html.
+VALIDATION FINDING:
+{price_validation_error}
 ARTICLE:
 {body}
 FETCHED SOURCES:
-{json.dumps([{"url": s["url"], "text": s["text"][:7000]} for s in verified], ensure_ascii=False)}
+{json.dumps([{"url": s["url"], "text": s["text"][:9000]} for s in verified], ensure_ascii=False)}
 """
         repaired, _ = gemini(repair_prompt)
         repaired_body = clean_html(repaired.get("html", ""))
         if repaired_body and word_count(repaired_body) >= MIN_WORDS:
             body = repaired_body
             plain_body = comparable_text(body)
-    invalid_price_sentences = [
-        sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
-        if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
-    ]
-    if invalid_price_sentences:
-        raise RuntimeError("Price claim is not copied word-for-word from one fetched source after two repair attempts; unsafe price wording was rejected")
+    if price_validation_error is not None:
+        try:
+            allowed_price_sentences = validate_article_price_claims(body, verified)
+        except (RuntimeError, ValueError) as exc:
+            raise RuntimeError("Structured price evidence failed after two repair attempts: " + str(exc)) from exc
     body = repair_quotes_with_supported_prose(body, verified)
     plain_body = comparable_text(body)
     if extract_quoted_passages(body):
         raise RuntimeError("Direct quotations must be removed and replaced with source-supported natural prose")
-    allowed_exact = [
-        sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
-        if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
-    ]
+    allowed_exact = validate_article_price_claims(body, verified)
     # Rewrite independently when non-price/non-quote wording overlaps a source.
     for rewrite_attempt in range(3):
         overlap, _ = verbatim_overlap(body, verified, allowed_exact)
@@ -506,9 +721,9 @@ FETCHED SOURCES:
 Rewrite this article independently in fresh, natural language. Do not copy source sentences,
 paragraphs, or distinctive 10-word sequences. Explain supported ideas in your own structure
 and wording. Keep the same topic and practical value. Keep the article at 350–450 words.
-Do not add facts, prices, dates, product features, or quotations. Keep every price-bearing
-sentence and every direct quotation EXACTLY unchanged from the article because those passages
-were already checked against an individual source. You may reorganize the remaining material.
+Do not add facts, prices, dates, product features, or quotations. Keep every price amount and its verified product, plan, billing period, seat type, pricing basis,
+and qualifiers unchanged. You may use natural wording around those details, but do not add,
+remove, or alter price details. You may reorganize the remaining material.
 Return ONLY JSON with one key: html.
 ARTICLE:
 {body}
@@ -520,17 +735,12 @@ VERIFIED SOURCES FOR FACTUAL SUPPORT:
         if rewritten_body and word_count(rewritten_body) >= MIN_WORDS:
             body = rewritten_body
             plain_body = comparable_text(body)
-            for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
-                if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
-                    raise RuntimeError("Rewritten price claim is not copied word-for-word from one fetched source")
+            allowed_exact = validate_article_price_claims(body, verified)
             body = repair_quotes_with_supported_prose(body, verified)
             plain_body = comparable_text(body)
             if extract_quoted_passages(body):
                 raise RuntimeError("Rewritten article still contains direct quotations")
-            allowed_exact = [
-                sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
-                if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
-            ]
+            allowed_exact = validate_article_price_claims(body, verified)
     check_verbatim_overlap(body, verified, allowed_exact)
 
     # A focused editorial and evidence review: map material claims to source URLs,
@@ -546,10 +756,10 @@ use outdated/current language without date support, or generalize one vendor's p
 A source count is not proof. Do not invent support or accept unsupported claims.
 
 STRICT PRICE AND QUOTE RULES:
-Every price-bearing sentence must be copied word-for-word from one individual source.
-Do not include direct quotations or blockquotes. Replace removed quotations with natural prose;
-any factual replacement must be directly supported by the fetched source text.
-No rounding, paraphrasing, normalization, inference, or stitching of price claims.
+Every price-bearing sentence must have its exact amount, product, plan, billing period,
+seat type, pricing basis, and qualifiers supported together by one exact contiguous passage
+in one individual source. Natural explanatory wording is allowed, but no inference,
+rounding, conversion, or cross-source stitching. Do not include direct quotations or blockquotes.
 
 READER-VALUE REVIEW:
 The article should help a SaaS buyer, founder, or operator understand a specific pricing decision.
@@ -650,7 +860,7 @@ FETCHED SOURCES:
 Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
 actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
-statistic, customer experience, or source. Preserve exact verified price-bearing sentences word-for-word, unchanged. Remove all direct
+statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. Remove all direct
 quotations and replace them only with natural prose whose factual content is supported by fetched sources.
 Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
 limitations, and practical buyer/operator questions or next steps. Make the article more useful,
@@ -689,17 +899,12 @@ FETCHED SOURCES:
         article["excerpt"] = repaired_excerpt
         plain_body = comparable_text(body)
         # Recheck every price and quotation after the editor has changed the article.
-        for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
-            if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
-                raise RuntimeError("Editorial repair introduced or changed an unverified price sentence")
+        allowed_after_repair = validate_article_price_claims(body, verified)
         body = repair_quotes_with_supported_prose(body, verified)
         plain_body = comparable_text(body)
         if extract_quoted_passages(body):
             raise RuntimeError("Editorial repair left direct quotations in the article")
-        allowed_after_repair = [
-            sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
-            if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
-        ]
+        allowed_after_repair = validate_article_price_claims(body, verified)
         check_verbatim_overlap(body, verified, allowed_after_repair)
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
         if not audit_is_clean(audit):
