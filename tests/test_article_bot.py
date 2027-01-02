@@ -305,6 +305,41 @@ class PracticalReaderActionTests(unittest.TestCase):
 
 
 class TopicDuplicateTests(unittest.TestCase):
+    def test_topic_ledger_persists_rejected_and_reserved_ideas(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "topic-ledger.json")
+            records = []
+            plan = {
+                "topic": "metering accuracy in multi-tenant platforms",
+                "title": "Auditing Multi-Tenant Usage Metering",
+                "reader_problem": "Operators need to detect tenant-level metering drift",
+                "angle": "Operational audit controls",
+                "outline": ["Event capture", "Reconciliation", "Audit trails", "Exception handling"],
+            }
+            article_bot.record_topic_ledger(records, plan, "rejected", "overlaps existing concept")
+            article_bot.save_topic_ledger(records, path)
+            loaded = article_bot.load_topic_ledger(path)
+            self.assertEqual(len(loaded), 1)
+            self.assertEqual(loaded[0]["status"], "rejected")
+            self.assertIn("overlaps existing concept", loaded[0]["reason"])
+            self.assertIsNotNone(article_bot.early_topic_similarity_reason(plan, loaded))
+
+    def test_early_topic_gate_checks_reader_problem_and_angle(self):
+        plan = {
+            "topic": "tenant metering audit controls",
+            "title": "A New Guide to Platform Billing Operations",
+            "reader_problem": "Operators need to detect tenant-level metering drift",
+            "angle": "Operational audit controls",
+            "outline": ["Event capture", "Reconciliation", "Audit trails", "Exception handling"],
+        }
+        history = [{
+            "title": "Auditing Multi-Tenant Usage Metering",
+            "reader_problem": "Operators need to detect tenant-level metering drift",
+            "angle": "Operational audit controls",
+            "angles": ["Event capture", "Reconciliation", "Audit trails", "Exception handling"],
+        }]
+        self.assertIsNotNone(article_bot.early_topic_similarity_reason(plan, history))
+
     def test_rejects_same_topic_with_reworded_title(self):
         article = {
             "topic": "usage based pricing overage controls",
