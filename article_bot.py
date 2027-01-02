@@ -565,6 +565,20 @@ def is_vendor_pricing_breakdown(article):
     category = str(article.get("category", "")).strip().casefold().replace("-", "_").replace(" ", "_")
     if category == "vendor_pricing_breakdown": return True
     title = str(article.get("title", "")).strip()
+    return bool(re.match(r"^[A-Z][A-Za-z0-9&.+-]*(?:\\s+[A-Z][A-Za-z0-9&.+-]*){0,2}\\s+(?:pricing|plans|costs)\\b", title, re.I))
+
+def editorial_repair_is_safe(original_body, repaired_body):
+    """Reject empty, sub-300-word, or severely truncated editorial repair output."""
+    original_count = word_count(original_body)
+    repaired_count = word_count(repaired_body)
+    minimum = max(EDITORIAL_MIN_WORDS, int(original_count * 0.70))
+    return bool(repaired_body) and repaired_count >= MIN_WORDS and repaired_count >= minimum
+
+def validate_article_price_claims(body, sources, article=None):
+    if not isinstance(article, dict): return False
+    category = str(article.get("category", "")).strip().casefold().replace("-", "_").replace(" ", "_")
+    if category == "vendor_pricing_breakdown": return True
+    title = str(article.get("title", "")).strip()
     return bool(re.match(r"^[A-Z][A-Za-z0-9&.+-]*(?:\s+[A-Z][A-Za-z0-9&.+-]*){0,2}\s+(?:pricing|plans|costs)\b", title, re.I))
 
 def validate_article_price_claims(body, sources, article=None):
@@ -841,7 +855,7 @@ Search the open web. Use at least one strong, directly relevant source; prefer 3
 Write a practical, original article in plain English, aiming for 1,000–1,300 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must contain at least 800 words and no more than 3,500 words.
 Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include exactly one dedicated <h2>What to Check Before You Decide</h2> section containing 4–5 numbered or bulleted HTML list items. Each item must name a concrete metric, configuration, operational control, or contract term to inspect and state a specific buyer/operator action or question. Generic advice does not count. Include all 4–5 items in the first draft. For general strategy or engineering guides, do not invent hypothetical dollar amounts. If an illustrative dollar example is essential, use only an exact amount present in fetched source text and wrap the complete example sentence in <span data-price-example="illustrative">...</span>. Never tag an actual vendor plan price as illustrative. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
 Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
-ABSOLUTE PRICE RULE: every price claim must have its exact amount, product, plan, billing period, seat type, pricing basis, and any starting-price or range qualifier supported together by one exact contiguous passage in one fetched source. Natural explanatory wording around those verified details is allowed, but do not infer, normalize, round, convert, or stitch details across sources. Omit any price claim whose complete context cannot be verified.
+PRICE RULE BY ARTICLE CATEGORY: for vendor_pricing_breakdown articles, every real vendor plan price must have its exact amount, product, plan, billing period, seat type, pricing basis, qualifier, and included offering supported together by one exact contiguous passage in one fetched source. For strategy, engineering, localization, and buyer-operations guides, do not invent hypothetical dollar amounts. If an illustrative dollar example is essential, it must be an exact source-derived example wrapped in <span data-price-example="illustrative">...</span>; untagged dollar amounts are not allowed. Never use the illustrative tag for a real vendor plan price.
 ZERO-QUOTATION POLICY: do not include direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes, even when the source wording is exact. Express all supported information in original natural prose.
 Return ONLY JSON with keys: topic, title, category, slug, excerpt, html, sources. Preserve the approved category.
 html must contain article paragraphs and h2 headings, not an h1. sources must be an array of objects with title and url. Include 3+ sources if available, and use only URLs actually found in your research.
@@ -1032,9 +1046,7 @@ use outdated/current language without date support, or generalize one vendor's p
 A source count is not proof. Do not invent support or accept unsupported claims.
 
 STRICT PRICE AND ZERO-QUOTATION RULES:
-Do not include direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes. All source information must be expressed in original natural prose. Every price-bearing sentence must have its exact amount, product, plan, billing period,
-seat type, pricing basis, and qualifiers supported together by one exact contiguous passage
-in one individual source. In the same paragraph, explain the actual product and plan the customer
+Do not include direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes. All source information must be expressed in original natural prose. For vendor_pricing_breakdown articles, every real plan-price sentence must have its complete structured context and included offering supported together by one exact contiguous passage in one source. For general strategy and engineering guides, do not invent hypothetical dollar examples; allow only source-derived illustrative examples explicitly wrapped in data-price-example="illustrative" markup. In the same paragraph, explain the actual product and plan the customer
 gets for that price and its source-supported inclusions (features, usage, seats, limits, support,
 or entitlements). Reject vague descriptions such as access to the product. Never infer inclusions.
 ${PRICE_INCLUSIONS_POLICY}
@@ -1188,7 +1200,7 @@ FETCHED SOURCES:
         assert_no_quotations(repaired.get("title", ""), "editorial repair title")
         assert_no_quotations(repaired.get("excerpt", ""), "editorial repair excerpt")
         minimum_safe_repair_words = max(EDITORIAL_MIN_WORDS, int(word_count(original_body_before_repair) * 0.70))
-        if not repaired_body or word_count(repaired_body) < MIN_WORDS or word_count(repaired_body) < minimum_safe_repair_words:
+        if not editorial_repair_is_safe(original_body_before_repair, repaired_body):
             print(f"Rejected truncated editorial repair ({word_count(repaired_body)} words; original {word_count(original_body_before_repair)}; required {minimum_safe_repair_words}); retaining the pre-repair draft.")
             repaired_body = original_body_before_repair
             repaired_title = original_title_before_repair
