@@ -565,7 +565,7 @@ def is_vendor_pricing_breakdown(article):
     category = str(article.get("category", "")).strip().casefold().replace("-", "_").replace(" ", "_")
     if category == "vendor_pricing_breakdown": return True
     title = str(article.get("title", "")).strip()
-    return bool(re.match(r"^[A-Z][A-Za-z0-9&.+-]*(?:\\s+[A-Z][A-Za-z0-9&.+-]*){0,2}\\s+(?:pricing|plans|costs)\\b", title, re.I))
+    return bool(re.match(r"^[A-Z][A-Za-z0-9&.+-]*(?:\s+[A-Z][A-Za-z0-9&.+-]*){0,2}\s+(?:pricing|plans|costs)\b", title, re.I))
 
 def validate_article_price_claims(body, sources, article=None):
     """Verify every article price sentence against structured, source-local evidence.
@@ -1221,9 +1221,9 @@ FETCHED SOURCES:
             action_repaired, _ = gemini(action_repair_prompt)
             checklist_fragment = clean_html(action_repaired.get("checklist_html", ""))
             assert_no_quotations(checklist_fragment, f"practical-checklist repair {action_repair_attempt + 1}")
-            new_items = re.findall(r"(?is)<li\\b[^>]*>(.*?)</li>", checklist_fragment)
+            new_items = re.findall(r"(?is)<li\b[^>]*>(.*?)</li>", checklist_fragment)
             if len(new_items) == 4 and practical_reader_action_count(checklist_fragment) >= 4:
-                body = body + "\\n" + checklist_fragment
+                body = body + "\n" + checklist_fragment
             else:
                 print("Rejected incomplete practical checklist repair; preserved the existing article.")
             continue
