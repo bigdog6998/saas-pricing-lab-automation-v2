@@ -271,8 +271,8 @@ class PracticalReaderActionTests(unittest.TestCase):
         """
         updated = article_bot.merge_practical_checklist(original, checklist)
         self.assertIsNotNone(updated)
-        self.assertEqual(len(__import__("re").findall(r"(?i)<h2[^>]*>\\s*(?:what to check before you decide|questions to ask)\\s*</h2>", updated)), 1)
-        self.assertEqual(len(__import__("re").findall(r"(?is)<li\\b", article_bot.practical_check_section(updated))), 4)
+        self.assertEqual(len(__import__("re").findall(r"(?i)<h2[^>]*>\s*(?:what to check before you decide|questions to ask)\s*</h2>", updated)), 1)
+        self.assertEqual(len(__import__("re").findall(r"(?is)<li\b", article_bot.practical_check_section(updated))), 4)
         self.assertIn("Use these checks to prepare for procurement.", updated)
         self.assertIn("Preserve this later section too.", updated)
         self.assertNotIn("Verify whether reporting features are included in the selected plan.", updated)
