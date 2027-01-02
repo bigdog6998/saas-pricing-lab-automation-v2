@@ -12,7 +12,7 @@ import urllib.request
 from pathlib import Path
 
 
-LINE = re.compile(r"^WordPress (draft|future): (https?://\\S+|[0-9]+)\\s*$", re.MULTILINE)
+LINE = re.compile(r"^WordPress (draft|future): (https?://\S+|[0-9]+)\s*$", re.MULTILINE)
 
 
 def request_json(url, username, app_password):
