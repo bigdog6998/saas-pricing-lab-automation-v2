@@ -171,7 +171,8 @@ def existing_posts():
             "No article will be created."
         )
     for status in ("publish", "draft", "future"):
-        for page in range(1, 11):
+        page = 1
+        while True:
             url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}&context=edit&_fields=slug,title,excerpt,content,date_gmt,status"
             try:
                 rows = request_json(url, headers=auth, timeout=45)
@@ -185,9 +186,9 @@ def existing_posts():
                 title = html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))).strip()
                 excerpt = html.unescape(re.sub("<[^>]+>", " ", row.get("excerpt", {}).get("rendered", "")))
                 content = row.get("content", {}).get("rendered", "")
-                headings = [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>", content)]
+                headings = [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\\b[^>]*>(.*?)</h[2-3]>", content)]
                 titles.append(title)
-                history.append({"title": title, "slug": row.get("slug", ""), "excerpt": re.sub(r"\s+", " ", excerpt).strip()[:500], "angles": headings[:8], "status": row.get("status", status)})
+                history.append({"title": title, "slug": row.get("slug", ""), "excerpt": re.sub(r"\\s+", " ", excerpt).strip()[:500], "angles": headings[:8], "status": row.get("status", status)})
             for row in rows:
                 if row.get("status") == "future" and row.get("date_gmt"):
                     try:
@@ -196,11 +197,7 @@ def existing_posts():
                         pass
             if len(rows) < 100:
                 break
-            if page == 10 and len(rows) == 100:
-                raise RuntimeError(
-                    f"WordPress {status} inventory exceeded the safety scan limit. "
-                    "Complete duplicate protection cannot be guaranteed; no article will be created."
-                )
+            page += 1
     return titles, max(future_dates, default=None), history
 
 
