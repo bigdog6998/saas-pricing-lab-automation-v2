@@ -295,6 +295,49 @@ def _price_signature(claim):
     return kind, normalized
 
 
+
+def validate_price_claim_evidence(claims, sources):
+    """Accept structured claims only when one exact fetched-source passage proves them.
+
+    The passage must be contiguous within one source and contain every pricing
+    dimension and exact amount. This deliberately rejects inferred or cross-source
+    context. It is a validation primitive, not an automatic claim extractor.
+    """
+    source_text = {
+        str(source.get("url", "")).strip(): comparable_text(source.get("text", ""))
+        for source in sources
+        if isinstance(source, dict) and str(source.get("url", "")).strip()
+    }
+    validated = []
+    for claim in claims:
+        if not isinstance(claim, dict):
+            raise ValueError("Each price claim must be a structured object")
+        source_url = str(claim.get("source_url", "")).strip()
+        if source_url not in source_text:
+            raise ValueError("Price claim source URL is not one of the fetched sources")
+        evidence = comparable_text(claim.get("evidence_text", ""))
+        if not evidence or evidence not in source_text[source_url]:
+            raise ValueError("Price claim evidence must be an exact contiguous passage from its source")
+        context = _price_context_key(claim)
+        signature = _price_signature(claim)
+        evidence_folded = evidence.casefold()
+        for field_value in context:
+            if field_value not in evidence_folded:
+                raise ValueError("Price claim context is not fully present in its evidence passage")
+        for amount in signature[1]:
+            if amount.casefold() not in evidence_folded:
+                raise ValueError("Exact price amount is not present in its evidence passage")
+        if signature[0] == "starting" and not re.search(r"\\b(starting\\s+at|from)\\b", evidence, re.I):
+            raise ValueError("Starting-price qualifier is not present in its evidence passage")
+        validated.append(claim)
+    return validated
+
+
+def resolve_verified_price_conflicts(claims, sources):
+    """Validate each claim against one fetched source before comparing sources."""
+    return resolve_price_conflicts(validate_price_claim_evidence(claims, sources))
+
+
 def resolve_price_conflicts(claims):
     """Resolve only same-context, independently sourced exact price claims.
 
