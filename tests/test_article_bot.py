@@ -110,6 +110,30 @@ class StructuredPriceConflictTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "outlier"):
                 article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources)
 
+    def test_article_starting_price_and_range_are_not_conflicts(self):
+        starting = "Acme CRM Pro starts at $20 per user monthly on a subscription basis."
+        range_sentence = "Acme CRM Pro costs $20 to $50 per user monthly on a subscription basis."
+        sources = [
+            {"url":"https://a.example/pricing","text":starting},
+            {"url":"https://b.example/pricing","text":range_sentence},
+        ]
+        first = self.evidence_claim(
+            "$20", "https://a.example/pricing", evidence=starting,
+            kind="starting"
+        )
+        first["article_sentence"] = starting
+        second = self.evidence_claim(
+            None, "https://b.example/pricing", evidence=range_sentence,
+            kind="range", amounts=["$20", "$50"]
+        )
+        second["article_sentence"] = range_sentence
+        body = f"<p>{starting}</p><p>{range_sentence}</p>"
+        with patch.object(article_bot, "gemini", return_value=({"claims":[first,second]}, [])):
+            self.assertEqual(
+                article_bot.validate_article_price_claims(body, sources),
+                [starting, range_sentence],
+            )
+
     def test_article_price_sentence_without_extracted_claim_is_rejected(self):
         sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
         sources = [{"url":"https://a.example/pricing","text":sentence}]
