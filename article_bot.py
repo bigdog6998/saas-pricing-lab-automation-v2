@@ -367,6 +367,43 @@ def validate_practical_reader_actions(value):
     return count
 
 
+def merge_practical_checklist(article_html, checklist_fragment):
+    """Replace an incomplete dedicated checklist with one validated four-item list.
+
+    Keep the article's other paragraphs and sections unchanged. This avoids
+    appending a second checklist heading that the validator would not inspect.
+    """
+    items = re.findall(r"(?is)<li\b[^>]*>(.*?)</li>", checklist_fragment or "")
+    if len(items) != 4:
+        return None
+    list_html = "<ul>" + "".join(f"<li>{item.strip()}</li>" for item in items) + "</ul>"
+    if practical_reader_action_count(list_html) != 4:
+        return None
+
+    section_pattern = re.compile(
+        r"(?is)<h2\b[^>]*>\s*(?:what to check before you decide|questions to ask)\s*</h2>(.*?)(?=<h2\b|$)"
+    )
+    replacement_count = 0
+
+    def replace_section(match):
+        nonlocal replacement_count
+        replacement_count += 1
+        if replacement_count > 1:
+            return ""
+        preserved = re.sub(r"(?is)<(?:ul|ol)\b[^>]*>.*?</(?:ul|ol)>", "", match.group(1)).strip()
+        heading = "<h2>What to Check Before You Decide</h2>"
+        return heading + (("\n" + preserved) if preserved else "") + "\n" + list_html
+
+    updated = section_pattern.sub(replace_section, article_html or "")
+    if replacement_count == 0:
+        updated = (article_html or "").rstrip() + "\n<h2>What to Check Before You Decide</h2>\n" + list_html
+    try:
+        validate_practical_reader_actions(updated)
+    except ValueError:
+        return None
+    return updated
+
+
 def remove_price_bearing_blocks(value):
     """Remove complete HTML blocks containing currency prices that failed structured verification."""
     price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
@@ -578,18 +615,11 @@ def is_vendor_pricing_breakdown(article):
     return bool(re.match(r"^[A-Z][A-Za-z0-9&.+-]*(?:\s+[A-Z][A-Za-z0-9&.+-]*){0,2}\s+(?:pricing|plans|costs)\b", title, re.I))
 
 def editorial_repair_is_safe(original_body, repaired_body):
-    """Reject empty, sub-300-word, or severely truncated editorial repair output."""
+    """Reject empty, sub-800-word, or severely truncated editorial repair output."""
     original_count = word_count(original_body)
     repaired_count = word_count(repaired_body)
     minimum = max(EDITORIAL_MIN_WORDS, int(original_count * 0.70))
     return bool(repaired_body) and repaired_count >= MIN_WORDS and repaired_count >= minimum
-
-def validate_article_price_claims(body, sources, article=None):
-    if not isinstance(article, dict): return False
-    category = str(article.get("category", "")).strip().casefold().replace("-", "_").replace(" ", "_")
-    if category == "vendor_pricing_breakdown": return True
-    title = str(article.get("title", "")).strip()
-    return bool(re.match(r"^[A-Z][A-Za-z0-9&.+-]*(?:\s+[A-Z][A-Za-z0-9&.+-]*){0,2}\s+(?:pricing|plans|costs)\b", title, re.I))
 
 def validate_article_price_claims(body, sources, article=None):
     """Verify every article price sentence against structured, source-local evidence.
@@ -866,7 +896,7 @@ A related topic must have a distinct reader problem and a distinct article angle
 for an existing article. Use the history to identify useful gaps and unexplored neighboring questions.
 Search the open web. Use at least one strong, directly relevant source; prefer 3 or more independent sources when available. No fixed publisher allowlist.
 Write a practical, original article in plain English, aiming for 1,000–1,300 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must contain at least 800 words and no more than 3,500 words.
-Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include exactly one dedicated <h2>What to Check Before You Decide</h2> section containing 4–5 numbered or bulleted HTML list items. Each item must name a concrete metric, configuration, operational control, or contract term to inspect and state a specific buyer/operator action or question. Generic advice does not count. Include all 4–5 items in the first draft. For general strategy or engineering guides, do not invent hypothetical dollar amounts. If an illustrative dollar example is essential, use only an exact amount present in fetched source text and wrap the complete example sentence in <span data-price-example="illustrative">...</span>. Never tag an actual vendor plan price as illustrative. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
+Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include exactly one dedicated <h2>What to Check Before You Decide</h2> section containing one <ul> or <ol> with 4–5 separate <li> items. Each item must name a concrete metric, configuration, operational control, or contract term to inspect and state a specific buyer/operator action or question. Generic advice does not count. Include all 4–5 items in the first draft; do not scatter these checks through ordinary paragraphs. For general strategy or engineering guides, do not invent hypothetical dollar amounts. If an illustrative dollar example is essential, use only an exact amount present in fetched source text and wrap the complete example sentence in <span data-price-example="illustrative">...</span>. Never tag an actual vendor plan price as illustrative. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
 Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
 PRICE RULE BY ARTICLE CATEGORY: for vendor_pricing_breakdown articles, every real vendor plan price must have its exact amount, product, plan, billing period, seat type, pricing basis, qualifier, and included offering supported together by one exact contiguous passage in one fetched source. For strategy, engineering, localization, and buyer-operations guides, do not invent hypothetical dollar amounts. If an illustrative dollar example is essential, it must be an exact source-derived example wrapped in <span data-price-example="illustrative">...</span>; untagged dollar amounts are not allowed. Never use the illustrative tag for a real vendor plan price.
 ZERO-QUOTATION POLICY: do not include direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes, even when the source wording is exact. Express all supported information in original natural prose.
@@ -1175,11 +1205,12 @@ ZERO-QUOTATION POLICY: do not add or retain direct quotations, quoted source wor
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
 actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
 statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. For every price, preserve a same-paragraph explanation of the actual product/plan and the exact source-supported features, usage, seats, limits, support, or entitlements included at that price. Never use vague access-only descriptions or invent inclusions; if the offering cannot be verified, remove the price claim. ${PRICE_INCLUSIONS_POLICY} Do not include direct quotations, quoted source wording, quotation-marked phrases, or blockquotes. Express supported information only in original natural prose.
-Address reader-value gaps without rewriting useful existing paragraphs. When practical checks are missing,
-append a dedicated <h2>What to Check Before You Decide</h2> section with exactly 4 new, distinct HTML list items.
-Each item must identify a concrete metric, configuration, operational control, or contract term to inspect
-and state a specific buyer/operator action or question. Do not count generic advice or duplicate checks.
-Append the checklist after the existing article body. Aim for 1,000–1,300 words.
+Address reader-value gaps without rewriting useful existing paragraphs. If practical checks are missing,
+preserve the existing article paragraphs and add a dedicated checklist containing exactly 4 distinct
+HTML bullet items. If an incomplete What to Check Before You Decide or Questions to Ask section already
+exists, replace only its incomplete list; do not create a second checklist heading. Each item must identify
+a concrete metric, configuration, operational control, or contract term to inspect and state a specific
+buyer/operator action or question. Do not count generic advice or duplicate checks. Aim for 1,000–1,300 words.
 Make the article more useful, not longer for its own sake. Use plain English, descriptive H2 headings,
 short paragraphs, a measured title, and a concise accurate excerpt. No generic filler or exaggerated claims.
 SOURCE-QUALITY HANDOFF: Treat the source_quality classifications in the editorial findings as binding.
@@ -1189,7 +1220,7 @@ the evidence for a fact claim. If a claim is supported only by weak sources, rem
 only with a different factual statement directly supported by one of the strong fetched sources.
 Do not invent or infer a replacement. Ensure each fact claim's source_urls points to a strong source
 that directly supports that exact claim. If no strong source supports it, do not leave it as a fact.
-Keep at least 800 words and no more than 3,500 words. Include at least three concrete, distinct practical list items, each naming a buyer/operator check and the object being checked. Keep the same topic and source URLs.
+Keep at least 800 words and no more than 3,500 words. Include exactly four concrete, distinct practical bullet items in the dedicated checklist section, each naming a buyer/operator check and the object being checked. When checks are missing, do not rewrite existing paragraphs to manufacture them; add or replace only the checklist. Keep the same topic and source URLs.
 Return ONLY JSON with keys title, excerpt, html.
 EDITORIAL FINDINGS:
 {json.dumps(audit, ensure_ascii=False)}
@@ -1230,14 +1261,23 @@ FETCHED SOURCES:
         check_verbatim_overlap(body, verified, allowed_after_repair)
         # Repair missing practical actions and under-length output in two focused passes.
         for action_repair_attempt in range(2):
-            current_list_items = re.findall(r"(?is)<li\b", body)
-            if word_count(body) >= EDITORIAL_MIN_WORDS and 4 <= practical_check_section_action_count(body) <= 5 and 4 <= len(re.findall(r"(?is)<li\b", practical_check_section(body))) <= 5:
+            current_section = practical_check_section(body)
+            current_items = re.findall(r"(?is)<li\b[^>]*>(.*?)</li>", current_section)
+            if word_count(body) >= EDITORIAL_MIN_WORDS and 4 <= practical_check_section_action_count(body) <= 5 and 4 <= len(current_items) <= 5:
                 break
             action_repair_prompt = f"""
 Return ONLY JSON with one key: checklist_html. Do not rewrite or return the article.
-Append a dedicated <h2>What to Check Before You Decide</h2> section with exactly 4 new, distinct HTML list items. Each item must name a concrete metric, configuration, operational control, or contract term to inspect and state a specific buyer/operator action or question. Do not duplicate existing checks. General guidance is allowed, but do not introduce unsupported vendor facts, prices, features, statistics, or results. Return only the short HTML fragment; do not include the existing article.
+Return one <ul> containing exactly 4 distinct <li> bullet items. Each item must name a
+concrete metric, configuration, operational control, or contract term to inspect and state
+a specific buyer/operator action or question. Do not duplicate existing checks. Do not
+rewrite, summarize, shorten, or otherwise change any existing article paragraph or heading.
+The application will replace only the incomplete checklist list (or add the dedicated
+checklist section if none exists). General guidance is allowed, but do not introduce
+unsupported vendor facts, prices, features, statistics, or results. Return only the short
+HTML fragment; do not include the existing article.
 CURRENT WORD COUNT: {word_count(body)}
-CURRENT ACTION COUNT: {practical_reader_action_count(body)}
+CURRENT CHECKLIST:
+{current_section}
 EXISTING ARTICLE:
 {body}
 FETCHED SOURCES:
@@ -1246,9 +1286,9 @@ FETCHED SOURCES:
             action_repaired, _ = gemini(action_repair_prompt)
             checklist_fragment = clean_html(action_repaired.get("checklist_html", ""))
             assert_no_quotations(checklist_fragment, f"practical-checklist repair {action_repair_attempt + 1}")
-            new_items = re.findall(r"(?is)<li\b[^>]*>(.*?)</li>", checklist_fragment)
-            if len(new_items) == 4 and practical_reader_action_count(checklist_fragment) >= 4:
-                body = body + "\n" + checklist_fragment
+            updated_body = merge_practical_checklist(body, checklist_fragment)
+            if updated_body is not None:
+                body = updated_body
             else:
                 print("Rejected incomplete practical checklist repair; preserved the existing article.")
             continue
