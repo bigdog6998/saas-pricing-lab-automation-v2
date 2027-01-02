@@ -265,6 +265,73 @@ def source_contains_exact(phrase, sources):
     target = comparable_text(phrase)
     return bool(target) and any(target in comparable_text(source["text"]) for source in sources)
 
+def _price_context_key(claim):
+    """Return the exact pricing dimensions that must match before comparing prices."""
+    dimensions = ("product", "plan", "billing_period", "seat_type", "pricing_basis")
+    values = []
+    for field in dimensions:
+        value = re.sub(r"\\s+", " ", str(claim.get(field, "")).strip().casefold())
+        if not value:
+            raise ValueError(f"Price claim is missing required context: {field}")
+        values.append(value)
+    return tuple(values)
+
+
+def _price_signature(claim):
+    """Preserve exact numeric values and range structure; do not convert currencies."""
+    kind = str(claim.get("kind", "fixed")).strip().casefold()
+    if kind not in ("fixed", "range", "starting"):
+        raise ValueError("Price claim kind must be fixed, range, or starting")
+    amounts = claim.get("amounts")
+    if not isinstance(amounts, (list, tuple)) or not amounts:
+        raise ValueError("Price claim must include one or more exact amounts")
+    normalized = tuple(re.sub(r"\\s+", "", str(value)) for value in amounts)
+    if kind == "fixed" and len(normalized) != 1:
+        raise ValueError("A fixed price claim must contain exactly one amount")
+    if kind == "range" and len(normalized) != 2:
+        raise ValueError("A range price claim must contain exactly two amounts")
+    if kind == "starting" and len(normalized) != 1:
+        raise ValueError("A starting price claim must contain exactly one amount")
+    return kind, normalized
+
+
+def resolve_price_conflicts(claims):
+    """Resolve only same-context, independently sourced exact price claims.
+
+    Returns majority-supported claims, minority outliers, and unresolved conflicts.
+    A range-versus-starting-price pair is not itself treated as a contradiction.
+    """
+    grouped = {}
+    for claim in claims:
+        if not isinstance(claim, dict):
+            raise ValueError("Each price claim must be a structured object")
+        context = _price_context_key(claim)
+        signature = _price_signature(claim)
+        source = str(claim.get("source_url", "")).strip()
+        if not source:
+            raise ValueError("Each price claim must identify its source URL")
+        grouped.setdefault(context, {}).setdefault(signature, {})[source] = claim
+
+    accepted, outliers, conflicts = [], [], []
+    for context, signatures in grouped.items():
+        # Starting-price and range statements have different meanings; their
+        # coexistence is not enough to establish a contradiction.
+        kinds = {signature[0] for signature in signatures}
+        if "starting" in kinds and "range" in kinds:
+            for source_claims in signatures.values():
+                accepted.extend(source_claims.values())
+            continue
+        ranked = sorted(signatures.items(), key=lambda item: len(item[1]), reverse=True)
+        if len(ranked) == 1:
+            accepted.extend(ranked[0][1].values())
+        elif len(ranked[0][1]) >= 2 and len(ranked[0][1]) > len(ranked[1][1]):
+            accepted.extend(ranked[0][1].values())
+            for _, source_claims in ranked[1:]:
+                outliers.extend(source_claims.values())
+        else:
+            conflicts.extend(claim for source_claims in signatures.values() for claim in source_claims.values())
+    return {"accepted": accepted, "outliers": outliers, "conflicts": conflicts}
+
 
 def verbatim_overlap(body, sources, allowed_passages=(), ngram_size=10):
     """Measure exact long-phrase overlap, excluding verified exact price/quote passages."""
