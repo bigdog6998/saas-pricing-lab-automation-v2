@@ -39,6 +39,8 @@ def verify_log(log_path, site, username, app_password, expected_status=None):
     report = {"verified_at": dt.datetime.now(dt.timezone.utc).isoformat(), "site": base, "found": len(matches), "verified": 0, "failed": 0, "posts": []}
     for status, reference in matches:
         if expected_status and status != expected_status:
+            report["failed"] += 1
+            report["posts"].append({"reference": reference, "expected_status": expected_status, "reported_status": status, "verified": False})
             continue
         if reference.isdigit():
             endpoint = f"{base}/wp-json/wp/v2/posts/{reference}?context=edit&_fields=id,slug,status,link"
