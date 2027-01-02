@@ -59,19 +59,31 @@ def gemini(prompt, search=False):
     }
     if search:
         body["tools"] = [{"google_search": {}}]
-    result = request_json(
-        f"{API_ROOT}{MODEL}:generateContent?key={urllib.parse.quote(key)}",
-        body, {"Content-Type": "application/json"}, timeout=180,
-    )
-    candidates = result.get("candidates", [])
-    if not candidates:
-        raise RuntimeError("Gemini returned no candidate")
-    candidate = candidates[0]
-    if candidate.get("finishReason") == "MAX_TOKENS":
-        raise RuntimeError("Gemini response was truncated because it reached the output-token limit")
-    parts = candidate.get("content", {}).get("parts", [])
-    response_text = "".join(p.get("text", "") for p in parts)
-    parsed = parse_model_json(response_text)
+    endpoint = f"{API_ROOT}{MODEL}:generateContent?key={urllib.parse.quote(key)}"
+    for attempt in range(2):
+        result = request_json(
+            endpoint, body, {"Content-Type": "application/json"}, timeout=180,
+        )
+        candidates = result.get("candidates", [])
+        if not candidates:
+            raise RuntimeError("Gemini returned no candidate")
+        candidate = candidates[0]
+        if candidate.get("finishReason") == "MAX_TOKENS":
+            raise RuntimeError("Gemini response was truncated because it reached the output-token limit")
+        parts = candidate.get("content", {}).get("parts", [])
+        response_text = "".join(p.get("text", "") for p in parts)
+        try:
+            parsed = parse_model_json(response_text)
+            break
+        except RuntimeError as exc:
+            recoverable_json_error = (
+                "malformed or truncated JSON" in str(exc)
+                or "did not return a JSON object or array" in str(exc)
+            )
+            if attempt == 0 and recoverable_json_error:
+                print("Gemini returned invalid JSON; retrying the same request once.")
+                continue
+            raise
     chunks = candidate.get("groundingMetadata", {}).get("groundingChunks", [])
     grounded = []
     for chunk in chunks:
