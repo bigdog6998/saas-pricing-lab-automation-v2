@@ -377,6 +377,28 @@ def remove_price_bearing_blocks(value):
     return cleaned, removed
 
 
+def cosine_topic_similarity(left, right):
+    """Cosine similarity over normalized terms; deterministic and dependency-free."""
+    from collections import Counter
+    a = Counter(re.findall(r"[a-z0-9]+", str(left or "").casefold()))
+    b = Counter(re.findall(r"[a-z0-9]+", str(right or "").casefold()))
+    if not a or not b: return 0.0
+    dot = sum(a[k] * b[k] for k in (set(a) & set(b)))
+    na = sum(v*v for v in a.values()) ** 0.5
+    nb = sum(v*v for v in b.values()) ** 0.5
+    return dot / (na * nb) if na and nb else 0.0
+
+def early_topic_similarity_reason(plan, history):
+    candidate = " ".join([str(plan.get("topic", "")), str(plan.get("title", "")), *[str(x) for x in plan.get("outline", [])]])
+    candidate_tokens = topic_tokens(candidate)
+    for old in history or []:
+        old_text = " ".join([str(old.get("title", "")), str(old.get("excerpt", "")), " ".join(old.get("angles", []) if isinstance(old.get("angles", []), list) else [])])
+        shared = len(candidate_tokens & topic_tokens(old_text))
+        score = cosine_topic_similarity(candidate, old_text)
+        if score >= 0.72 and shared >= 4:
+            return f"early cosine topic similarity {score:.2f} with existing article: {old.get('title', '')}"
+    return None
+
 def topic_tokens(value):
     """Return meaningful normalized words for conservative topic comparison."""
     stop = {
@@ -758,8 +780,34 @@ def assert_no_quotations(value, stage="article"):
 
 def build_article(previous_titles, article_history=None):
     history_context = (article_history or [])[-150:]
+    known_titles = {str(item.get("title", "")).casefold() for item in history_context}
+    for old_title in previous_titles[-150:]:
+        if str(old_title).casefold() not in known_titles:
+            history_context.append({"title": str(old_title), "angles": []})
+    history_context = history_context[-150:]
+    plan_prompt = f"""
+You are the topic planner for SaaS Pricing Lab. Propose ONE article idea only; do not research or draft.
+Return JSON with topic, title, category, reader_problem, angle, and outline (5–7 concise H2 headings).
+category must be vendor_pricing_breakdown, strategy_guide, engineering_guide, or buyer_operations_guide.
+A vendor_pricing_breakdown is a named vendor's actual current plans, prices, tiers and entitlements.
+General strategy, usage-based billing education, localization, metering, engineering and procurement guides are not vendor breakdowns.
+Existing WordPress titles and H2 angles to avoid:
+{json.dumps(history_context, ensure_ascii=False)}
+Return a distinct reader problem and outline. Do not lightly reword existing articles.
+"""
+    plan, _ = gemini(plan_prompt)
+    if not isinstance(plan, dict) or not plan.get("title") or not isinstance(plan.get("outline"), list) or len(plan["outline"]) < 4:
+        raise RuntimeError("Topic planner returned an incomplete title or outline")
+    early_reason = early_topic_similarity_reason(plan, history_context)
+    if early_reason:
+        raise RuntimeError("Topic rejected before research/drafting: " + early_reason)
+    planned_outline = "\n".join(str(x) for x in plan["outline"])
     prompt = f"""
-You are the SaaS Pricing Lab researcher and writer. Find ONE fresh, specific, useful SaaS pricing topic.
+You are the SaaS Pricing Lab researcher and writer. Research and write ONE article from this approved plan:
+{json.dumps(plan, ensure_ascii=False)}
+Use the planned topic, title, category, reader problem and distinct angle. Do not change the angle.
+Approved H2 outline:
+{planned_outline}
 ARTICLE HISTORY (titles, summaries and existing section angles; do not repeat or lightly reword these):
 {json.dumps(history_context, ensure_ascii=False)}
 Also avoid these existing article titles: {json.dumps(previous_titles[-150:], ensure_ascii=False)}
@@ -769,16 +817,17 @@ A related topic must have a distinct reader problem and a distinct article angle
 for an existing article. Use the history to identify useful gaps and unexplored neighboring questions.
 Search the open web. Use at least one strong, directly relevant source; prefer 3 or more independent sources when available. No fixed publisher allowlist.
 Write a practical, original article in plain English, aiming for 1,000–1,300 words. Do not pad; every paragraph must add useful, source-supported information. The finished article must contain at least 800 words and no more than 3,500 words.
-Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include a clearly labeled practical section with 3–5 concrete buyer/operator checks or actions. Put each in a separate HTML list item, name the specific thing to inspect, and use a concrete action verb. Generic advice does not count. Include these checks in the first draft. Where helpful, include a clearly labeled hypothetical example, but do not invent real-world customer results or numbers. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
+Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include exactly one dedicated <h2>What to Check Before You Decide</h2> section containing 4–5 numbered or bulleted HTML list items. Each item must name a concrete metric, configuration, operational control, or contract term to inspect and state a specific buyer/operator action or question. Generic advice does not count. Include all 4–5 items in the first draft. For general strategy or engineering guides, do not invent hypothetical dollar amounts. If an illustrative dollar example is essential, use only an exact amount present in fetched source text and wrap the complete example sentence in <span data-price-example="illustrative">...</span>. Never tag an actual vendor plan price as illustrative. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
 Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
 ABSOLUTE PRICE RULE: every price claim must have its exact amount, product, plan, billing period, seat type, pricing basis, and any starting-price or range qualifier supported together by one exact contiguous passage in one fetched source. Natural explanatory wording around those verified details is allowed, but do not infer, normalize, round, convert, or stitch details across sources. Omit any price claim whose complete context cannot be verified.
 ZERO-QUOTATION POLICY: do not include direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes, even when the source wording is exact. Express all supported information in original natural prose.
-Return ONLY JSON with keys: topic, title, slug, excerpt, html, sources.
+Return ONLY JSON with keys: topic, title, category, slug, excerpt, html, sources. Preserve the approved category.
 html must contain article paragraphs and h2 headings, not an h1. sources must be an array of objects with title and url. Include 3+ sources if available, and use only URLs actually found in your research.
 """
     prompt += "\n\nZERO-QUOTATION POLICY: " + NO_QUOTES_POLICY
     prompt += "\n\nPRICE-INCLUSIONS POLICY: " + PRICE_INCLUSIONS_POLICY
     article, grounded = gemini(prompt, search=True)
+    article["category"] = plan.get("category", article.get("category", ""))
     assert_no_quotations(article.get("html", ""), "initial article generation")
     assert_no_quotations(article.get("title", ""), "initial title generation")
     assert_no_quotations(article.get("excerpt", ""), "initial excerpt generation")
