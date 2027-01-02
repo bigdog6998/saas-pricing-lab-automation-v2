@@ -988,7 +988,6 @@ def build_article(previous_titles, article_history=None):
             full_history.append({"title": str(old_title), "angles": []})
     ledger = load_topic_ledger()
     plan = choose_independent_topic(full_history, ledger)
-    planned_outline = "\\n".join(str(x) for x in plan["outline"])
     planned_outline = "\n".join(str(x) for x in plan["outline"])
     prompt = f"""
 You are the SaaS Pricing Lab researcher and writer. Research and write ONE article from this approved plan:
@@ -1016,6 +1015,9 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
     prompt += "\n\nPRICE-INCLUSIONS POLICY: " + PRICE_INCLUSIONS_POLICY
     article, grounded = gemini(prompt, search=True)
     article["category"] = plan.get("category", article.get("category", ""))
+    article["topic"] = plan.get("topic", article.get("topic", ""))
+    article["reader_problem"] = plan.get("reader_problem", "")
+    article["angle"] = plan.get("angle", "")
     assert_no_quotations(article.get("html", ""), "initial article generation")
     assert_no_quotations(article.get("title", ""), "initial title generation")
     assert_no_quotations(article.get("excerpt", ""), "initial excerpt generation")
@@ -1459,7 +1461,10 @@ ARTICLE:
         raise RuntimeError("Article title or slug is missing")
     if article["title"].strip().casefold() in {t.strip().casefold() for t in previous_titles}:
         raise RuntimeError("Duplicate article title")
-    duplicate_reason = duplicate_topic_reason(article, article_history or [])
+    final_ledger = load_topic_ledger()
+    selected_title = normalized_article_name(plan.get("title", ""))
+    final_ledger = [item for item in final_ledger if normalized_article_name(item.get("title", "")) != selected_title]
+    duplicate_reason = duplicate_topic_reason(article, list(article_history or []) + final_ledger)
     if duplicate_reason:
         raise RuntimeError("Duplicate protection rejected article: " + duplicate_reason)
     return article
