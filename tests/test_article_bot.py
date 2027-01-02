@@ -88,6 +88,16 @@ class StructuredPriceConflictTests(unittest.TestCase):
         with patch.object(article_bot, "gemini", return_value=({"claims":[claim]}, [])):
             self.assertEqual(article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources), [sentence])
 
+    def test_rejects_generic_access_only_price_description(self):
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including access to the platform."
+        sources = [{"url":"https://a.example/pricing","text":sentence}]
+        claim = self.evidence_claim(
+            "$20", "https://a.example/pricing", evidence=sentence,
+            included_offering="access to the platform",
+        )
+        with self.assertRaisesRegex(ValueError, "specific product, plan"):
+            article_bot.validate_price_claim_evidence([claim], sources)
+
     def test_article_price_requires_included_offering_in_same_paragraph(self):
         sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [{"url":"https://a.example/pricing","text":sentence}]
