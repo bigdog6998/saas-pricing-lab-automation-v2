@@ -120,6 +120,28 @@ jobs:
           python operations_guard.py ledger-check --ledger duplicate-index/topic-ledger.json
           mkdir -p run-state
           python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase started --outcome "Preflight passed"
+      - name: Verify production configuration and WordPress authentication
+        if: ${{ !inputs.writing_only && !inputs.auth_check_only }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WP_URL: ${{ secrets.WP_PRODUCTION_URL }}
+          WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
+        shell: bash
+        run: |
+          test -n "$GEMINI_API_KEY"
+          test -n "$WP_URL"
+          test -n "$WP_USER"
+          test -n "$WP_APP_PASSWORD"
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          host = urlparse(os.environ["WP_URL"]).hostname
+          if host not in {"saaspricinglab.com", "www.saaspricinglab.com"}:
+              raise SystemExit("Refusing to run: WP_URL is not the main SaaS Pricing Lab website.")
+          print("Production WordPress host and required credentials are configured.")
+          PY
+          python article_bot.py --auth-check-only
       - name: Generate and save article batch
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
