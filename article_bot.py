@@ -919,6 +919,69 @@ def topic_history_context(history, limit=150):
     return compact[-limit:]
 
 
+def semantic_topic_review(candidates, history):
+    """Use one model review to catch conceptual duplicates with different wording."""
+    if not candidates or not history:
+        return {}
+    reviewed_history = []
+    for candidate_index, candidate in enumerate(candidates):
+        candidate_text = topic_concept_text(candidate)
+        ranked = sorted(
+            history,
+            key=lambda old: cosine_topic_similarity(candidate_text, topic_concept_text(old)),
+            reverse=True,
+        )[:3]
+        reviewed_history.append({
+            "candidate_index": candidate_index,
+            "candidate": {
+                "title": candidate.get("title", ""),
+                "topic": candidate.get("topic", ""),
+                "reader_problem": candidate.get("reader_problem", ""),
+                "angle": candidate.get("angle", ""),
+                "outline": candidate.get("outline", []),
+            },
+            "closest_existing_concepts": [
+                {
+                    "title": old.get("title", ""),
+                    "topic": old.get("topic", ""),
+                    "reader_problem": old.get("reader_problem", ""),
+                    "angle": old.get("angle", ""),
+                    "excerpt": old.get("excerpt", ""),
+                    "angles": old.get("angles", []) if isinstance(old.get("angles", []), list) else [],
+                }
+                for old in ranked
+            ],
+        })
+    prompt = f"""
+Act as an independent editorial originality reviewer for SaaS Pricing Lab.
+Compare each proposed concept with its closest existing concepts. Judge the underlying idea,
+not matching words. Mark duplicate=true when the central reader problem, decision, purpose,
+substance, or intended answer is substantially the same, even if the wording, vendor label,
+industry label, title, or outline wording differs. Mark duplicate=false only when the proposed
+article has a genuinely different central problem and independent purpose. A broad shared subject
+such as SaaS pricing alone is not enough to reject an idea.
+Return JSON only: {{"reviews":[{{"candidate_index":0,"duplicate":true,"matching_existing_title":"...","reason":"..."}}]}}
+Return exactly one review for every candidate index. Do not omit any candidate.
+CANDIDATES AND CLOSEST EXISTING CONCEPTS:
+{json.dumps(reviewed_history, ensure_ascii=False)}
+"""
+    result, _ = gemini(prompt)
+    reviews = result.get("reviews") if isinstance(result, dict) else None
+    if not isinstance(reviews, list):
+        raise RuntimeError("Semantic topic review returned no valid reviews; uniqueness check failed closed")
+    by_index = {}
+    for review in reviews:
+        if not isinstance(review, dict) or not isinstance(review.get("candidate_index"), int):
+            raise RuntimeError("Semantic topic review returned a malformed candidate index; uniqueness check failed closed")
+        index = review["candidate_index"]
+        if index in by_index or not isinstance(review.get("duplicate"), bool):
+            raise RuntimeError("Semantic topic review returned an incomplete or conflicting result; uniqueness check failed closed")
+        by_index[index] = review
+    if set(by_index) != set(range(len(candidates))):
+        raise RuntimeError("Semantic topic review did not assess every candidate; uniqueness check failed closed")
+    return by_index
+
+
 def choose_independent_topic(full_history, ledger):
     """Generate candidate pools and retain only concepts distinct from all known ideas."""
     combined_history = list(full_history) + list(ledger)
@@ -952,6 +1015,7 @@ Each idea must be independently useful and substantively different from the othe
         candidates = result.get("candidates", []) if isinstance(result, dict) else []
         if not isinstance(candidates, list):
             candidates = []
+        eligible = []
         seen_pool = []
         for plan in candidates:
             if not isinstance(plan, dict) or not plan.get("title") or not plan.get("topic"):
@@ -971,7 +1035,21 @@ Each idea must be independently useful and substantively different from the othe
                 print("TOPIC REJECTED: " + str(plan.get("title", "")) + " — " + reason)
                 continue
             seen_pool.append(plan)
-            record_topic_ledger(ledger, plan, "reserved", "Selected for research; prevents reuse if this attempt fails")
+            eligible.append(plan)
+        semantic_reviews = semantic_topic_review(eligible, combined_history)
+        for candidate_index, plan in enumerate(eligible):
+            review = semantic_reviews[candidate_index]
+            if review["duplicate"]:
+                reason = (
+                    "semantic concept overlap with "
+                    + str(review.get("matching_existing_title", "an existing article"))
+                    + ": " + str(review.get("reason", "same underlying reader problem or purpose"))
+                )
+                record_topic_ledger(ledger, plan, "rejected", reason)
+                combined_history.append(plan)
+                print("TOPIC REJECTED: " + str(plan.get("title", "")) + " — " + reason)
+                continue
+            record_topic_ledger(ledger, plan, "reserved", "Passed lexical and semantic uniqueness checks; reserved for research")
             save_topic_ledger(ledger)
             print("TOPIC SELECTED: " + str(plan.get("title", "")))
             return plan
