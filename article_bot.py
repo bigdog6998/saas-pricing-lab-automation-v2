@@ -338,6 +338,94 @@ def resolve_verified_price_conflicts(claims, sources):
     return resolve_price_conflicts(validate_price_claim_evidence(claims, sources))
 
 
+
+def validate_article_price_claims(body, sources):
+    """Verify every article price sentence against structured, source-local evidence.
+
+    The model only extracts candidate claims. Exact passage, context, amount,
+    article-sentence coverage, and cross-source conflict decisions are all
+    checked deterministically before a price sentence is allowed to remain.
+    """
+    price_pattern = re.compile(r"(?:\\$|€|£|¥|\\bUSD\\s?)\\s?\\d[\\d,]*(?:\\.\\d+)?", re.I)
+    article_sentences = [
+        sentence for sentence in re.split(r"(?<=[.!?])\\s+", comparable_text(body))
+        if price_pattern.search(sentence)
+    ]
+    if not article_sentences:
+        return []
+
+    prompt = f"""
+Extract ALL explicit SaaS product-price claims from the fetched source text below.
+Also identify which exact article price sentence, if any, each source claim supports.
+Return ONLY JSON: {{"claims":[{{"product":"exact product name","plan":"exact plan name",
+"billing_period":"monthly or annual or exact source wording","seat_type":"per user, per seat, flat, etc.",
+"pricing_basis":"subscription, usage, one-time, etc.","kind":"fixed|range|starting",
+"amounts":["exact amount string(s), including currency symbol"],
+"source_url":"exact supplied source URL","evidence_text":"one exact contiguous passage from that source",
+"article_sentence":"exact article sentence supported by this claim, or empty string"}}]}}.
+Rules:
+- Extract every explicit price claim in every supplied source, including differing values.
+- Do not merge or stitch information from different sources.
+- Use only exact context and amount wording actually present in the evidence passage.
+- Each evidence_text must be copied as one contiguous passage from its own source.
+- For a range, provide exactly two exact amount strings. For starting price, provide one amount and retain the starting-at/from qualifier in evidence.
+- Do not turn non-price numbers into prices.
+- article_sentence must exactly match one of the article sentences below, and only when that source passage supports its full product, plan, billing period, seat type, pricing basis, amount and qualifier.
+- Include source claims even when they support no article sentence; set article_sentence to empty string.
+- If a required pricing dimension is absent or ambiguous, do not guess; omit that claim.
+ARTICLE PRICE SENTENCES:
+{json.dumps(article_sentences, ensure_ascii=False)}
+FETCHED SOURCES:
+{json.dumps([{"url":s["url"],"text":s["text"][:12000]} for s in sources], ensure_ascii=False)}
+"""
+    extracted, _ = gemini(prompt)
+    claims = extracted.get("claims") if isinstance(extracted, dict) else None
+    if not isinstance(claims, list):
+        raise RuntimeError("Structured price extraction did not return a claims array")
+    if not claims:
+        raise RuntimeError("Article contains price sentences but no source-verified structured claims")
+    validated = validate_price_claim_evidence(claims, sources)
+
+    sentence_claims = {}
+    for claim in validated:
+        sentence = comparable_text(claim.get("article_sentence", ""))
+        if not sentence:
+            continue
+        if sentence not in article_sentences:
+            raise ValueError("Structured price claim maps to an article sentence that is not present verbatim")
+        context = _price_context_key(claim)
+        signature = _price_signature(claim)
+        folded_sentence = sentence.casefold()
+        if any(value not in folded_sentence for value in context):
+            raise ValueError("Article price sentence omits or changes required pricing context")
+        if any(amount.casefold() not in folded_sentence for amount in signature[1]):
+            raise ValueError("Article price sentence omits or changes an exact source-backed amount")
+        if signature[0] == "starting" and not re.search(r"\\b(starting\\s+at|from)\\b", folded_sentence):
+            raise ValueError("Article price sentence omits the starting-price qualifier")
+        sentence_claims.setdefault(sentence, []).append(claim)
+
+    source_claims = [
+        {key:value for key,value in claim.items() if key != "article_sentence"}
+        for claim in validated
+    ]
+    resolution = resolve_price_conflicts(source_claims)
+    if resolution["conflicts"]:
+        raise RuntimeError("Conflicting same-context price evidence remains unresolved; article rejected")
+    accepted_keys = {
+        (_price_context_key(claim), _price_signature(claim))
+        for claim in resolution["accepted"]
+    }
+    for sentence in article_sentences:
+        mapped = sentence_claims.get(sentence, [])
+        if not mapped:
+            raise RuntimeError("Article price sentence has no exact source-backed structured claim")
+        if not any(
+            (_price_context_key(claim), _price_signature(claim)) in accepted_keys
+            for claim in mapped
+        ):
+            raise RuntimeError("Article price sentence relies on an outlier or unresolved price claim")
+    return article_sentences
+
 def resolve_price_conflicts(claims):
     """Resolve only same-context, independently sourced exact price claims.
 
