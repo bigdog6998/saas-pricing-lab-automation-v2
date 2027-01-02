@@ -56,6 +56,8 @@ jobs:
           set -uo pipefail
           total="$STARTING_DRAFTS"
           batch_number=0
+          consecutive_zero_batches=0
+          max_consecutive_zero_batches=8
           started_at=$SECONDS
           deadline=7200
 
@@ -87,12 +89,17 @@ jobs:
               exit 1
             fi
             if [ "$created" -eq 0 ]; then
-              echo "This batch created no drafts. Stopping rather than retrying endlessly."
-              exit 1
+              consecutive_zero_batches=$((consecutive_zero_batches + 1))
+              echo "Batch $batch_number created no drafts; all rejected candidates were skipped. Consecutive zero-draft batches: $consecutive_zero_batches / $max_consecutive_zero_batches."
+              if [ "$consecutive_zero_batches" -ge "$max_consecutive_zero_batches" ]; then
+                echo "Eight consecutive batches created no drafts. Stopping for review rather than looping indefinitely."
+                exit 1
+              fi
+            else
+              consecutive_zero_batches=0
+              total=$((total + created))
+              echo "Batch $batch_number complete: created $created; campaign total $total / 1000."
             fi
-
-            total=$((total + created))
-            echo "Batch $batch_number complete: created $created; campaign total $total / 1000."
             if [ "$status" -ne 0 ]; then
               echo "Article process returned status $status after reporting draft creation. Stopping for review."
               exit "$status"
