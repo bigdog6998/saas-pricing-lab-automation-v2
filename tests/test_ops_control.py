@@ -61,14 +61,12 @@ class OpsControlTests(unittest.TestCase):
             root = Path(temp)
             archive = root / "archive"
             archive.mkdir()
-            # Sparse files let this test exercise the threshold without allocating 100 MiB.
-            class SparseFile:
-                def stat(self):
-                    class Stat:
-                        st_size = 100 * 1024 * 1024
-                    return Stat()
-            report = ops_control.make_report(root / "missing.log")
-            self.assertFalse(report["storage_warning"])
+            archive_file = archive / "large.jsonl.gz"
+            with archive_file.open("wb") as handle:
+                handle.truncate(100 * 1024 * 1024)
+            report = ops_control.make_report(root / "missing.log", archive_dir=archive)
+            self.assertTrue(report["storage_warning"])
+            self.assertEqual(report["archive_bytes"], 100 * 1024 * 1024)
             self.assertEqual(report["storage_warning_threshold_bytes"], 100 * 1024 * 1024)
 
     def test_archive_backup_rejects_corrupt_gzip(self):
