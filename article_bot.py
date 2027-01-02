@@ -976,7 +976,7 @@ FETCHED SOURCES:
             plain_body = comparable_text(body)
     if price_validation_error is not None:
         try:
-            allowed_price_sentences = validate_article_price_claims(body, verified)
+            allowed_price_sentences = validate_article_price_claims(body, verified, article)
         except (RuntimeError, ValueError) as exc:
             # Keep useful article content, but remove whole blocks containing prices
             # when structured source evidence still cannot verify them.
@@ -984,7 +984,7 @@ FETCHED SOURCES:
             if not removed_price_blocks:
                 raise RuntimeError("Structured price evidence failed after two repair attempts: " + str(exc)) from exc
             print(f"Removed {removed_price_blocks} price-bearing block(s) after structured price verification failed.")
-            allowed_price_sentences = validate_article_price_claims(body, verified)
+            allowed_price_sentences = validate_article_price_claims(body, verified, article)
     assert_no_quotations(body, "pre-originality validation")
     plain_body = comparable_text(body)
     allowed_exact = validate_article_price_claims(body, verified, article)
@@ -1013,10 +1013,10 @@ VERIFIED SOURCES FOR FACTUAL SUPPORT:
         if rewritten_body and word_count(rewritten_body) >= MIN_WORDS:
             body = rewritten_body
             plain_body = comparable_text(body)
-            allowed_exact = validate_article_price_claims(body, verified)
+            allowed_exact = validate_article_price_claims(body, verified, article)
             assert_no_quotations(body, "post-originality rewrite")
             plain_body = comparable_text(body)
-            allowed_exact = validate_article_price_claims(body, verified)
+            allowed_exact = validate_article_price_claims(body, verified, article)
     check_verbatim_overlap(body, verified, allowed_exact)
 
     # A focused editorial and evidence review: map material claims to source URLs,
