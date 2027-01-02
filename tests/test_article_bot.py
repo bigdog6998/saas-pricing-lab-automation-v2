@@ -1,7 +1,187 @@
 import unittest
+import os
+import tempfile
 from unittest.mock import patch
 
 import article_bot
+
+
+class PersistentDuplicateIndexTests(unittest.TestCase):
+    def test_first_run_builds_full_index_and_second_run_uses_modified_after(self):
+        with tempfile.TemporaryDirectory() as directory:
+            index_path = os.path.join(directory, "wordpress-posts.json")
+            published = [{
+                "id": 101, "slug": "first-post", "title": {"rendered": "First Post"},
+                "excerpt": {"rendered": "Summary"}, "content": {"rendered": "<h2>Angle</h2>"},
+                "date_gmt": "2027-01-01T00:00:00", "modified_gmt": "2027-01-01T00:00:00",
+                "status": "publish",
+            }]
+            base_responses = [
+                {"id": 7, "capabilities": {"edit_others_posts": True}},
+                published, [], [],
+            ]
+            with patch.dict(os.environ, {"WP_DUPLICATE_INDEX_PATH": index_path}):
+                with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+                    with patch.object(article_bot, "request_json", side_effect=base_responses) as request:
+                        titles, _, history = article_bot.existing_posts()
+                    self.assertEqual(titles, ["First Post"])
+                    self.assertEqual(history[0]["id"], 101)
+                    self.assertTrue(os.path.exists(index_path))
+                    changed = [{
+                        "id": 102, "slug": "second-post", "title": {"rendered": "Second Post"},
+                        "excerpt": {"rendered": "New summary"}, "content": {"rendered": "<h2>New angle</h2>"},
+                        "date_gmt": "2027-01-02T00:00:00", "modified_gmt": "2027-01-02T00:00:00",
+                        "status": "draft",
+                    }]
+                    with patch.object(article_bot, "request_json", side_effect=[
+                        {"id": 7, "capabilities": {"edit_others_posts": True}},
+                        [], changed, [],
+                    ]) as incremental_request:
+                        titles, _, history = article_bot.existing_posts()
+                self.assertEqual(set(titles), {"First Post", "Second Post"})
+                self.assertEqual({item["id"] for item in history}, {101, 102})
+                queried_urls = [call.args[0] for call in incremental_request.call_args_list[1:]]
+                self.assertTrue(all("modified_after=" in url for url in queried_urls))
+
+
+    def test_corrupt_index_falls_back_to_full_wordpress_inventory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            index_path = os.path.join(directory, "wordpress-posts.json")
+            with open(index_path, "w", encoding="utf-8") as handle:
+                handle.write("{broken")
+            with patch.dict(os.environ, {"WP_DUPLICATE_INDEX_PATH": index_path}):
+                with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+                    with patch.object(article_bot, "request_json", side_effect=[
+                        {"id": 7, "capabilities": {"edit_others_posts": True}},
+                        [], [], [],
+                    ]) as request:
+                        article_bot.existing_posts()
+            urls = [call.args[0] for call in request.call_args_list[1:]]
+            self.assertTrue(all("modified_after=" not in url for url in urls))
+
+
+class ExistingPostsInventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.tempdir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tempdir.cleanup)
+        self.env_patch = patch.dict(os.environ, {"WP_DUPLICATE_INDEX_PATH": os.path.join(self.tempdir.name, "index.json")})
+        self.env_patch.start()
+        self.addCleanup(self.env_patch.stop)
+
+    def test_requires_visibility_into_other_authors_posts(self):
+        with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+            with patch.object(article_bot, "request_json", return_value={"id": 7, "capabilities": {"edit_others_posts": False}}) as request:
+                with self.assertRaisesRegex(RuntimeError, "edit_others_posts"):
+                    article_bot.existing_posts()
+        self.assertEqual(request.call_count, 1)
+
+    def test_reads_published_drafts_and_scheduled_posts_without_author_filter(self):
+        published = [{
+            "id": 1, "slug": "published-one", "title": {"rendered": "Published One"},
+            "excerpt": {"rendered": "Published summary"}, "content": {"rendered": "<h2>Published angle</h2>"},
+            "status": "publish",
+        }]
+        draft = [{
+            "id": 2, "slug": "draft-one", "title": {"rendered": "Draft One"},
+            "excerpt": {"rendered": "Draft summary"}, "content": {"rendered": "<h2>Draft angle</h2>"},
+            "status": "draft",
+        }]
+        future = [{
+            "id": 3, "slug": "future-one", "title": {"rendered": "Future One"},
+            "excerpt": {"rendered": "Future summary"}, "content": {"rendered": "<h2>Future angle</h2>"},
+            "date_gmt": "2027-01-03T12:00:00", "status": "future",
+        }]
+        responses = [
+            {"id": 7, "capabilities": {"edit_others_posts": True}},
+            published, draft, future,
+        ]
+        with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+            with patch.object(article_bot, "request_json", side_effect=responses) as request:
+                titles, latest_future, history = article_bot.existing_posts()
+        self.assertEqual(titles, ["Published One", "Draft One", "Future One"])
+        self.assertEqual([item["status"] for item in history], ["publish", "draft", "future"])
+        self.assertEqual(latest_future.isoformat(), "2027-01-03T12:00:00")
+        post_urls = [call.args[0] for call in request.call_args_list[1:]]
+        self.assertEqual(len(post_urls), 3)
+        self.assertTrue(all("status=" in url and "context=edit" in url for url in post_urls))
+        self.assertTrue(all("&author=" not in url for url in post_urls))
+
+
+    def test_inventory_paginates_beyond_ten_pages_until_complete(self):
+        pages = [[{
+            "id": page * 100 + i + 1, "slug": f"post-{page * 100 + i}",
+            "title": {"rendered": f"Post {page * 100 + i}"},
+            "excerpt": {"rendered": ""}, "content": {"rendered": ""},
+            "status": "publish",
+        } for i in range(100)] for page in range(10)]
+        final_page = [{
+            "id": 1001, "slug": "post-1000", "title": {"rendered": "Post 1000"},
+            "excerpt": {"rendered": ""}, "content": {"rendered": ""},
+            "status": "publish",
+        }]
+        responses = [
+            {"id": 7, "capabilities": {"edit_others_posts": True}},
+            *pages,
+            final_page,
+            [],
+            [],
+        ]
+        with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+            with patch.object(article_bot, "request_json", side_effect=responses) as request:
+                titles, _, history = article_bot.existing_posts()
+        self.assertEqual(len(titles), 1001)
+        self.assertEqual(len(history), 1001)
+        self.assertIn("page=11", request.call_args_list[11].args[0])
+        self.assertEqual(request.call_count, 14)
+
+
+    def test_repeated_full_page_fails_closed_instead_of_looping(self):
+        repeated_page = [{
+            "id": i + 1, "slug": f"post-{i}", "title": {"rendered": f"Post {i}"},
+            "excerpt": {"rendered": ""}, "content": {"rendered": ""},
+            "status": "publish",
+        } for i in range(100)]
+        with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+            with patch.object(article_bot, "request_json", side_effect=[
+                {"id": 7, "capabilities": {"edit_others_posts": True}},
+                repeated_page, repeated_page,
+            ]) as request:
+                with self.assertRaisesRegex(RuntimeError, "repeated inventory page 2"):
+                    article_bot.existing_posts()
+        self.assertEqual(request.call_count, 3)
+
+
+class PracticalReaderActionTests(unittest.TestCase):
+    def test_accepts_three_specific_reader_actions(self):
+        body = """
+        <ul>
+          <li>Check the plan's user allowance and calculate the extra monthly cost for additional seats.</li>
+          <li>Verify whether the reporting and integration features are included or require an upgrade.</li>
+          <li>Compare monthly billing with annual billing and confirm the renewal commitment.</li>
+        </ul>
+        """
+        self.assertEqual(article_bot.validate_practical_reader_actions(body), 3)
+
+    def test_rejects_generic_advice(self):
+        body = """
+        <ul>
+          <li>Do your research before making a purchase decision.</li>
+          <li>Consider your needs and choose the best product for your business.</li>
+          <li>Compare your options and make an informed decision.</li>
+        </ul>
+        """
+        with self.assertRaisesRegex(ValueError, "at least 3 specific"):
+            article_bot.validate_practical_reader_actions(body)
+
+    def test_rejects_fewer_than_three_specific_actions(self):
+        body = """
+        <ul>
+          <li>Check the plan's user allowance and calculate the extra monthly cost for additional seats.</li>
+          <li>Verify whether reporting features are included in the selected plan.</li>
+        </ul>
+        """
+        with self.assertRaisesRegex(ValueError, "found 2"):
+            article_bot.validate_practical_reader_actions(body)
 
 
 class TopicDuplicateTests(unittest.TestCase):
@@ -22,6 +202,22 @@ class TopicDuplicateTests(unittest.TestCase):
         reason = article_bot.duplicate_topic_reason(article, history)
         self.assertIsNotNone(reason)
         self.assertIn("near-duplicate", reason)
+
+    def test_rejects_reused_title_name_ignoring_case_punctuation_and_spacing(self):
+        article = {
+            "title": "The SaaS Billing Trap: Usage-Based Pricing!",
+            "slug": "new-slug",
+            "html": "<h2>Different sections</h2>",
+        }
+        history = [{
+            "title": "the saas billing trap usage based pricing",
+            "slug": "old-slug",
+            "excerpt": "A different excerpt.",
+            "angles": [],
+        }]
+        reason = article_bot.duplicate_topic_reason(article, history)
+        self.assertIsNotNone(reason)
+        self.assertIn("duplicate article name/title", reason)
 
     def test_allows_distinct_adjacent_topic(self):
         article = {
@@ -58,22 +254,44 @@ class StructuredPriceConflictTests(unittest.TestCase):
 
     def evidence_claim(self, amount, source, evidence=None, **overrides):
         claim = self.claim(amount, source, **overrides)
+        claim["included_offering"] = overrides.get("included_offering", "contact management, deal tracking, and reporting")
         claim["evidence_text"] = evidence or (
-            f"Acme CRM Pro costs {amount} per user monthly on a subscription basis."
+            f"Acme CRM Pro costs {amount} per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         )
         return claim
 
     def test_article_price_sentence_requires_structured_source_support(self):
-        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [{"url":"https://a.example/pricing","text":sentence}]
         claim = self.evidence_claim("$20", "https://a.example/pricing", evidence=sentence)
         claim["article_sentence"] = sentence
         with patch.object(article_bot, "gemini", return_value=({"claims":[claim]}, [])):
             self.assertEqual(article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources), [sentence])
 
-    def test_article_price_uses_two_source_majority_and_discards_outlier(self):
+    def test_rejects_generic_access_only_price_description(self):
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including access to the platform."
+        sources = [{"url":"https://a.example/pricing","text":sentence}]
+        claim = self.evidence_claim(
+            "$20", "https://a.example/pricing", evidence=sentence,
+            included_offering="access to the platform",
+        )
+        with self.assertRaisesRegex(ValueError, "specific product, plan"):
+            article_bot.validate_price_claim_evidence([claim], sources)
+
+    def test_article_price_requires_included_offering_in_same_paragraph(self):
+        evidence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
-        outlier_sentence = "Acme CRM Pro costs $25 per user monthly on a subscription basis."
+        sources = [{"url":"https://a.example/pricing","text":evidence}]
+        claim = self.evidence_claim("$20", "https://a.example/pricing", evidence=evidence)
+        claim["article_sentence"] = sentence
+        body = f"<p>{sentence}</p><p>The plan includes contact management, deal tracking, and reporting.</p>"
+        with patch.object(article_bot, "gemini", return_value=({"claims":[claim]}, [])):
+            with self.assertRaisesRegex(ValueError, "same paragraph"):
+                article_bot.validate_article_price_claims(body, sources)
+
+    def test_article_price_uses_two_source_majority_and_discards_outlier(self):
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
+        outlier_sentence = "Acme CRM Pro costs $25 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [
             {"url":"https://a.example/pricing","text":sentence},
             {"url":"https://b.example/pricing","text":sentence},
@@ -91,8 +309,8 @@ class StructuredPriceConflictTests(unittest.TestCase):
             self.assertEqual(article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources), [sentence])
 
     def test_article_price_cannot_use_discarded_outlier(self):
-        sentence = "Acme CRM Pro costs $25 per user monthly on a subscription basis."
-        majority = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sentence = "Acme CRM Pro costs $25 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
+        majority = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [
             {"url":"https://a.example/pricing","text":majority},
             {"url":"https://b.example/pricing","text":majority},
@@ -111,8 +329,8 @@ class StructuredPriceConflictTests(unittest.TestCase):
                 article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources)
 
     def test_article_starting_price_and_range_are_not_conflicts(self):
-        starting = "Acme CRM Pro starts at $20 per user monthly on a subscription basis."
-        range_sentence = "Acme CRM Pro costs $20 to $50 per user monthly on a subscription basis."
+        starting = "Acme CRM Pro starts at $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
+        range_sentence = "Acme CRM Pro costs $20 to $50 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [
             {"url":"https://a.example/pricing","text":starting},
             {"url":"https://b.example/pricing","text":range_sentence},
@@ -135,14 +353,14 @@ class StructuredPriceConflictTests(unittest.TestCase):
             )
 
     def test_article_price_sentence_without_extracted_claim_is_rejected(self):
-        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [{"url":"https://a.example/pricing","text":sentence}]
         with patch.object(article_bot, "gemini", return_value=({"claims":[]}, [])):
             with self.assertRaisesRegex(RuntimeError, "no source-verified"):
                 article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources)
 
     def test_article_price_sentence_cannot_omit_context(self):
-        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         article_sentence = "The Pro plan costs $20."
         sources = [{"url":"https://a.example/pricing","text":sentence}]
         claim = self.evidence_claim("$20", "https://a.example/pricing", evidence=sentence)
@@ -152,8 +370,8 @@ class StructuredPriceConflictTests(unittest.TestCase):
                 article_bot.validate_article_price_claims(f"<p>{article_sentence}</p>", sources)
 
     def test_article_price_sentence_rejects_unresolved_source_disagreement(self):
-        sentence_a = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
-        sentence_b = "Acme CRM Pro costs $25 per user monthly on a subscription basis."
+        sentence_a = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
+        sentence_b = "Acme CRM Pro costs $25 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         sources = [
             {"url":"https://a.example/pricing","text":sentence_a},
             {"url":"https://b.example/pricing","text":sentence_b},
@@ -169,7 +387,7 @@ class StructuredPriceConflictTests(unittest.TestCase):
     def test_verified_claim_requires_exact_passage_from_its_own_source(self):
         sources = [
             {"url": "https://a.example/pricing", "text":
-             "Acme CRM Pro costs $20 per user monthly on a subscription basis."}
+             "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."}
         ]
         claim = self.evidence_claim("$20", "https://a.example/pricing")
         result = article_bot.resolve_verified_price_conflicts([claim], sources)
@@ -178,9 +396,9 @@ class StructuredPriceConflictTests(unittest.TestCase):
     def test_rejects_price_amount_not_in_source_passage(self):
         sources = [
             {"url": "https://a.example/pricing", "text":
-             "Acme CRM Pro costs $20 per user monthly on a subscription basis."}
+             "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."}
         ]
-        claim = self.evidence_claim("$25", "https://a.example/pricing", evidence="Acme CRM Pro costs $20 per user monthly on a subscription basis.")
+        claim = self.evidence_claim("$25", "https://a.example/pricing", evidence="Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting.")
         with self.assertRaisesRegex(ValueError, "not present"):
             article_bot.resolve_verified_price_conflicts([claim], sources)
 
@@ -188,11 +406,11 @@ class StructuredPriceConflictTests(unittest.TestCase):
         sources = [
             {"url": "https://a.example/pricing", "text": "Acme CRM Pro costs $20."},
             {"url": "https://b.example/pricing", "text":
-             "The $20 price is per user monthly on a subscription basis."},
+             "The $20 price is per user monthly on a subscription basis, including contact management, deal tracking, and reporting."},
         ]
         claim = self.evidence_claim(
             "$20", "https://a.example/pricing",
-            evidence="Acme CRM Pro costs $20 per user monthly on a subscription basis."
+            evidence="Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
         )
         with self.assertRaisesRegex(ValueError, "contiguous passage"):
             article_bot.resolve_verified_price_conflicts([claim], sources)
@@ -347,9 +565,10 @@ class PostWithoutImageTests(unittest.TestCase):
             "html": "<p>Verified article content.</p>",
             "excerpt": "A concise summary.",
         }
-        with patch.object(article_bot, "request_json", return_value={"id": 456, "link": "https://example.com/?p=456"}) as request:
-            with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
-                article_bot.post_to_wordpress(article, None)
+        with patch.object(article_bot, "existing_posts", return_value=([], None, [])):
+            with patch.object(article_bot, "request_json", return_value={"id": 456, "link": "https://example.com/?p=456"}) as request:
+                with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+                    article_bot.post_to_wordpress(article, None)
         payload = request.call_args.args[1]
         self.assertEqual(payload["status"], "draft")
         self.assertEqual(payload["content"], article["html"])
@@ -366,9 +585,10 @@ class PostWithoutImageTests(unittest.TestCase):
             "_image_bytes": b"image-bytes",
         }
         with patch.object(article_bot, "upload_featured_image", return_value=(789, "https://example.com/image.png")):
-            with patch.object(article_bot, "request_json", return_value={"id": 457, "link": "https://example.com/?p=457"}) as request:
-                with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
-                    article_bot.post_to_wordpress(article, None)
+            with patch.object(article_bot, "existing_posts", return_value=([], None, [])):
+                with patch.object(article_bot, "request_json", return_value={"id": 457, "link": "https://example.com/?p=457"}) as request:
+                    with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+                        article_bot.post_to_wordpress(article, None)
         payload = request.call_args.args[1]
         self.assertEqual(payload["status"], "draft")
         self.assertEqual(payload["featured_media"], 789)

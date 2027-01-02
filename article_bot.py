@@ -21,6 +21,8 @@ MAX_WORDS = 3500
 
 NO_QUOTES_POLICY = "Do not write or retain direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes. Express all source information in original natural prose supported by fetched evidence. Apply this to every article version and all reader-facing metadata."
 
+PRICE_INCLUSIONS_POLICY = "Whenever any product price is stated, explain in the same paragraph exactly what product and plan the customer receives at that price and what the price includes (such as included features, usage allowance, seats, limits, support, or entitlements). Every included item and product description must be supported by fetched source evidence for that exact product and plan. Never infer, invent, or stitch inclusions across sources or plans. If the included offering cannot be verified, remove the price claim or reject the article. Apply this rule to ideas, research, drafting, expansions, repairs, audits, validation, and final output."
+
 
 def request_json(url, payload=None, headers=None, timeout=90):
     data = None if payload is None else json.dumps(payload).encode()
@@ -152,20 +154,110 @@ def wp_auth():
     }
 
 
-def existing_posts():
-    titles, future_dates, history = [], [], []
+DUPLICATE_INDEX_VERSION = 1
+DUPLICATE_INDEX_MAX_AGE_SECONDS = 24 * 60 * 60
+DUPLICATE_INDEX_OVERLAP_SECONDS = 60
+
+
+def duplicate_index_path():
+    return os.getenv("WP_DUPLICATE_INDEX_PATH", "duplicate-index/wordpress-posts.json")
+
+
+def _parse_index_timestamp(value):
+    try:
+        parsed = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(dt.timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def _load_duplicate_index(path):
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+        synced_at = _parse_index_timestamp(data.get("synced_at"))
+        records = data.get("records")
+        if data.get("version") != DUPLICATE_INDEX_VERSION or not synced_at or not isinstance(records, list):
+            return None
+        if any(not isinstance(item, dict) or not item.get("id") for item in records):
+            return None
+        return {"synced_at": synced_at, "records": records}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+
+
+def _save_duplicate_index(path, records, synced_at):
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    temporary_path = path + ".tmp"
+    payload = {
+        "version": DUPLICATE_INDEX_VERSION,
+        "synced_at": synced_at.astimezone(dt.timezone.utc).isoformat(timespec="seconds"),
+        "records": sorted(records.values(), key=lambda item: int(item["id"])),
+    }
+    with open(temporary_path, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, separators=(",", ":"))
+    os.replace(temporary_path, path)
+
+
+def _inventory_record(row, default_status):
+    title = html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))).strip()
+    excerpt = html.unescape(re.sub("<[^>]+>", " ", row.get("excerpt", {}).get("rendered", "")))
+    content = row.get("content", {}).get("rendered", "")
+    headings = [
+        html.unescape(re.sub("<[^>]+>", "", heading)).strip()
+        for heading in re.findall(r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>", content)
+    ]
+    return {
+        "id": row.get("id"),
+        "title": title,
+        "slug": row.get("slug", ""),
+        "excerpt": re.sub(r"\s+", " ", excerpt).strip()[:500],
+        "angles": headings[:8],
+        "status": row.get("status", default_status),
+        "date_gmt": row.get("date_gmt", ""),
+        "modified_gmt": row.get("modified_gmt", ""),
+    }
+
+
+def existing_posts(force_full=False):
     auth = wp_auth()
-    # Published titles are public. For non-public posts, limit the request to
-    # the authenticated account's own drafts/future posts so WordPress does
-    # not reject access to other authors' content.
+    # A complete duplicate check requires visibility into every draft and
+    # scheduled post, not only posts owned by the automation account.
     me = request_json(SITE + "/wp-json/wp/v2/users/me?context=edit", headers=auth, timeout=45)
-    author_id = me.get("id")
-    if not author_id:
+    if not me.get("id"):
         raise RuntimeError("WordPress did not return the authenticated user's ID")
+    capabilities = me.get("capabilities") or {}
+    if capabilities.get("edit_others_posts") is not True:
+        raise RuntimeError(
+            "Complete duplicate protection requires WordPress edit_others_posts access "
+            "so all published posts, drafts, and scheduled posts can be checked. "
+            "No article will be created."
+        )
+
+    index_path = duplicate_index_path()
+    cached = None if force_full else _load_duplicate_index(index_path)
+    now = dt.datetime.now(dt.timezone.utc)
+    cache_is_fresh = bool(
+        cached and 0 <= (now - cached["synced_at"]).total_seconds() < DUPLICATE_INDEX_MAX_AGE_SECONDS
+    )
+    full_rebuild = not cache_is_fresh
+    records = {} if full_rebuild else {str(item["id"]): item for item in cached["records"]}
+    modified_after = None
+    if not full_rebuild:
+        overlap = cached["synced_at"] - dt.timedelta(seconds=DUPLICATE_INDEX_OVERLAP_SECONDS)
+        modified_after = overlap.isoformat(timespec="seconds")
+
     for status in ("publish", "draft", "future"):
-        for page in range(1, 11):
-            author_filter = "" if status == "publish" else f"&author={author_id}"
-            url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}{author_filter}&_fields=slug,title,excerpt,content,date_gmt,status"
+        page = 1
+        seen_page_signatures = set()
+        while True:
+            url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}&context=edit&_fields=id,slug,title,excerpt,content,date_gmt,modified_gmt,status"
+            if modified_after:
+                url += "&modified_after=" + urllib.parse.quote(modified_after, safe="")
             try:
                 rows = request_json(url, headers=auth, timeout=45)
             except RuntimeError as exc:
@@ -174,21 +266,40 @@ def existing_posts():
                 raise
             if not rows:
                 break
+            # A server/proxy that ignores the page parameter can repeat a full
+            # page forever. Treat that as an incomplete inventory and fail closed.
+            page_signature = tuple(str(row.get("id", "")) for row in rows)
+            if page_signature in seen_page_signatures:
+                raise RuntimeError(
+                    f"WordPress repeated inventory page {page} for status {status}; "
+                    "complete duplicate protection cannot be verified. No article will be created."
+                )
+            seen_page_signatures.add(page_signature)
             for row in rows:
-                title = html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))).strip()
-                excerpt = html.unescape(re.sub("<[^>]+>", " ", row.get("excerpt", {}).get("rendered", "")))
-                content = row.get("content", {}).get("rendered", "")
-                headings = [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>", content)]
-                titles.append(title)
-                history.append({"title": title, "slug": row.get("slug", ""), "excerpt": re.sub(r"\s+", " ", excerpt).strip()[:500], "angles": headings[:8], "status": row.get("status", status)})
-            for row in rows:
-                if row.get("status") == "future" and row.get("date_gmt"):
-                    try:
-                        future_dates.append(dt.datetime.fromisoformat(row["date_gmt"].replace("Z", "+00:00")))
-                    except ValueError:
-                        pass
+                record = _inventory_record(row, status)
+                if record.get("id"):
+                    records[str(record["id"])] = record
             if len(rows) < 100:
                 break
+            page += 1
+
+    synced_at = dt.datetime.now(dt.timezone.utc)
+    try:
+        _save_duplicate_index(index_path, records, synced_at)
+    except OSError as exc:
+        # The in-memory WordPress inventory remains complete for this run. A
+        # failed cache write only means the next run must rebuild from WordPress.
+        print(f"WARNING: Could not persist duplicate index; next run will rebuild it: {exc}")
+
+    history = list(records.values())
+    titles = [item.get("title", "") for item in history]
+    future_dates = []
+    for item in history:
+        if item.get("status") == "future" and item.get("date_gmt"):
+            try:
+                future_dates.append(dt.datetime.fromisoformat(item["date_gmt"].replace("Z", "+00:00")))
+            except ValueError:
+                pass
     return titles, max(future_dates, default=None), history
 
 
@@ -206,6 +317,44 @@ def comparable_text(value):
     # Normalize only HTML entities and whitespace; never change words, numbers, or punctuation.
     plain = html.unescape(re.sub(r"<[^>]+>", " ", value))
     return re.sub(r"\s+", " ", plain).strip()
+
+
+def practical_reader_action_count(value):
+    """Count concrete buyer/operator checks, not generic advice or repeated filler."""
+    blocks = re.findall(r"(?is)<(?:li|p)\b[^>]*>(.*?)</(?:li|p)>", value or "")
+    if not blocks:
+        blocks = [value or ""]
+    generic = re.compile(
+        r"\b(do your research|consider your needs|compare your options|choose the best|"
+        r"make an informed decision|evaluate your options|find the right solution)\b", re.I
+    )
+    action = re.compile(
+        r"\b(check|verify|confirm|calculate|compare|inspect|identify|review|test|measure|"
+        r"ask|request|map|estimate|audit|document|model|track|validate|look for)\b", re.I
+    )
+    specific = re.compile(
+        r"\b(price|pricing|plan|seat|user|usage|limit|overage|renewal|contract|billing|"
+        r"feature|integration|support|export|security|permission|workflow|budget|cost|"
+        r"margin|customer|volume|allowance|term|discount|fee|data|capacity)\w*\b", re.I
+    )
+    accepted = set()
+    for block in blocks:
+        text = comparable_text(block)
+        normalized = re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+        if len(normalized.split()) < 7 or generic.search(text):
+            continue
+        if action.search(text) and specific.search(text):
+            accepted.add(normalized)
+    return len(accepted)
+
+
+def validate_practical_reader_actions(value):
+    count = practical_reader_action_count(value)
+    if count < 3:
+        raise ValueError(
+            f"Article must contain at least 3 specific, non-generic practical reader checks or actions; found {count}"
+        )
+    return count
 
 
 def topic_tokens(value):
@@ -233,9 +382,15 @@ def topic_tokens(value):
     return normalized
 
 
+def normalized_article_name(value):
+    """Normalize title/name identity without depending on punctuation or casing."""
+    return " ".join(re.findall(r"[a-z0-9]+", html.unescape(str(value or "")).casefold()))
+
+
 def duplicate_topic_reason(article, history):
-    """Reject exact slugs/titles and strongly overlapping article topics or angles."""
+    """Reject reused names/slugs and strongly overlapping article topics or angles."""
     candidate_title = str(article.get("title", "")).strip()
+    candidate_name = normalized_article_name(candidate_title)
     candidate_slug = str(article.get("slug", "")).strip().lower()
     candidate_angles = re.findall(
         r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>",
@@ -254,8 +409,8 @@ def duplicate_topic_reason(article, history):
         old_slug = str(old.get("slug", "")).strip().lower()
         if candidate_slug and old_slug and candidate_slug == old_slug:
             return f"duplicate slug: {old_slug}"
-        if candidate_title and old_title and candidate_title.casefold() == old_title.casefold():
-            return f"duplicate title: {old_title}"
+        if candidate_name and old_title and candidate_name == normalized_article_name(old_title):
+            return f"duplicate article name/title: {old_title}"
         old_title_tokens = topic_tokens(old_title)
         if len(title_tokens) >= 4 and len(old_title_tokens) >= 4:
             title_overlap = len(title_tokens & old_title_tokens) / max(1, len(title_tokens | old_title_tokens))
@@ -334,6 +489,12 @@ def validate_price_claim_evidence(claims, sources):
             raise ValueError("Price claim evidence must be an exact contiguous passage from its source")
         context = _price_context_key(claim)
         signature = _price_signature(claim)
+        included_offering = comparable_text(claim.get("included_offering", ""))
+        generic_offerings = {
+            "access to the product", "access to the platform", "product access",
+            "platform access", "use of the product", "access to the software",
+            "access to all features", "standard product access",
+        }
         evidence_folded = evidence.casefold()
         for field_value in context:
             if field_value not in evidence_folded:
@@ -341,6 +502,10 @@ def validate_price_claim_evidence(claims, sources):
         for amount in signature[1]:
             if amount.casefold() not in evidence_folded:
                 raise ValueError("Exact price amount is not present in its evidence passage")
+        if len(included_offering.split()) < 3 or included_offering.casefold() in generic_offerings:
+            raise ValueError("Price claim must explain the specific product, plan, and included customer entitlements")
+        if included_offering.casefold() not in evidence.casefold():
+            raise ValueError("Included offering is not present in the exact source evidence passage")
         if signature[0] == "starting" and not re.search(r"\b(starting\s+at|starts?\s+at|from)\b", evidence, re.I):
             raise ValueError("Starting-price qualifier is not present in its evidence passage")
         validated.append(claim)
@@ -375,12 +540,16 @@ Return ONLY JSON: {{"claims":[{{"product":"exact product name","plan":"exact pla
 "billing_period":"monthly or annual or exact source wording","seat_type":"per user, per seat, flat, etc.",
 "pricing_basis":"subscription, usage, one-time, etc.","kind":"fixed|range|starting",
 "amounts":["exact amount string(s), including currency symbol"],
+"included_offering":"exact source-supported description of what the customer receives for this price, including included features, usage, seats, limits, support, or entitlements",
 "source_url":"exact supplied source URL","evidence_text":"one exact contiguous passage from that source",
 "article_sentence":"exact article sentence supported by this claim, or empty string"}}]}}.
 Rules:
 - Extract every explicit price claim in every supplied source, including differing values.
 - Do not merge or stitch information from different sources.
 - Use only exact context and amount wording actually present in the evidence passage.
+- included_offering must be a specific, useful description of the product/plan bundle the customer receives for that price; do not use vague wording such as access to the product.
+- included_offering must be copied as an exact contiguous phrase from the same evidence_text and must be present in the same article paragraph as the price sentence.
+- The article paragraph must explain the actual product/plan and what is included at that price, using only the verified included_offering phrase; do not add unsupported inclusions.
 - Each evidence_text must be copied as one contiguous passage from its own source.
 - For a range, provide exactly two exact amount strings. For starting price, provide one amount and retain the starting-at/from qualifier in evidence.
 - Do not turn non-price numbers into prices.
@@ -400,6 +569,14 @@ FETCHED SOURCES:
         raise RuntimeError("Article contains price sentences but no source-verified structured claims")
     validated = validate_price_claim_evidence(claims, sources)
 
+    # A price and its included offering must be explained together in one reader-facing block.
+    price_blocks = [
+        comparable_text(match.group(2))
+        for match in re.finditer(r"<(p|li|td|th)\b[^>]*>(.*?)</\1>", body, flags=re.I | re.S)
+    ]
+    if not price_blocks:
+        price_blocks = [comparable_text(body)]
+
     sentence_claims = {}
     for claim in validated:
         sentence = comparable_text(claim.get("article_sentence", ""))
@@ -409,11 +586,15 @@ FETCHED SOURCES:
             raise ValueError("Structured price claim maps to an article sentence that is not present verbatim")
         context = _price_context_key(claim)
         signature = _price_signature(claim)
+        included_offering = comparable_text(claim.get("included_offering", ""))
         folded_sentence = sentence.casefold()
         if any(value not in folded_sentence for value in context):
             raise ValueError("Article price sentence omits or changes required pricing context")
         if any(amount.casefold() not in folded_sentence for amount in signature[1]):
             raise ValueError("Article price sentence omits or changes an exact source-backed amount")
+        matching_blocks = [block for block in price_blocks if sentence.casefold() in block.casefold()]
+        if not matching_blocks or not any(included_offering.casefold() in block.casefold() for block in matching_blocks):
+            raise ValueError("Price claim and included offering must appear in the same paragraph")
         if signature[0] == "starting" and not re.search(r"\b(starting\s+at|starts?\s+at|from)\b", folded_sentence):
             raise ValueError("Article price sentence omits the starting-price qualifier")
         sentence_claims.setdefault(sentence, []).append(claim)
@@ -576,6 +757,7 @@ Return ONLY JSON with keys: topic, title, slug, excerpt, html, sources.
 html must contain article paragraphs and h2 headings, not an h1. sources must be an array of objects with title and url. Include 3+ sources if available, and use only URLs actually found in your research.
 """
     prompt += "\n\nZERO-QUOTATION POLICY: " + NO_QUOTES_POLICY
+    prompt += "\n\nPRICE-INCLUSIONS POLICY: " + PRICE_INCLUSIONS_POLICY
     article, grounded = gemini(prompt, search=True)
     assert_no_quotations(article.get("html", ""), "initial article generation")
     assert_no_quotations(article.get("title", ""), "initial title generation")
@@ -641,6 +823,7 @@ Do not shorten, summarize, or replace the existing useful material.
 Do not pad, repeat points, or invent facts. It must remain clear, readable and useful.
 ABSOLUTE PRICE RULE: any price amount and its full product, plan, billing period, seat type, pricing basis, and qualifiers must be supported together by one exact contiguous passage in one individual source. Do not infer or combine details across sources.
 ZERO-QUOTATION POLICY: do not use direct quotations, quotation marks to present source wording, or blockquotes. Express supported information only in original natural prose. Never add a quotation even when the source wording is exact.
+PRICE-INCLUSIONS POLICY: ${PRICE_INCLUSIONS_POLICY}
 If a detail is not supported, leave it out. Return ONLY JSON with one key: html.
 CURRENT ARTICLE:
 {body}
@@ -661,7 +844,7 @@ FETCHED SOURCES:
     # Amounts and pricing dimensions remain exact; surrounding editorial prose need not
     # be a verbatim copy of an entire source sentence.
     plain_body = comparable_text(body)
-    price_pattern = re.compile(r"(?:\\$|€|£|¥|\\bUSD\\s?)\\s?\\d[\\d,]*(?:\\.\\d+)?", re.I)
+    price_pattern = re.compile(r"(?:\\$|€|£|¥|\bUSD\\s?)\\s?\\d[\\d,]*(?:\\.\\d+)?", re.I)
     price_validation_error = None
     allowed_price_sentences = []
     for price_repair_attempt in range(2):
@@ -680,7 +863,13 @@ pricing basis, and any starting-price or range qualifier must all be directly su
 together by that one source passage. Do not infer, normalize, convert, round, or stitch
 details across sources. Do not retain a price when same-context sources conflict and no
 two-source majority resolves the disagreement. Remove unsupported or disputed price claims
-rather than substituting another amount. Keep all other supported information.
+rather than substituting another amount. For every retained price, explain in the same paragraph
+the actual product and plan the customer receives and the specific included features, usage,
+seats, limits, support, or entitlements. Every inclusion must be supported for that exact plan
+by the same source evidence; vague phrases such as access to the product are not sufficient.
+If the source does not establish the included offering, remove the price claim. Keep all other
+supported information.
+PRICE-INCLUSIONS POLICY: ${PRICE_INCLUSIONS_POLICY}
 Return ONLY JSON with one key: html.
 VALIDATION FINDING:
 {price_validation_error}
@@ -749,7 +938,11 @@ A source count is not proof. Do not invent support or accept unsupported claims.
 STRICT PRICE AND ZERO-QUOTATION RULES:
 Do not include direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes. All source information must be expressed in original natural prose. Every price-bearing sentence must have its exact amount, product, plan, billing period,
 seat type, pricing basis, and qualifiers supported together by one exact contiguous passage
-in one individual source. Natural explanatory wording is allowed, but no inference,
+in one individual source. In the same paragraph, explain the actual product and plan the customer
+gets for that price and its source-supported inclusions (features, usage, seats, limits, support,
+or entitlements). Reject vague descriptions such as access to the product. Never infer inclusions.
+${PRICE_INCLUSIONS_POLICY}
+Natural explanatory wording is allowed, but no inference,
 rounding, conversion, or cross-source stitching. Do not include direct quotations or blockquotes.
 
 READER-VALUE REVIEW:
@@ -802,6 +995,10 @@ FETCHED SOURCES:
             values = result.get(key, [])
             if values:
                 reasons.append(f"{key}: {len(values)} finding(s)")
+        try:
+            validate_practical_reader_actions(body)
+        except ValueError as exc:
+            reasons.append("practical reader-action gate: " + str(exc))
         if result.get("title_issue"):
             reasons.append("title issue: " + str(result["title_issue"]))
         if result.get("excerpt_issue"):
@@ -853,7 +1050,7 @@ Act as a careful senior editor. Improve this SaaS pricing article using ONLY the
 ZERO-QUOTATION POLICY: do not add or retain direct quotations, quoted source wording, quotation marks used to present source wording, or blockquotes. Use original natural prose only.
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
 actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
-statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. Do not include direct quotations, quoted source wording, quotation-marked phrases, or blockquotes. Express supported information only in original natural prose.
+statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. For every price, preserve a same-paragraph explanation of the actual product/plan and the exact source-supported features, usage, seats, limits, support, or entitlements included at that price. Never use vague access-only descriptions or invent inclusions; if the offering cannot be verified, remove the price claim. ${PRICE_INCLUSIONS_POLICY} Do not include direct quotations, quoted source wording, quotation-marked phrases, or blockquotes. Express supported information only in original natural prose.
 Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
 limitations, and practical buyer/operator questions or next steps. Make the article more useful,
 not longer for its own sake. Use plain English, descriptive H2 headings, short paragraphs,
@@ -997,6 +1194,15 @@ def post_to_wordpress(article, publish_at):
     assert_no_quotations(article.get("title", ""), "WordPress title boundary")
     assert_no_quotations(article.get("excerpt", ""), "WordPress excerpt boundary")
     assert_no_quotations(article.get("html", ""), "WordPress content boundary")
+    # Refresh the complete WordPress inventory immediately before any media or
+    # post write, so posts/drafts added after the batch started are also checked.
+    current_titles, _, current_history = existing_posts()
+    duplicate_reason = duplicate_topic_reason(article, current_history)
+    if duplicate_reason:
+        raise RuntimeError("Final WordPress duplicate check rejected article: " + duplicate_reason)
+    current_names = {normalized_article_name(title) for title in current_titles if normalized_article_name(title)}
+    if normalized_article_name(article.get("title", "")) in current_names:
+        raise RuntimeError("Final WordPress duplicate check rejected reused article title/name")
     status = "future" if publish_at else "draft"
     image_html = ""
     media_id = None
