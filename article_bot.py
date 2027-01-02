@@ -924,6 +924,9 @@ def record_topic_ledger(records, plan, status, reason=""):
     }
     if topic_concept_text(entry).strip():
         records.append(entry)
+        # Persist every decision immediately. A runner interruption during
+        # candidate-pool evaluation must not make rejected concepts reusable.
+        save_topic_ledger(records)
 
 
 def topic_history_context(history, limit=150):
