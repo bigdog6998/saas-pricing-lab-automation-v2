@@ -125,6 +125,10 @@ jobs:
           python -m py_compile article_bot.py topic_history_store.py operations_guard.py
           python operations_guard.py ledger-check --ledger duplicate-index/topic-ledger.json
           mkdir -p run-state
+          if [ "${{ inputs.resume_campaign }}" = "true" ] && [ "${{ inputs.continuous_six_hours }}" != "true" ]; then
+            echo "Campaign resume is only supported for continuous six-hour runs."
+            exit 1
+          fi
           if [ "${{ inputs.resume_campaign }}" = "true" ]; then
             test -s run-state/checkpoint.json || { echo "Resume requested but no saved campaign checkpoint exists."; exit 1; }
             python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase started --outcome "Resumed from last completed batch" --preserve-campaign
