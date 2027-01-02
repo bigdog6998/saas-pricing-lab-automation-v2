@@ -301,34 +301,35 @@ class StructuredPriceConflictTests(unittest.TestCase):
         self.assertEqual(len(result["conflicts"]), 2)
 
 
-class QuoteRepairTests(unittest.TestCase):
-    def setUp(self):
-        self.sources = [{
-            "url": "https://example.com/pricing-guide",
-            "title": "Pricing Guide",
-            "text": "A source document describing usage-based billing and customer budgeting.",
-        }]
+class ZeroQuotationPolicyTests(unittest.TestCase):
+    def test_allows_contractions_and_possessives(self):
+        self.assertFalse(article_bot.contains_quotation_markup("<p>It's a buyer's decision.</p>"))
 
-    def test_article_without_quotes_does_not_call_model(self):
-        body = "<p>Usage-based billing can make costs vary with consumption.</p>"
+    def test_rejects_double_quoted_source_wording(self):
+        self.assertTrue(article_bot.contains_quotation_markup('<p>The guide says, "usage-based billing".</p>'))
+
+    def test_rejects_curly_and_single_quoted_wording(self):
+        self.assertTrue(article_bot.contains_quotation_markup("<p>It describes ‘usage-based billing’ as a model.</p>"))
+        self.assertTrue(article_bot.contains_quotation_markup("<p>It describes 'usage-based billing' as a model.</p>"))
+
+    def test_rejects_blockquotes_without_quote_marks(self):
+        self.assertTrue(article_bot.contains_quotation_markup("<blockquote><p>Source wording.</p></blockquote>"))
+
+    def test_ignores_html_attribute_quotes(self):
+        self.assertFalse(article_bot.contains_quotation_markup('<p><a href="https://example.com">Source page</a></p>'))
+
+    def test_safety_hook_rejects_instead_of_attempting_ai_repair(self):
+        body = '<p>The guide says, "usage-based billing".</p>'
         with patch.object(article_bot, "gemini") as model:
-            self.assertEqual(article_bot.repair_quotes_with_supported_prose(body, self.sources), body)
+            with self.assertRaisesRegex(RuntimeError, "Zero-quotation policy"):
+                article_bot.repair_quotes_with_supported_prose(body, [])
             model.assert_not_called()
 
-    def test_quote_is_replaced_with_natural_prose(self):
-        body = '<p>The guide says, "usage-based billing and customer budgeting."</p>'
-        replacement = "<p>Usage-based billing connects charges to consumption, so teams should plan how they will monitor usage.</p>"
-        with patch.object(article_bot, "gemini", return_value=({"html": replacement}, [])):
-            result = article_bot.repair_quotes_with_supported_prose(body, self.sources)
-        self.assertEqual(result, replacement)
-        self.assertEqual(article_bot.extract_quoted_passages(result), [])
-
-    def test_rejects_repair_that_leaves_a_quote(self):
-        body = '<p>The guide says, "usage-based billing and customer budgeting."</p>'
-        still_quoted = '<p>The guide says, "usage-based billing."</p>'
-        with patch.object(article_bot, "gemini", return_value=({"html": still_quoted}, [])):
-            with self.assertRaisesRegex(RuntimeError, "direct quotations remained"):
-                article_bot.repair_quotes_with_supported_prose(body, self.sources)
+    def test_safety_hook_accepts_clean_natural_prose(self):
+        body = "<p>Usage-based billing connects charges to consumption.</p>"
+        with patch.object(article_bot, "gemini") as model:
+            self.assertEqual(article_bot.repair_quotes_with_supported_prose(body, []), body)
+            model.assert_not_called()
 
 
 class PostWithoutImageTests(unittest.TestCase):
