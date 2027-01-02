@@ -4,6 +4,46 @@ from unittest.mock import patch
 import article_bot
 
 
+class ExistingPostsInventoryTests(unittest.TestCase):
+    def test_requires_visibility_into_other_authors_posts(self):
+        with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+            with patch.object(article_bot, "request_json", return_value={"id": 7, "capabilities": {"edit_others_posts": False}}) as request:
+                with self.assertRaisesRegex(RuntimeError, "edit_others_posts"):
+                    article_bot.existing_posts()
+        self.assertEqual(request.call_count, 1)
+
+    def test_reads_published_drafts_and_scheduled_posts_without_author_filter(self):
+        published = [{
+            "slug": "published-one", "title": {"rendered": "Published One"},
+            "excerpt": {"rendered": "Published summary"}, "content": {"rendered": "<h2>Published angle</h2>"},
+            "status": "publish",
+        }]
+        draft = [{
+            "slug": "draft-one", "title": {"rendered": "Draft One"},
+            "excerpt": {"rendered": "Draft summary"}, "content": {"rendered": "<h2>Draft angle</h2>"},
+            "status": "draft",
+        }]
+        future = [{
+            "slug": "future-one", "title": {"rendered": "Future One"},
+            "excerpt": {"rendered": "Future summary"}, "content": {"rendered": "<h2>Future angle</h2>"},
+            "date_gmt": "2027-01-03T12:00:00", "status": "future",
+        }]
+        responses = [
+            {"id": 7, "capabilities": {"edit_others_posts": True}},
+            published, draft, future,
+        ]
+        with patch.object(article_bot, "wp_auth", return_value={"Authorization": "Basic test"}):
+            with patch.object(article_bot, "request_json", side_effect=responses) as request:
+                titles, latest_future, history = article_bot.existing_posts()
+        self.assertEqual(titles, ["Published One", "Draft One", "Future One"])
+        self.assertEqual([item["status"] for item in history], ["publish", "draft", "future"])
+        self.assertEqual(latest_future.isoformat(), "2027-01-03T12:00:00")
+        post_urls = [call.args[0] for call in request.call_args_list[1:]]
+        self.assertEqual(len(post_urls), 3)
+        self.assertTrue(all("status=" in url and "context=edit" in url for url in post_urls))
+        self.assertTrue(all("&author=" not in url for url in post_urls))
+
+
 class PracticalReaderActionTests(unittest.TestCase):
     def test_accepts_three_specific_reader_actions(self):
         body = """
