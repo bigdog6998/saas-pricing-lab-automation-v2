@@ -154,12 +154,79 @@ def wp_auth():
     }
 
 
-def existing_posts():
-    titles, future_dates, history = [], [], []
+DUPLICATE_INDEX_VERSION = 1
+DUPLICATE_INDEX_MAX_AGE_SECONDS = 24 * 60 * 60
+DUPLICATE_INDEX_OVERLAP_SECONDS = 60
+
+
+def duplicate_index_path():
+    return os.getenv("WP_DUPLICATE_INDEX_PATH", "duplicate-index/wordpress-posts.json")
+
+
+def _parse_index_timestamp(value):
+    try:
+        parsed = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(dt.timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def _load_duplicate_index(path):
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+        synced_at = _parse_index_timestamp(data.get("synced_at"))
+        records = data.get("records")
+        if data.get("version") != DUPLICATE_INDEX_VERSION or not synced_at or not isinstance(records, list):
+            return None
+        if any(not isinstance(item, dict) or not item.get("id") for item in records):
+            return None
+        return {"synced_at": synced_at, "records": records}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+
+
+def _save_duplicate_index(path, records, synced_at):
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    temporary_path = path + ".tmp"
+    payload = {
+        "version": DUPLICATE_INDEX_VERSION,
+        "synced_at": synced_at.astimezone(dt.timezone.utc).isoformat(timespec="seconds"),
+        "records": sorted(records.values(), key=lambda item: int(item["id"])),
+    }
+    with open(temporary_path, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, separators=(",", ":"))
+    os.replace(temporary_path, path)
+
+
+def _inventory_record(row, default_status):
+    title = html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))).strip()
+    excerpt = html.unescape(re.sub("<[^>]+>", " ", row.get("excerpt", {}).get("rendered", "")))
+    content = row.get("content", {}).get("rendered", "")
+    headings = [
+        html.unescape(re.sub("<[^>]+>", "", heading)).strip()
+        for heading in re.findall(r"(?is)<h[2-3]\\b[^>]*>(.*?)</h[2-3]>", content)
+    ]
+    return {
+        "id": row.get("id"),
+        "title": title,
+        "slug": row.get("slug", ""),
+        "excerpt": re.sub(r"\\s+", " ", excerpt).strip()[:500],
+        "angles": headings[:8],
+        "status": row.get("status", default_status),
+        "date_gmt": row.get("date_gmt", ""),
+        "modified_gmt": row.get("modified_gmt", ""),
+    }
+
+
+def existing_posts(force_full=False):
     auth = wp_auth()
     # A complete duplicate check requires visibility into every draft and
-    # scheduled post, not only posts owned by the automation account. Fail
-    # closed if the connected WordPress user cannot inspect other authors' posts.
+    # scheduled post, not only posts owned by the automation account.
     me = request_json(SITE + "/wp-json/wp/v2/users/me?context=edit", headers=auth, timeout=45)
     if not me.get("id"):
         raise RuntimeError("WordPress did not return the authenticated user's ID")
@@ -170,10 +237,26 @@ def existing_posts():
             "so all published posts, drafts, and scheduled posts can be checked. "
             "No article will be created."
         )
+
+    index_path = duplicate_index_path()
+    cached = None if force_full else _load_duplicate_index(index_path)
+    now = dt.datetime.now(dt.timezone.utc)
+    cache_is_fresh = bool(
+        cached and 0 <= (now - cached["synced_at"]).total_seconds() < DUPLICATE_INDEX_MAX_AGE_SECONDS
+    )
+    full_rebuild = not cache_is_fresh
+    records = {} if full_rebuild else {str(item["id"]): item for item in cached["records"]}
+    modified_after = None
+    if not full_rebuild:
+        overlap = cached["synced_at"] - dt.timedelta(seconds=DUPLICATE_INDEX_OVERLAP_SECONDS)
+        modified_after = overlap.isoformat(timespec="seconds").replace("+00:00", "")
+
     for status in ("publish", "draft", "future"):
         page = 1
         while True:
-            url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}&context=edit&_fields=slug,title,excerpt,content,date_gmt,status"
+            url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}&context=edit&_fields=id,slug,title,excerpt,content,date_gmt,modified_gmt,status"
+            if modified_after:
+                url += "&modified_after=" + urllib.parse.quote(modified_after, safe="")
             try:
                 rows = request_json(url, headers=auth, timeout=45)
             except RuntimeError as exc:
@@ -183,21 +266,30 @@ def existing_posts():
             if not rows:
                 break
             for row in rows:
-                title = html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))).strip()
-                excerpt = html.unescape(re.sub("<[^>]+>", " ", row.get("excerpt", {}).get("rendered", "")))
-                content = row.get("content", {}).get("rendered", "")
-                headings = [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>", content)]
-                titles.append(title)
-                history.append({"title": title, "slug": row.get("slug", ""), "excerpt": re.sub(r"\s+", " ", excerpt).strip()[:500], "angles": headings[:8], "status": row.get("status", status)})
-            for row in rows:
-                if row.get("status") == "future" and row.get("date_gmt"):
-                    try:
-                        future_dates.append(dt.datetime.fromisoformat(row["date_gmt"].replace("Z", "+00:00")))
-                    except ValueError:
-                        pass
+                record = _inventory_record(row, status)
+                if record.get("id"):
+                    records[str(record["id"])] = record
             if len(rows) < 100:
                 break
             page += 1
+
+    synced_at = dt.datetime.now(dt.timezone.utc)
+    try:
+        _save_duplicate_index(index_path, records, synced_at)
+    except OSError as exc:
+        # The in-memory WordPress inventory remains complete for this run. A
+        # failed cache write only means the next run must rebuild from WordPress.
+        print(f"WARNING: Could not persist duplicate index; next run will rebuild it: {exc}")
+
+    history = list(records.values())
+    titles = [item.get("title", "") for item in history]
+    future_dates = []
+    for item in history:
+        if item.get("status") == "future" and item.get("date_gmt"):
+            try:
+                future_dates.append(dt.datetime.fromisoformat(item["date_gmt"].replace("Z", "+00:00")))
+            except ValueError:
+                pass
     return titles, max(future_dates, default=None), history
 
 
