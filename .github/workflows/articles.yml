@@ -176,6 +176,7 @@ jobs:
           set -euo pipefail
           rm -rf /tmp/topic-history-export
           python topic_history_store.py export --ledger duplicate-index/topic-ledger.json --directory /tmp/topic-history-export
+          cp operations_guard.py /tmp/operations_guard.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin topic-history >/dev/null 2>&1; then
@@ -192,7 +193,7 @@ jobs:
           else
             echo "No topic records to archive yet."
           fi
-          python operations_guard.py validate --ledger duplicate-index/topic-ledger.json --archive topic-history
+          python /tmp/operations_guard.py validate --ledger duplicate-index/topic-ledger.json --archive topic-history
           git add -A topic-history
           if ! git diff --cached --quiet; then
             git commit -m "Update compressed topic history"
