@@ -305,6 +305,47 @@ class PracticalReaderActionTests(unittest.TestCase):
 
 
 class TopicDuplicateTests(unittest.TestCase):
+    def test_topic_ledger_does_not_truncate_long_history(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "topic-ledger.json")
+            records = [{"title": f"Independent concept {index}", "topic": f"concept {index}", "status": "rejected"} for index in range(5100)]
+            article_bot.save_topic_ledger(records, path)
+            self.assertEqual(len(article_bot.load_topic_ledger(path)), 5100)
+
+    def test_candidate_pool_rejects_old_concept_then_selects_distinct_idea(self):
+        duplicate = {
+            "topic": "tenant metering accuracy and billing reconciliation",
+            "title": "A Guide to Tenant Metering Accuracy",
+            "category": "engineering_guide",
+            "reader_problem": "Operators need to reconcile tenant usage events with invoices",
+            "angle": "Metering audit and reconciliation",
+            "outline": ["Capture usage events", "Reconcile invoices", "Find missing events", "Audit corrections"],
+        }
+        distinct = {
+            "topic": "international tax treatment for SaaS reseller contracts",
+            "title": "Managing Tax Responsibilities in SaaS Reseller Agreements",
+            "category": "buyer_operations_guide",
+            "reader_problem": "Channel teams need to identify tax responsibilities in reseller contracts",
+            "angle": "Contract allocation of tax obligations",
+            "outline": ["Map transaction roles", "Review contract clauses", "Check jurisdiction coverage", "Document responsibilities"],
+        }
+        history = [{
+            "title": "Auditing Multi-Tenant Usage Metering",
+            "topic": duplicate["topic"],
+            "reader_problem": duplicate["reader_problem"],
+            "angle": duplicate["angle"],
+            "angles": duplicate["outline"],
+        }]
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "topic-ledger.json")
+            with patch.dict(os.environ, {"TOPIC_LEDGER_PATH": path}):
+                with patch.object(article_bot, "gemini", return_value=({"candidates": [duplicate, distinct]}, [])):
+                    selected = article_bot.choose_independent_topic(history, [])
+                self.assertEqual(selected["title"], distinct["title"])
+                ledger = article_bot.load_topic_ledger(path)
+                self.assertEqual([item["status"] for item in ledger], ["rejected", "reserved"])
+                self.assertIn("cosine topic similarity", ledger[0]["reason"])
+
     def test_topic_ledger_persists_rejected_and_reserved_ideas(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "topic-ledger.json")
