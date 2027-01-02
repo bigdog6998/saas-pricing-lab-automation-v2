@@ -32,6 +32,25 @@ def request_json(url, payload=None, headers=None, timeout=90):
         raise RuntimeError(f"HTTP {exc.code}: {detail}") from exc
 
 
+def parse_model_json(raw_text):
+    """Parse one complete JSON object/array, allowing harmless surrounding prose."""
+    text = str(raw_text or "").strip()
+    starts = [index for index in (text.find("{"), text.find("[")) if index >= 0]
+    if not starts:
+        raise RuntimeError(f"Gemini did not return a JSON object or array: {text[:500]}")
+    start = min(starts)
+    try:
+        parsed, end = json.JSONDecoder().raw_decode(text[start:])
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"Gemini returned malformed or truncated JSON: {text[:500]}") from exc
+    if not isinstance(parsed, (dict, list)):
+        raise RuntimeError("Gemini JSON response must be an object or array")
+    trailing = text[start + end:].strip()
+    if trailing.startswith(("{", "[")):
+        raise RuntimeError("Gemini returned more than one JSON value")
+    return parsed
+
+
 def gemini(prompt, search=False):
     key = os.environ["GEMINI_API_KEY"]
     body = {
@@ -47,14 +66,13 @@ def gemini(prompt, search=False):
     candidates = result.get("candidates", [])
     if not candidates:
         raise RuntimeError("Gemini returned no candidate")
-    parts = candidates[0].get("content", {}).get("parts", [])
-    text = "".join(p.get("text", "") for p in parts)
-    text = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", text, flags=re.I)
-    try:
-        parsed = json.loads(text)
-    except json.JSONDecodeError as exc:
-        raise RuntimeError(f"Gemini did not return valid JSON: {text[:500]}") from exc
-    chunks = candidates[0].get("groundingMetadata", {}).get("groundingChunks", [])
+    candidate = candidates[0]
+    if candidate.get("finishReason") == "MAX_TOKENS":
+        raise RuntimeError("Gemini response was truncated because it reached the output-token limit")
+    parts = candidate.get("content", {}).get("parts", [])
+    response_text = "".join(p.get("text", "") for p in parts)
+    parsed = parse_model_json(response_text)
+    chunks = candidate.get("groundingMetadata", {}).get("groundingChunks", [])
     grounded = []
     for chunk in chunks:
         web = chunk.get("web", {})
