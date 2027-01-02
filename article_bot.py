@@ -198,7 +198,7 @@ def existing_posts():
                 break
             if page == 10 and len(rows) == 100:
                 raise RuntimeError(
-                    f"WordPress {status} inventory exceeded the 1,000-post safety scan limit. "
+                    f"WordPress {status} inventory exceeded the safety scan limit. "
                     "Complete duplicate protection cannot be guaranteed; no article will be created."
                 )
     return titles, max(future_dates, default=None), history
