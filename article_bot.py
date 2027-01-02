@@ -346,9 +346,9 @@ def validate_article_price_claims(body, sources):
     article-sentence coverage, and cross-source conflict decisions are all
     checked deterministically before a price sentence is allowed to remain.
     """
-    price_pattern = re.compile(r"(?:\\$|€|£|¥|\\bUSD\\s?)\\s?\\d[\\d,]*(?:\\.\\d+)?", re.I)
+    price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
     article_sentences = [
-        sentence for sentence in re.split(r"(?<=[.!?])\\s+", comparable_text(body))
+        sentence for sentence in re.split(r"(?<=[.!?])\s+", comparable_text(body))
         if price_pattern.search(sentence)
     ]
     if not article_sentences:
