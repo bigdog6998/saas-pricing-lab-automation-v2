@@ -327,7 +327,7 @@ def validate_price_claim_evidence(claims, sources):
         for amount in signature[1]:
             if amount.casefold() not in evidence_folded:
                 raise ValueError("Exact price amount is not present in its evidence passage")
-        if signature[0] == "starting" and not re.search(r"\\b(starting\\s+at|from)\\b", evidence, re.I):
+        if signature[0] == "starting" and not re.search(r"\b(starting\s+at|from)\b", evidence, re.I):
             raise ValueError("Starting-price qualifier is not present in its evidence passage")
         validated.append(claim)
     return validated
