@@ -382,7 +382,19 @@ class TopicDuplicateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "topic-ledger.json")
             with patch.dict(os.environ, {"TOPIC_LEDGER_PATH": path}):
-                with patch.object(article_bot, "gemini", return_value=({"candidates": [duplicate, distinct]}, [])):
+                with patch.object(
+                    article_bot,
+                    "gemini",
+                    side_effect=[
+                        ({"candidates": [duplicate, distinct]}, []),
+                        ({"reviews": [{
+                            "candidate_index": 0,
+                            "duplicate": False,
+                            "matching_existing_title": "",
+                            "reason": "Different reader problem and independent purpose.",
+                        }]}, []),
+                    ],
+                ):
                     selected = article_bot.choose_independent_topic(history, [])
                 self.assertEqual(selected["title"], distinct["title"])
                 ledger = article_bot.load_topic_ledger(path)
