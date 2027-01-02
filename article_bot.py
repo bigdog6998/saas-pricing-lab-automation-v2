@@ -534,24 +534,6 @@ def check_verbatim_overlap(body, sources, allowed_passages=(), threshold=0.25):
             "one source in exact 10-word sequences; rewrite independently"
         )
 
-def extract_quoted_passages(value):
-    passages = []
-    # HTML blockquotes are treated as quotations even without quote marks.
-    passages.extend(re.findall(r"(?is)<blockquote\b[^>]*>(.*?)</blockquote>", value))
-    plain = html.unescape(re.sub(r"<[^>]+>", " ", value))
-    # Paired double quotation marks and explicit single-quoted passages.
-    patterns = [
-        r"“([^”]{3,})”",
-        r"\u201c([^\u201d]{3,})\u201d",
-        r'"([^"\n]{3,})"',
-        r"‘([^’]{3,})’",
-        r"'([^'\n]{12,})'",
-    ]
-    for pattern in patterns:
-        passages.extend(re.findall(pattern, plain))
-    return [comparable_text(p) for p in passages if comparable_text(p)]
-
-
 def contains_quotation_markup(value):
     """Detect quotations in reader-facing text while ignoring HTML attribute delimiters and apostrophes."""
     source = str(value or "")
@@ -572,11 +554,6 @@ def assert_no_quotations(value, stage="article"):
     if contains_quotation_markup(value):
         raise RuntimeError(f"Zero-quotation policy violation at {stage}; article rejected")
 
-
-def repair_quotes_with_supported_prose(body, sources=None):
-    """Legacy safety hook: reject quotes rather than generating a repair that might add more."""
-    assert_no_quotations(body, "quote-safety check")
-    return body
 
 def build_article(previous_titles, article_history=None):
     history_context = (article_history or [])[-150:]
