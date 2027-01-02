@@ -1,0 +1,70 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import ops_control
+
+
+class OpsControlTests(unittest.TestCase):
+    def test_preflight_accepts_main_site_only_with_credentials_and_draft_mode(self):
+        result = ops_control.preflight("https://saaspricinglab.com", "user", "password", "key")
+        self.assertEqual(result["mode"], "draft-only")
+
+    def test_preflight_rejects_staging_and_unknown_hosts(self):
+        for site in ("https://staging.saaspricinglab.com", "https://example.com", ""):
+            with self.subTest(site=site), self.assertRaises(ValueError):
+                ops_control.preflight(site, "user", "password", "key")
+
+    def test_preflight_rejects_missing_credentials(self):
+        with self.assertRaisesRegex(ValueError, "credentials"):
+            ops_control.preflight("https://saaspricinglab.com", "user", "", "key")
+
+    def test_preflight_rejects_scheduling_and_publishing(self):
+        with self.assertRaisesRegex(ValueError, "Scheduling"):
+            ops_control.preflight("https://saaspricinglab.com", "u", "p", "k", scheduling="true")
+        with self.assertRaisesRegex(ValueError, "Publishing"):
+            ops_control.preflight("https://saaspricinglab.com", "u", "p", "k", publishing="true")
+
+    def test_report_separates_batch_counts_from_verified_wordpress_posts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            log = root / "production.log"
+            log.write_text(
+                "WordPress draft: 101\nFinished. Created 2; skipped 3.\n"
+                "WordPress draft: https://saaspricinglab.com/example/\nFinished. Created 1; skipped 4.\n",
+                encoding="utf-8",
+            )
+            checkpoint = root / "checkpoint.json"
+            checkpoint.write_text(json.dumps({"completed_batches": 2, "failed_batches": 1}), encoding="utf-8")
+            verification = root / "verification.json"
+            verification.write_text(json.dumps({"verified": 2, "failed": 0}), encoding="utf-8")
+            ledger = root / "ledger.json"
+            ledger.write_text(json.dumps({"version": 1, "records": [{}, {}, {}]}), encoding="utf-8")
+            report = ops_control.make_report(log, checkpoint, verification, ledger)
+            self.assertEqual(report["created_reported"], 3)
+            self.assertEqual(report["skipped_reported"], 7)
+            self.assertEqual(report["wordpress_log_confirmations"], 2)
+            self.assertEqual(report["wordpress_verified"], 2)
+            self.assertEqual(report["completed_batches"], 2)
+            self.assertEqual(report["failed_batches"], 1)
+            self.assertEqual(report["topic_ledger_records"], 3)
+            self.assertIn("not available", report["gemini_usage"])
+
+    def test_archive_backup_is_byte_verified_and_repeatable(self):
+        import gzip
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "topic-history"
+            source.mkdir()
+            with gzip.open(source / "2027-01.jsonl.gz", "wt", encoding="utf-8") as f:
+                f.write('{"topic":"test"}\n')
+            destination = root / "backup"
+            result = ops_control.backup_archive(source, destination)
+            self.assertEqual(result["files"], 1)
+            self.assertEqual((source / "2027-01.jsonl.gz").read_bytes(),
+                             (destination / "2027-01.jsonl.gz").read_bytes())
+
+
+if __name__ == "__main__":
+    unittest.main()
