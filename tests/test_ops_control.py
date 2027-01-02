@@ -16,6 +16,11 @@ class OpsControlTests(unittest.TestCase):
             with self.subTest(site=site), self.assertRaises(ValueError):
                 ops_control.preflight(site, "user", "password", "key")
 
+    def test_preflight_rejects_non_https_and_credential_bearing_urls(self):
+        for site in ("http://saaspricinglab.com", "https://user:pass@saaspricinglab.com"):
+            with self.subTest(site=site), self.assertRaises(ValueError):
+                ops_control.preflight(site, "user", "password", "key")
+
     def test_preflight_rejects_missing_credentials(self):
         with self.assertRaisesRegex(ValueError, "credentials"):
             ops_control.preflight("https://saaspricinglab.com", "user", "", "key")
