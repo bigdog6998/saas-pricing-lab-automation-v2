@@ -71,6 +71,45 @@ class StructuredPriceConflictTests(unittest.TestCase):
         with patch.object(article_bot, "gemini", return_value=({"claims":[claim]}, [])):
             self.assertEqual(article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources), [sentence])
 
+    def test_article_price_uses_two_source_majority_and_discards_outlier(self):
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        outlier_sentence = "Acme CRM Pro costs $25 per user monthly on a subscription basis."
+        sources = [
+            {"url":"https://a.example/pricing","text":sentence},
+            {"url":"https://b.example/pricing","text":sentence},
+            {"url":"https://c.example/pricing","text":outlier_sentence},
+        ]
+        claims = []
+        for url in ("https://a.example/pricing", "https://b.example/pricing"):
+            claim = self.evidence_claim("$20", url, evidence=sentence)
+            claim["article_sentence"] = sentence
+            claims.append(claim)
+        outlier = self.evidence_claim("$25", "https://c.example/pricing", evidence=outlier_sentence)
+        outlier["article_sentence"] = ""
+        claims.append(outlier)
+        with patch.object(article_bot, "gemini", return_value=({"claims":claims}, [])):
+            self.assertEqual(article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources), [sentence])
+
+    def test_article_price_cannot_use_discarded_outlier(self):
+        sentence = "Acme CRM Pro costs $25 per user monthly on a subscription basis."
+        majority = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sources = [
+            {"url":"https://a.example/pricing","text":majority},
+            {"url":"https://b.example/pricing","text":majority},
+            {"url":"https://c.example/pricing","text":sentence},
+        ]
+        claims = []
+        for url in ("https://a.example/pricing", "https://b.example/pricing"):
+            claim = self.evidence_claim("$20", url, evidence=majority)
+            claim["article_sentence"] = ""
+            claims.append(claim)
+        outlier = self.evidence_claim("$25", "https://c.example/pricing", evidence=sentence)
+        outlier["article_sentence"] = sentence
+        claims.append(outlier)
+        with patch.object(article_bot, "gemini", return_value=({"claims":claims}, [])):
+            with self.assertRaisesRegex(RuntimeError, "outlier"):
+                article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources)
+
     def test_article_price_sentence_without_extracted_claim_is_rejected(self):
         sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
         sources = [{"url":"https://a.example/pricing","text":sentence}]
