@@ -10,6 +10,8 @@ on:
       - ".github/workflows/articles.yml"
       - "topic_history_store.py"
       - "operations_guard.py"
+      - "ops_control.py"
+      - "wordpress_draft_verifier.py"
       - "tests/**"
   workflow_dispatch:
     inputs:
@@ -18,11 +20,6 @@ on:
         required: true
         default: "1"
         type: string
-      schedule_posts:
-        description: "Schedule future WordPress posts instead of saving drafts"
-        required: true
-        default: false
-        type: boolean
       writing_only:
         description: "Generate and verify one article without contacting WordPress"
         required: true
@@ -64,7 +61,7 @@ jobs:
           python-version: "3.12"
       - name: Check Python syntax and regression tests
         run: |
-          python -m py_compile article_bot.py topic_history_store.py operations_guard.py wordpress_draft_verifier.py
+          python -m py_compile article_bot.py topic_history_store.py operations_guard.py ops_control.py wordpress_draft_verifier.py
           python -m unittest discover -s tests -v
 
   create-articles:
@@ -141,6 +138,7 @@ jobs:
               raise SystemExit("Refusing to run: WP_URL is not the main SaaS Pricing Lab website.")
           print("Production WordPress host and required credentials are configured.")
           PY
+          python ops_control.py preflight
           python article_bot.py --auth-check-only
       - name: Generate and save article batch
         env:
@@ -149,11 +147,15 @@ jobs:
           WP_URL: ${{ secrets.WP_PRODUCTION_URL }}
           WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
-          ENABLE_SCHEDULING: ${{ inputs.schedule_posts }}
+          ENABLE_SCHEDULING: "false"
+          ALLOW_AUTOPUBLISH: "false"
         shell: bash
         run: |
           mkdir -p run-state
           : > run-state/production.log
+          if [ "${{ inputs.writing_only }}" != "true" ] && [ "${{ inputs.auth_check_only }}" != "true" ]; then
+            python ops_control.py preflight
+          fi
           if [ "${{ inputs.writing_only }}" = "true" ]; then
             python article_bot.py --writing-only 2>&1 | tee -a run-state/production.log
           elif [ "${{ inputs.auth_check_only }}" = "true" ]; then
@@ -161,10 +163,6 @@ jobs:
           elif [ "${{ inputs.wp_write_test_only }}" = "true" ]; then
             python article_bot.py --wp-write-test-only 2>&1 | tee -a run-state/production.log
           elif [ "${{ inputs.continuous_six_hours }}" = "true" ]; then
-            if [ "${{ inputs.schedule_posts }}" = "true" ]; then
-              echo "Continuous six-hour mode is draft-only; scheduling must remain disabled."
-              exit 1
-            fi
             start_seconds=$SECONDS
             batch_number=0
             while (( SECONDS - start_seconds < 21540 )); do
@@ -181,7 +179,7 @@ jobs:
             done
             echo "Six-hour production window ended after ${batch_number} batches." | tee -a run-state/production.log
           else
-            if python article_bot.py --count "${{ inputs.count }}" --interval-hours "${{ inputs.interval_hours }}" ${{ inputs.schedule_posts && '--schedule' || '' }} 2>&1 | tee -a run-state/production.log; then
+            if python article_bot.py --count "${{ inputs.count }}" --interval-hours "${{ inputs.interval_hours }}" 2>&1 | tee -a run-state/production.log; then
               python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase batch_completed --batch 1 --outcome success
             else
               batch_status=${PIPESTATUS[0]}
@@ -190,18 +188,14 @@ jobs:
             fi
           fi
       - name: Verify WordPress draft uploads
-        if: always() && hashFiles('run-state/production.log') != ''
+        if: ${{ always() && !inputs.writing_only && !inputs.auth_check_only && hashFiles('run-state/production.log') != '' }}
         env:
           WP_URL: ${{ secrets.WP_PRODUCTION_URL }}
           WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
         shell: bash
         run: |
-          if [ "${{ inputs.schedule_posts }}" = "true" ]; then
-            python wordpress_draft_verifier.py --log run-state/production.log --expected-status future
-          else
-            python wordpress_draft_verifier.py --log run-state/production.log --expected-status draft
-          fi
+          python wordpress_draft_verifier.py --log run-state/production.log --expected-status draft
       - name: Save persistent WordPress duplicate index
         if: always() && hashFiles('duplicate-index/wordpress-posts.json') != ''
         uses: actions/cache/save@v4
@@ -217,7 +211,10 @@ jobs:
           set -euo pipefail
           rm -rf /tmp/topic-history-export
           python topic_history_store.py export --ledger duplicate-index/topic-ledger.json --directory /tmp/topic-history-export
+          mkdir -p run-state/topic-history-backup
+          if compgen -G "/tmp/topic-history-export/*.jsonl.gz" > /dev/null; then cp /tmp/topic-history-export/*.jsonl.gz run-state/topic-history-backup/; fi
           cp operations_guard.py /tmp/operations_guard.py
+          cp ops_control.py /tmp/ops_control.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin topic-history >/dev/null 2>&1; then
@@ -243,6 +240,9 @@ jobs:
           else
             echo "Topic history archive is already current."
           fi
+      - name: Generate detailed operational report
+        if: always()
+        run: python /tmp/ops_control.py report --archive run-state/topic-history-backup
       - name: Write run summary
         if: always()
         shell: bash
@@ -291,12 +291,15 @@ jobs:
             echo "- WordPress uploads not verified: ${UNVERIFIED}"
             echo "- Topic-history records in ledger: ${RECORDS}"
             echo "- Compressed history archive size (bytes): ${ARCHIVE_BYTES}"
-            echo "- Scheduling requested: ${{ inputs.schedule_posts }}"
+            echo "- Mode: draft-only"
             echo "- Continuous six-hour mode: ${{ inputs.continuous_six_hours }}"
             echo ""
             echo "Draft confirmations are counted from explicit WordPress response lines; they are not inferred from article attempts."
           } > run-state/summary.md
           cat run-state/summary.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -f run-state/run-report.json ] && grep -q '"storage_warning": true' run-state/run-report.json; then
+            echo "WARNING: topic-history storage has reached the 100 MiB monitoring threshold." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload recovery and run-report artifact
         if: always()
         uses: actions/upload-artifact@v4
