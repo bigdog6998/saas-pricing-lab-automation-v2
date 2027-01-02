@@ -78,7 +78,15 @@ def make_report(log_path, checkpoint_path=None, verification_path=None, ledger_p
         "archive_bytes": archive_bytes,
         "storage_warning": storage_warning,
         "storage_warning_threshold_bytes": 100 * 1024 * 1024,
-        "gemini_usage": {\n            "calls_recorded": len(usage_records),\n            "calls_with_provider_usage": len(usage_available),\n            "prompt_tokens": token_sum("prompt_tokens"),\n            "candidate_tokens": token_sum("candidate_tokens"),\n            "total_tokens": token_sum("total_tokens"),\n            "dollar_cost": None,\n            "cost_note": "Token usage is provider-reported; dollar cost is not estimated without a verified model price schedule.",\n        },
+        "gemini_usage": {
+            "calls_recorded": len(usage_records),
+            "calls_with_provider_usage": len(usage_available),
+            "prompt_tokens": token_sum("prompt_tokens"),
+            "candidate_tokens": token_sum("candidate_tokens"),
+            "total_tokens": token_sum("total_tokens"),
+            "dollar_cost": None,
+            "cost_note": "Token usage is provider-reported; dollar cost is not estimated without a verified model price schedule.",
+        },
     }
 
 
