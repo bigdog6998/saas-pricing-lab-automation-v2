@@ -8,6 +8,8 @@ on:
     paths:
       - "article_bot.py"
       - ".github/workflows/articles.yml"
+      - "topic_history_store.py"
+      - "tests/**"
   workflow_dispatch:
     inputs:
       count:
@@ -153,18 +155,20 @@ jobs:
         if: always() && hashFiles('duplicate-index/topic-ledger.json') != ''
         shell: bash
         run: |
-          python topic_history_store.py export --ledger duplicate-index/topic-ledger.json --directory topic-history
+          rm -rf /tmp/topic-history-export
+          python topic_history_store.py export --ledger duplicate-index/topic-ledger.json --directory /tmp/topic-history-export
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin topic-history >/dev/null 2>&1; then
             git fetch origin topic-history
-            rm -rf topic-history
             git checkout -B topic-history origin/topic-history
           else
-            rm -rf topic-history
             git checkout --orphan topic-history
             git rm -rf . >/dev/null 2>&1 || true
           fi
+          rm -rf topic-history
+          mkdir -p topic-history
+          cp /tmp/topic-history-export/*.jsonl.gz topic-history/
           git add -A topic-history
           if ! git diff --cached --quiet; then
             git commit -m "Update compressed topic history"
