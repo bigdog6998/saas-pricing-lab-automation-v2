@@ -305,6 +305,26 @@ class PracticalReaderActionTests(unittest.TestCase):
 
 
 class TopicDuplicateTests(unittest.TestCase):
+    def test_record_topic_decision_persists_rejected_concept_immediately(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ledger_path = os.path.join(directory, "topic-ledger.json")
+            with patch.dict(os.environ, {"TOPIC_LEDGER_PATH": ledger_path}):
+                records = []
+                plan = {
+                    "topic": "auditing metered event reconciliation",
+                    "title": "Auditing Metered Event Reconciliation",
+                    "reader_problem": "Operators cannot trace event mismatches",
+                    "angle": "Reconciliation controls",
+                    "outline": ["Event identity", "Replay handling", "Audit evidence", "Exception ownership"],
+                }
+                article_bot.record_topic_ledger(records, plan, "rejected", "near-duplicate")
+                with open(ledger_path, encoding="utf-8") as handle:
+                    saved = __import__("json").load(handle)
+            self.assertEqual(len(saved["records"]), 1)
+            self.assertEqual(saved["records"][0]["status"], "rejected")
+            self.assertEqual(saved["records"][0]["title"], plan["title"])
+
+
     def test_semantic_topic_review_rejects_same_problem_with_different_wording(self):
         candidate = {
             "title": "Forecasting Platform Subscription Exposure",
