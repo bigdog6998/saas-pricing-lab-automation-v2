@@ -161,10 +161,6 @@ jobs:
           elif [ "${{ inputs.wp_write_test_only }}" = "true" ]; then
             python article_bot.py --wp-write-test-only 2>&1 | tee -a run-state/production.log
           elif [ "${{ inputs.continuous_six_hours }}" = "true" ]; then
-            if [ "${{ inputs.schedule_posts }}" = "true" ]; then
-              echo "Continuous six-hour mode is draft-only; scheduling must remain disabled."
-              exit 1
-            fi
             start_seconds=$SECONDS
             batch_number=0
             while (( SECONDS - start_seconds < 21540 )); do
