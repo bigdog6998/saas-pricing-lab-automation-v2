@@ -152,6 +152,47 @@ class ExistingPostsInventoryTests(unittest.TestCase):
 
 
 class PracticalReaderActionTests(unittest.TestCase):
+    def test_cosine_similarity_detects_reused_outline(self):
+        score = article_bot.cosine_topic_similarity(
+            "real time telemetry drift billing accuracy invoice reconciliation",
+            "reconciling telemetry drift and billing inaccuracies for real time invoices",
+        )
+        self.assertGreaterEqual(score, 0.72)
+
+    def test_early_topic_gate_rejects_overlapping_title_and_outline(self):
+        plan = {"topic":"real time telemetry drift billing accuracy", "title":"Reconciling Telemetry Drift and Billing Inaccuracies", "outline":["Invoice reconciliation", "Usage variance"]}
+        history = [{"title":"Real-Time Telemetry Drift and Billing Inaccuracies", "angles":["Invoice reconciliation", "Usage variance"]}]
+        self.assertIn("early cosine", article_bot.early_topic_similarity_reason(plan, history))
+
+    def test_vendor_pricing_category_is_distinguished_from_strategy_guide(self):
+        self.assertTrue(article_bot.is_vendor_pricing_breakdown({"category":"vendor_pricing_breakdown"}))
+        self.assertFalse(article_bot.is_vendor_pricing_breakdown({"category":"strategy_guide", "title":"Usage-Based Pricing Strategy"}))
+
+    def test_tagged_source_backed_illustrative_price_skips_structured_extractor(self):
+        body = '<p>For illustration, <span data-price-example="illustrative">$49/month</span> shows the calculation.</p>'
+        sources = [{"url":"https://example.com/guide", "text":"An example calculation uses $49/month to illustrate the model."}]
+        with patch.object(article_bot, "gemini") as model:
+            self.assertEqual(article_bot.validate_article_price_claims(body, sources, {"category":"strategy_guide"}), [])
+            model.assert_not_called()
+
+    def test_tagged_illustrative_price_must_exist_in_fetched_source(self):
+        body = '<p>For illustration, <span data-price-example="illustrative">$49/month</span> shows the calculation.</p>'
+        with self.assertRaisesRegex(RuntimeError, "not present in fetched source"):
+            article_bot.validate_article_price_claims(body, [{"url":"https://example.com", "text":"A usage-based pricing guide."}], {"category":"strategy_guide"})
+
+    def test_general_guide_rejects_untagged_dollar_amount(self):
+        body = "<p>A sample could cost $49 per month.</p>"
+        with self.assertRaisesRegex(RuntimeError, "untagged dollar amounts"):
+            article_bot.validate_article_price_claims(body, [{"url":"https://example.com", "text":"A guide."}], {"category":"strategy_guide"})
+
+    def test_editorial_repair_rejects_short_or_truncated_patch(self):
+        original = "<p>" + ("useful supported article content " * 300) + "</p>"
+        short = "<p>" + ("short content " * 100) + "</p>"
+        half = "<p>" + ("useful supported article content " * 120) + "</p>"
+        self.assertFalse(article_bot.editorial_repair_is_safe(original, short))
+        self.assertFalse(article_bot.editorial_repair_is_safe(original, half))
+        self.assertTrue(article_bot.editorial_repair_is_safe(original, original))
+
     def test_unverifiable_price_scrub_removes_whole_price_block_only(self):
         body = "<p>Useful procurement context.</p><p>The Pro plan costs $20 per user monthly.</p><ul><li>Check the user limit and calculate expected seat costs.</li></ul>"
         cleaned, removed = article_bot.remove_price_bearing_blocks(body)
