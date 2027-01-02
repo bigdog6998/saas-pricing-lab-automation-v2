@@ -99,9 +99,10 @@ class StructuredPriceConflictTests(unittest.TestCase):
             article_bot.validate_price_claim_evidence([claim], sources)
 
     def test_article_price_requires_included_offering_in_same_paragraph(self):
-        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
-        sources = [{"url":"https://a.example/pricing","text":sentence}]
-        claim = self.evidence_claim("$20", "https://a.example/pricing", evidence=sentence)
+        evidence = "Acme CRM Pro costs $20 per user monthly on a subscription basis, including contact management, deal tracking, and reporting."
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sources = [{"url":"https://a.example/pricing","text":evidence}]
+        claim = self.evidence_claim("$20", "https://a.example/pricing", evidence=evidence)
         claim["article_sentence"] = sentence
         body = f"<p>{sentence}</p><p>The plan includes contact management, deal tracking, and reporting.</p>"
         with patch.object(article_bot, "gemini", return_value=({"claims":[claim]}, [])):
