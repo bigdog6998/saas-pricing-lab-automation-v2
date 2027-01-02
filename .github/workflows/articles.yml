@@ -120,6 +120,28 @@ jobs:
           python operations_guard.py ledger-check --ledger duplicate-index/topic-ledger.json
           mkdir -p run-state
           python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase started --outcome "Preflight passed"
+      - name: Verify production configuration and WordPress authentication
+        if: ${{ !inputs.writing_only && !inputs.auth_check_only }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WP_URL: ${{ secrets.WP_PRODUCTION_URL }}
+          WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
+        shell: bash
+        run: |
+          test -n "$GEMINI_API_KEY"
+          test -n "$WP_URL"
+          test -n "$WP_USER"
+          test -n "$WP_APP_PASSWORD"
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          host = urlparse(os.environ["WP_URL"]).hostname
+          if host not in {"saaspricinglab.com", "www.saaspricinglab.com"}:
+              raise SystemExit("Refusing to run: WP_URL is not the main SaaS Pricing Lab website.")
+          print("Production WordPress host and required credentials are configured.")
+          PY
+          python article_bot.py --auth-check-only
       - name: Generate and save article batch
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -212,7 +234,8 @@ jobs:
           else
             echo "No topic records to archive yet."
           fi
-          python /tmp/operations_guard.py validate --ledger duplicate-index/topic-ledger.json --archive topic-history
+          python /tmp/operations_guard.py validate --ledger duplicate-index/topic-ledger.json --archive topic-history > run-state/history-integrity.json
+          cat run-state/history-integrity.json
           git add -A topic-history
           if ! git diff --cached --quiet; then
             git commit -m "Update compressed topic history"
@@ -230,8 +253,25 @@ jobs:
             DRAFTS=$(grep -cE '^WordPress (draft|future):' run-state/production.log || true)
           fi
           BATCHES=0
+          FAILED_BATCHES=0
           if [ -f run-state/checkpoint.json ]; then
-            BATCHES=$(python -c 'import json; print(json.load(open("run-state/checkpoint.json", encoding="utf-8")).get("completed_batches", 0))')
+            BATCHES=$(python -c 'import json; d=json.load(open("run-state/checkpoint.json", encoding="utf-8")); print(d.get("completed_batches", 0))')
+            FAILED_BATCHES=$(python -c 'import json; d=json.load(open("run-state/checkpoint.json", encoding="utf-8")); print(d.get("failed_batches", 0))')
+          fi
+          CREATED=0
+          SKIPPED=0
+          if [ -f run-state/production.log ]; then
+            read -r CREATED SKIPPED <<< "$(python -c 'import re; s=open("run-state/production.log", encoding="utf-8").read(); pairs=re.findall(r"Finished\. Created (\d+); skipped (\d+)\.", s); print(sum(int(a) for a,b in pairs), sum(int(b) for a,b in pairs))')"
+          fi
+          VERIFIED=0
+          UNVERIFIED=0
+          if [ -f run-state/wp-verification.json ]; then
+            VERIFIED=$(python -c 'import json; d=json.load(open("run-state/wp-verification.json", encoding="utf-8")); print(d.get("verified", 0))')
+            UNVERIFIED=$(python -c 'import json; d=json.load(open("run-state/wp-verification.json", encoding="utf-8")); print(d.get("failed", 0))')
+          fi
+          ARCHIVE_BYTES=0
+          if [ -f run-state/history-integrity.json ]; then
+            ARCHIVE_BYTES=$(python -c 'import json; print(json.load(open("run-state/history-integrity.json", encoding="utf-8")).get("archive_bytes", 0))')
           fi
           RECORDS=0
           if [ -f duplicate-index/topic-ledger.json ]; then
@@ -243,8 +283,14 @@ jobs:
             echo "- GitHub run: ${{ github.run_id }}"
             echo "- Workflow result: ${{ job.status }}"
             echo "- Successfully completed batches: ${BATCHES}"
-            echo "- WordPress draft confirmations in log: ${DRAFTS}"
+            echo "- Failed batches: ${FAILED_BATCHES}"
+            echo "- Article bot reported created: ${CREATED}"
+            echo "- Article bot reported skipped: ${SKIPPED}"
+            echo "- WordPress upload confirmations in log: ${DRAFTS}"
+            echo "- WordPress posts verified through REST API: ${VERIFIED}"
+            echo "- WordPress uploads not verified: ${UNVERIFIED}"
             echo "- Topic-history records in ledger: ${RECORDS}"
+            echo "- Compressed history archive size (bytes): ${ARCHIVE_BYTES}"
             echo "- Scheduling requested: ${{ inputs.schedule_posts }}"
             echo "- Continuous six-hour mode: ${{ inputs.continuous_six_hours }}"
             echo ""
