@@ -212,7 +212,8 @@ jobs:
           else
             echo "No topic records to archive yet."
           fi
-          python /tmp/operations_guard.py validate --ledger duplicate-index/topic-ledger.json --archive topic-history
+          python /tmp/operations_guard.py validate --ledger duplicate-index/topic-ledger.json --archive topic-history > run-state/history-integrity.json
+          cat run-state/history-integrity.json
           git add -A topic-history
           if ! git diff --cached --quiet; then
             git commit -m "Update compressed topic history"
@@ -233,6 +234,10 @@ jobs:
           if [ -f run-state/checkpoint.json ]; then
             BATCHES=$(python -c 'import json; print(json.load(open("run-state/checkpoint.json", encoding="utf-8")).get("completed_batches", 0))')
           fi
+          ARCHIVE_BYTES=0
+          if [ -f run-state/history-integrity.json ]; then
+            ARCHIVE_BYTES=$(python -c 'import json; print(json.load(open("run-state/history-integrity.json", encoding="utf-8")).get("archive_bytes", 0))')
+          fi
           RECORDS=0
           if [ -f duplicate-index/topic-ledger.json ]; then
             RECORDS=$(python -c 'import json; print(len(json.load(open("duplicate-index/topic-ledger.json", encoding="utf-8")).get("records", [])))')
@@ -245,6 +250,7 @@ jobs:
             echo "- Successfully completed batches: ${BATCHES}"
             echo "- WordPress draft confirmations in log: ${DRAFTS}"
             echo "- Topic-history records in ledger: ${RECORDS}"
+            echo "- Compressed history archive size (bytes): ${ARCHIVE_BYTES}"
             echo "- Scheduling requested: ${{ inputs.schedule_posts }}"
             echo "- Continuous six-hour mode: ${{ inputs.continuous_six_hours }}"
             echo ""
