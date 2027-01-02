@@ -105,6 +105,17 @@ class StructuredPriceConflictTests(unittest.TestCase):
         self.assertEqual(len(result["accepted"]), 2)
         self.assertEqual(result["conflicts"], [])
 
+    def test_starting_and_range_do_not_hide_a_fixed_price_conflict(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing", kind="starting"),
+            self.claim(None, "https://b.example/pricing", kind="range", amounts=["$20", "$50"]),
+            self.claim("$30", "https://c.example/pricing"),
+            self.claim("$35", "https://d.example/pricing"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(len(result["accepted"]), 2)
+        self.assertEqual(len(result["conflicts"]), 2)
+
     def test_missing_pricing_context_is_rejected(self):
         claim = self.claim("$20", "https://a.example/pricing")
         del claim["seat_type"]
