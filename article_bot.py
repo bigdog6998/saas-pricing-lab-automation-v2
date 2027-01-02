@@ -253,6 +253,7 @@ def existing_posts(force_full=False):
 
     for status in ("publish", "draft", "future"):
         page = 1
+        seen_page_signatures = set()
         while True:
             url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}&context=edit&_fields=id,slug,title,excerpt,content,date_gmt,modified_gmt,status"
             if modified_after:
@@ -265,6 +266,15 @@ def existing_posts(force_full=False):
                 raise
             if not rows:
                 break
+            # A server/proxy that ignores the page parameter can repeat a full
+            # page forever. Treat that as an incomplete inventory and fail closed.
+            page_signature = tuple(str(row.get("id", "")) for row in rows)
+            if page_signature in seen_page_signatures:
+                raise RuntimeError(
+                    f"WordPress repeated inventory page {page} for status {status}; "
+                    "complete duplicate protection cannot be verified. No article will be created."
+                )
+            seen_page_signatures.add(page_signature)
             for row in rows:
                 record = _inventory_record(row, status)
                 if record.get("id"):
