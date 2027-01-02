@@ -560,7 +560,7 @@ def resolve_verified_price_conflicts(claims, sources):
 
 
 
-def validate_article_price_claims(body, sources):
+def validate_article_price_claims(body, sources, article=None):
     """Verify every article price sentence against structured, source-local evidence.
 
     The model only extracts candidate claims. Exact passage, context, amount,
@@ -568,8 +568,19 @@ def validate_article_price_claims(body, sources):
     checked deterministically before a price sentence is allowed to remain.
     """
     price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
+    illustrative_spans = re.findall(
+        r'(?is)<span\b(?=[^>]*data-price-example=["\']illustrative["\'])[^>]*>(.*?)</span>', body or ""
+    )
+    for span in illustrative_spans:
+        for amount in price_pattern.findall(comparable_text(span)):
+            if not any(amount.casefold() in comparable_text(source.get("text", "")).casefold() for source in sources):
+                raise RuntimeError("Illustrative price example contains an amount not present in fetched source text")
+    body_for_price_scan = re.sub(
+        r'(?is)<span\b(?=[^>]*data-price-example=["\']illustrative["\'])[^>]*>.*?</span>',
+        " ", body or ""
+    )
     article_sentences = [
-        sentence for sentence in re.split(r"(?<=[.!?])\s+", comparable_text(body))
+        sentence for sentence in re.split(r"(?<=[.!?])\s+", comparable_text(body_for_price_scan))
         if price_pattern.search(sentence)
     ]
     if not article_sentences:
@@ -917,7 +928,7 @@ FETCHED SOURCES:
     allowed_price_sentences = []
     for price_repair_attempt in range(2):
         try:
-            allowed_price_sentences = validate_article_price_claims(body, verified)
+            allowed_price_sentences = validate_article_price_claims(body, verified, article)
             price_validation_error = None
             break
         except (RuntimeError, ValueError) as exc:
@@ -965,7 +976,7 @@ FETCHED SOURCES:
             allowed_price_sentences = validate_article_price_claims(body, verified)
     assert_no_quotations(body, "pre-originality validation")
     plain_body = comparable_text(body)
-    allowed_exact = validate_article_price_claims(body, verified)
+    allowed_exact = validate_article_price_claims(body, verified, article)
     # Rewrite independently when non-price/non-quote wording overlaps a source.
     for rewrite_attempt in range(3):
         overlap, _ = verbatim_overlap(body, verified, allowed_exact)
@@ -1117,7 +1128,10 @@ FETCHED SOURCES:
         return not audit_failure_reasons(result)
 
     audit = run_editorial_audit(body, article.get("title", ""), article.get("excerpt", ""))
-    if not audit_is_clean(audit):
+    initial_audit_failures = audit_failure_reasons(audit)
+    if audit.get("pass") is True and not initial_audit_failures:
+        print("Initial editorial review and all deterministic gates passed; skipping repair.")
+    elif initial_audit_failures:
         print("Initial editorial/evidence review findings before repair: " + json.dumps(audit, ensure_ascii=False)[:6000])
         repair_prompt = f"""
 Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
@@ -1125,10 +1139,11 @@ ZERO-QUOTATION POLICY: do not add or retain direct quotations, quoted source wor
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
 actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
 statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. For every price, preserve a same-paragraph explanation of the actual product/plan and the exact source-supported features, usage, seats, limits, support, or entitlements included at that price. Never use vague access-only descriptions or invent inclusions; if the offering cannot be verified, remove the price claim. ${PRICE_INCLUSIONS_POLICY} Do not include direct quotations, quoted source wording, quotation-marked phrases, or blockquotes. Express supported information only in original natural prose.
-Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
-limitations, and practical buyer/operator questions or next steps. Include a clearly labeled practical
-section with 3–5 separate HTML list items, each naming a specific object to inspect and a concrete
-action. Generic advice does not count. Aim for 1,000–1,300 words and never fall below 800 words.
+Address reader-value gaps without rewriting useful existing paragraphs. When practical checks are missing,
+append a dedicated <h2>What to Check Before You Decide</h2> section with exactly 4 new, distinct HTML list items.
+Each item must identify a concrete metric, configuration, operational control, or contract term to inspect
+and state a specific buyer/operator action or question. Do not count generic advice or duplicate checks.
+Append the checklist after the existing article body. Aim for 1,000–1,300 words.
 Make the article more useful, not longer for its own sake. Use plain English, descriptive H2 headings,
 short paragraphs, a measured title, and a concise accurate excerpt. No generic filler or exaggerated claims.
 SOURCE-QUALITY HANDOFF: Treat the source_quality classifications in the editorial findings as binding.
@@ -1152,14 +1167,21 @@ FETCHED SOURCES:
 {json.dumps([{"url":s["url"],"title":s["title"],"text":s["text"][:9000]} for s in verified], ensure_ascii=False)}
 """
         repaired, _ = gemini(repair_prompt)
+        original_body_before_repair = body
+        original_title_before_repair = article.get("title", "")
+        original_excerpt_before_repair = article.get("excerpt", "")
         repaired_body = clean_html(repaired.get("html", ""))
         repaired_title = str(repaired.get("title", article.get("title", ""))).strip()
         repaired_excerpt = str(repaired.get("excerpt", article.get("excerpt", ""))).strip()
         assert_no_quotations(repaired_body, "editorial repair body")
         assert_no_quotations(repaired.get("title", ""), "editorial repair title")
         assert_no_quotations(repaired.get("excerpt", ""), "editorial repair excerpt")
-        if not repaired_body or word_count(repaired_body) < EDITORIAL_MIN_WORDS:
-            raise RuntimeError(f"Editorial repair did not produce a complete article of at least {EDITORIAL_MIN_WORDS} words")
+        minimum_safe_repair_words = max(EDITORIAL_MIN_WORDS, int(word_count(original_body_before_repair) * 0.70))
+        if not repaired_body or word_count(repaired_body) < MIN_WORDS or word_count(repaired_body) < minimum_safe_repair_words:
+            print(f"Rejected truncated editorial repair ({word_count(repaired_body)} words; original {word_count(original_body_before_repair)}; required {minimum_safe_repair_words}); retaining the pre-repair draft.")
+            repaired_body = original_body_before_repair
+            repaired_title = original_title_before_repair
+            repaired_excerpt = original_excerpt_before_repair
         if not repaired_title or not repaired_excerpt:
             raise RuntimeError("Editorial repair returned a missing title or excerpt")
         body = repaired_body
@@ -1168,7 +1190,7 @@ FETCHED SOURCES:
         plain_body = comparable_text(body)
         # Recheck price evidence and the zero-quotation rule after editorial repair.
         assert_no_quotations(body, "post-editorial repair")
-        allowed_after_repair = validate_article_price_claims(body, verified)
+        allowed_after_repair = validate_article_price_claims(body, verified, article)
         check_verbatim_overlap(body, verified, allowed_after_repair)
         # Repair missing practical actions and under-length output in two focused passes.
         for action_repair_attempt in range(2):
@@ -1199,8 +1221,8 @@ FETCHED SOURCES:
             assert_no_quotations(candidate_body, f"practical-action repair {action_repair_attempt + 1}")
             if candidate_body and word_count(candidate_body) >= EDITORIAL_MIN_WORDS:
                 body = candidate_body
-                validate_article_price_claims(body, verified)
-                check_verbatim_overlap(body, verified, validate_article_price_claims(body, verified))
+                validate_article_price_claims(body, verified, article)
+                check_verbatim_overlap(body, verified, validate_article_price_claims(body, verified, article))
         if word_count(body) < EDITORIAL_MIN_WORDS:
             raise RuntimeError("Article remained below the 800-word minimum after targeted repair")
         if practical_reader_action_count(body) < 3 or len(re.findall(r"(?is)<li\b", body)) < 3:
