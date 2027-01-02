@@ -833,7 +833,7 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
     body = clean_html(article.get("html", ""))
     assert_no_quotations(body, "initial article body")
     for expansion_attempt in range(5):
-        if word_count(body) >= MIN_WORDS:
+        if word_count(body) >= EDITORIAL_MIN_WORDS:
             break
         expansion_prompt = f"""
 The article below needs more depth. Return the complete article expanded toward 1,000–1,300 words and never below 800 words.
