@@ -55,6 +55,54 @@ class StructuredPriceConflictTests(unittest.TestCase):
         claim.update(overrides)
         return claim
 
+
+    def evidence_claim(self, amount, source, evidence=None, **overrides):
+        claim = self.claim(amount, source, **overrides)
+        claim["evidence_text"] = evidence or (
+            f"Acme CRM Pro costs {amount} per user monthly on a subscription basis."
+        )
+        return claim
+
+    def test_verified_claim_requires_exact_passage_from_its_own_source(self):
+        sources = [
+            {"url": "https://a.example/pricing", "text":
+             "Acme CRM Pro costs $20 per user monthly on a subscription basis."}
+        ]
+        claim = self.evidence_claim("$20", "https://a.example/pricing")
+        result = article_bot.resolve_verified_price_conflicts([claim], sources)
+        self.assertEqual(len(result["accepted"]), 1)
+
+    def test_rejects_price_amount_not_in_source_passage(self):
+        sources = [
+            {"url": "https://a.example/pricing", "text":
+             "Acme CRM Pro costs $20 per user monthly on a subscription basis."}
+        ]
+        claim = self.evidence_claim("$25", "https://a.example/pricing")
+        with self.assertRaisesRegex(ValueError, "not present"):
+            article_bot.resolve_verified_price_conflicts([claim], sources)
+
+    def test_rejects_context_stitched_from_another_source(self):
+        sources = [
+            {"url": "https://a.example/pricing", "text": "Acme CRM Pro costs $20."},
+            {"url": "https://b.example/pricing", "text":
+             "The $20 price is per user monthly on a subscription basis."},
+        ]
+        claim = self.evidence_claim(
+            "$20", "https://a.example/pricing",
+            evidence="Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        )
+        with self.assertRaisesRegex(ValueError, "contiguous passage"):
+            article_bot.resolve_verified_price_conflicts([claim], sources)
+
+    def test_rejects_context_not_present_in_source_passage(self):
+        sources = [
+            {"url": "https://a.example/pricing", "text":
+             "Acme CRM Pro costs $20 monthly."}
+        ]
+        claim = self.evidence_claim("$20", "https://a.example/pricing")
+        with self.assertRaisesRegex(ValueError, "context"):
+            article_bot.resolve_verified_price_conflicts([claim], sources)
+
     def test_two_matching_sources_discard_one_outlier(self):
         claims = [
             self.claim("$20", "https://a.example/pricing"),
