@@ -314,22 +314,22 @@ def resolve_price_conflicts(claims):
 
     accepted, outliers, conflicts = [], [], []
     for context, signatures in grouped.items():
-        # Starting-price and range statements have different meanings; their
-        # coexistence is not enough to establish a contradiction.
-        kinds = {signature[0] for signature in signatures}
-        if "starting" in kinds and "range" in kinds:
-            for source_claims in signatures.values():
-                accepted.extend(source_claims.values())
-            continue
-        ranked = sorted(signatures.items(), key=lambda item: len(item[1]), reverse=True)
-        if len(ranked) == 1:
-            accepted.extend(ranked[0][1].values())
-        elif len(ranked[0][1]) >= 2 and len(ranked[0][1]) > len(ranked[1][1]):
-            accepted.extend(ranked[0][1].values())
-            for _, source_claims in ranked[1:]:
-                outliers.extend(source_claims.values())
-        else:
-            conflicts.extend(claim for source_claims in signatures.values() for claim in source_claims.values())
+        # Compare fixed prices only with fixed prices, ranges only with ranges,
+        # and starting prices only with starting prices. A starting price and a
+        # range may coexist without either one overriding other claim types.
+        by_kind = {}
+        for signature, source_claims in signatures.items():
+            by_kind.setdefault(signature[0], {})[signature] = source_claims
+        for kind_signatures in by_kind.values():
+            ranked = sorted(kind_signatures.items(), key=lambda item: len(item[1]), reverse=True)
+            if len(ranked) == 1:
+                accepted.extend(ranked[0][1].values())
+            elif len(ranked[0][1]) >= 2 and len(ranked[0][1]) > len(ranked[1][1]):
+                accepted.extend(ranked[0][1].values())
+                for _, source_claims in ranked[1:]:
+                    outliers.extend(source_claims.values())
+            else:
+                conflicts.extend(claim for source_claims in kind_signatures.values() for claim in source_claims.values())
     return {"accepted": accepted, "outliers": outliers, "conflicts": conflicts}
 
 
