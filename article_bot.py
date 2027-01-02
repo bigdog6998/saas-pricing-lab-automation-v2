@@ -19,6 +19,8 @@ SITE = os.getenv("WP_URL", "https://saaspricinglab.com").rstrip("/")
 MIN_WORDS = 300
 MAX_WORDS = 3500
 
+NO_QUOTES_POLICY = "Do not write or retain direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes. Express all source information in original natural prose supported by fetched evidence. Apply this to every article version and all reader-facing metadata."
+
 
 def request_json(url, payload=None, headers=None, timeout=90):
     data = None if payload is None else json.dumps(payload).encode()
@@ -532,56 +534,25 @@ def check_verbatim_overlap(body, sources, allowed_passages=(), threshold=0.25):
             "one source in exact 10-word sequences; rewrite independently"
         )
 
-def extract_quoted_passages(value):
-    passages = []
-    # HTML blockquotes are treated as quotations even without quote marks.
-    passages.extend(re.findall(r"(?is)<blockquote\b[^>]*>(.*?)</blockquote>", value))
-    plain = html.unescape(re.sub(r"<[^>]+>", " ", value))
-    # Paired double quotation marks and explicit single-quoted passages.
-    patterns = [
-        r"“([^”]{3,})”",
-        r"\u201c([^\u201d]{3,})\u201d",
-        r'"([^"\n]{3,})"',
-        r"‘([^’]{3,})’",
-        r"'([^'\n]{12,})'",
-    ]
-    for pattern in patterns:
-        passages.extend(re.findall(pattern, plain))
-    return [comparable_text(p) for p in passages if comparable_text(p)]
+def contains_quotation_markup(value):
+    """Detect quotations in reader-facing text while ignoring HTML attribute delimiters and apostrophes."""
+    source = str(value or "")
+    if re.search(r"(?is)<blockquote\b", source):
+        return True
+    plain = html.unescape(re.sub(r"(?s)<[^>]+>", " ", source))
+    if re.search(r'["“”„‟«»]', plain):
+        return True
+    if re.search(r"‘[^’]+’", plain):
+        return True
+    # Paired straight single quotes are prohibited; contractions and possessives remain valid.
+    if re.search(r"(?<![A-Za-z0-9])'[^'\n]+'(?![A-Za-z0-9])", plain):
+        return True
+    return False
 
 
-def repair_quotes_with_supported_prose(body, sources):
-    """Remove direct quotations and replace them only with source-grounded natural prose."""
-    if not extract_quoted_passages(body):
-        return body
-    prompt = f"""
-Edit this article to REMOVE every direct quotation, every quoted passage, and every HTML blockquote.
-Replace each removed quotation with natural, relevant prose that reads smoothly.
-A factual replacement is allowed ONLY when the exact fetched source text below directly supports it.
-Do not paraphrase the removed quote as though it were still a quotation.
-Do not invent facts, statistics, dates, prices, features, or source attributions.
-If no source-supported factual replacement is available, use only brief connective analysis
-that makes no new factual claim, or remove the passage. Preserve the article's useful structure.
-Do not add quotation marks around phrases for emphasis. Do not add any blockquote tags.
-Preserve all existing price-bearing sentences exactly, word-for-word.
-Return ONLY JSON with one key: html.
-ARTICLE:
-{body}
-FETCHED SOURCES:
-{json.dumps([{"url": s["url"], "title": s["title"], "text": s["text"][:9000]} for s in sources], ensure_ascii=False)}
-"""
-    repaired, _ = gemini(prompt)
-    repaired_body = clean_html(repaired.get("html", ""))
-    if not repaired_body or extract_quoted_passages(repaired_body):
-        raise RuntimeError("Quote repair failed: direct quotations remained after removal; article rejected")
-    price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
-    before_prices = [s for s in re.split(r"(?<=[.!?])\s+", comparable_text(body)) if price_pattern.search(s)]
-    after_prices = [s for s in re.split(r"(?<=[.!?])\s+", comparable_text(repaired_body)) if price_pattern.search(s)]
-    if before_prices != after_prices:
-        raise RuntimeError("Quote repair changed, added, or removed a price-bearing sentence")
-    if after_prices:
-        validate_article_price_claims(repaired_body, sources)
-    return repaired_body
+def assert_no_quotations(value, stage="article"):
+    if contains_quotation_markup(value):
+        raise RuntimeError(f"Zero-quotation policy violation at {stage}; article rejected")
 
 
 def build_article(previous_titles, article_history=None):
@@ -600,11 +571,15 @@ Write a practical, original article in plain English, aiming for 1,200–1,600 w
 Make the article useful to a real SaaS buyer, founder, or operator—not just a summary of industry trends. Explain who is affected, what decision they face, the trade-offs, and when the approach may not fit. Include a clearly labeled practical section with 3–5 concrete questions or checks readers can use before choosing or changing a pricing model. Where helpful, include a clearly labeled hypothetical example, but do not invent real-world customer results or numbers. Avoid sweeping market claims unless multiple strong sources directly establish them. Distinguish reported facts from your own clearly labeled analysis.
 Use factual claims supported by the sources you found. Do not invent statistics, dates, product features, quotes, or prices.
 ABSOLUTE PRICE RULE: every price claim must have its exact amount, product, plan, billing period, seat type, pricing basis, and any starting-price or range qualifier supported together by one exact contiguous passage in one fetched source. Natural explanatory wording around those verified details is allowed, but do not infer, normalize, round, convert, or stitch details across sources. Omit any price claim whose complete context cannot be verified.
-ABSOLUTE QUOTE RULE: every direct quote, including text in quotation marks or blockquotes, must be copied word-for-word exactly from one cited source. Do not fix grammar, shorten, stitch together, or paraphrase inside quotation marks. Prefer no quotes if exact wording cannot be verified.
+ZERO-QUOTATION POLICY: do not include direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes, even when the source wording is exact. Express all supported information in original natural prose.
 Return ONLY JSON with keys: topic, title, slug, excerpt, html, sources.
 html must contain article paragraphs and h2 headings, not an h1. sources must be an array of objects with title and url. Include 3+ sources if available, and use only URLs actually found in your research.
 """
+    prompt += "\n\nZERO-QUOTATION POLICY: " + NO_QUOTES_POLICY
     article, grounded = gemini(prompt, search=True)
+    assert_no_quotations(article.get("html", ""), "initial article generation")
+    assert_no_quotations(article.get("title", ""), "initial title generation")
+    assert_no_quotations(article.get("excerpt", ""), "initial excerpt generation")
     sources = article.get("sources", [])
     # Grounding URLs are authoritative discovery results; merge them without duplicates.
     seen = {s.get("url") for s in sources if isinstance(s, dict)}
@@ -650,8 +625,11 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
         # Images are optional: never reject an otherwise valid article for lacking one.
         article.pop("image", None)
         article.pop("_image_bytes", None)
+    for source in verified:
+        source["title"] = re.sub(r'["“”„‟«»‘’]', "", str(source.get("title", ""))).strip()
     article["sources"] = verified
     body = clean_html(article.get("html", ""))
+    assert_no_quotations(body, "initial article body")
     for expansion_attempt in range(5):
         if word_count(body) >= MIN_WORDS:
             break
@@ -662,7 +640,7 @@ in this pass using only factual details and explanations supported by the fetche
 Do not shorten, summarize, or replace the existing useful material.
 Do not pad, repeat points, or invent facts. It must remain clear, readable and useful.
 ABSOLUTE PRICE RULE: any price amount and its full product, plan, billing period, seat type, pricing basis, and qualifiers must be supported together by one exact contiguous passage in one individual source. Do not infer or combine details across sources.
-ABSOLUTE QUOTE RULE: do not add quotations unless copied word-for-word from one individual source.
+ZERO-QUOTATION POLICY: do not use direct quotations, quotation marks to present source wording, or blockquotes. Express supported information only in original natural prose. Never add a quotation even when the source wording is exact.
 If a detail is not supported, leave it out. Return ONLY JSON with one key: html.
 CURRENT ARTICLE:
 {body}
@@ -671,6 +649,7 @@ FETCHED SOURCES:
 """
         expanded, _ = gemini(expansion_prompt)
         expanded_body = clean_html(expanded.get("html", ""))
+        assert_no_quotations(expanded_body, f"expansion attempt {expansion_attempt + 1}")
         if not expanded_body or word_count(expanded_body) <= word_count(body):
             continue
         body = expanded_body
@@ -693,6 +672,7 @@ FETCHED SOURCES:
         except (RuntimeError, ValueError) as exc:
             price_validation_error = str(exc)
         repair_prompt = f"""
+ZERO-QUOTATION POLICY: do not use direct quotations, quoted source wording, quotation marks for source wording, or blockquotes. Use original natural prose only.
 Revise the article to remove any price claim that cannot be verified against one exact,
 contiguous passage in one individual fetched source. A price sentence may use natural
 editorial wording, but its exact amount, product, plan, billing period, seat basis,
@@ -711,6 +691,7 @@ FETCHED SOURCES:
 """
         repaired, _ = gemini(repair_prompt)
         repaired_body = clean_html(repaired.get("html", ""))
+        assert_no_quotations(repaired_body, "price-evidence repair")
         if repaired_body and word_count(repaired_body) >= MIN_WORDS:
             body = repaired_body
             plain_body = comparable_text(body)
@@ -719,10 +700,8 @@ FETCHED SOURCES:
             allowed_price_sentences = validate_article_price_claims(body, verified)
         except (RuntimeError, ValueError) as exc:
             raise RuntimeError("Structured price evidence failed after two repair attempts: " + str(exc)) from exc
-    body = repair_quotes_with_supported_prose(body, verified)
+    assert_no_quotations(body, "pre-originality validation")
     plain_body = comparable_text(body)
-    if extract_quoted_passages(body):
-        raise RuntimeError("Direct quotations must be removed and replaced with source-supported natural prose")
     allowed_exact = validate_article_price_claims(body, verified)
     # Rewrite independently when non-price/non-quote wording overlaps a source.
     for rewrite_attempt in range(3):
@@ -730,6 +709,7 @@ FETCHED SOURCES:
         if overlap <= 0.25:
             break
         rewrite_prompt = f"""
+ZERO-QUOTATION POLICY: do not include direct quotations, quoted source wording, quotation marks used to present source wording, or blockquotes.
 Rewrite this article independently in fresh, natural language. Do not copy source sentences,
 paragraphs, or distinctive 10-word sequences. Explain supported ideas in your own structure
 and wording. Keep the same topic and practical value. Keep the article at 350–450 words.
@@ -744,14 +724,13 @@ VERIFIED SOURCES FOR FACTUAL SUPPORT:
 """
         rewritten, _ = gemini(rewrite_prompt)
         rewritten_body = clean_html(rewritten.get("html", ""))
+        assert_no_quotations(rewritten_body, f"originality rewrite {rewrite_attempt + 1}")
         if rewritten_body and word_count(rewritten_body) >= MIN_WORDS:
             body = rewritten_body
             plain_body = comparable_text(body)
             allowed_exact = validate_article_price_claims(body, verified)
-            body = repair_quotes_with_supported_prose(body, verified)
+            assert_no_quotations(body, "post-originality rewrite")
             plain_body = comparable_text(body)
-            if extract_quoted_passages(body):
-                raise RuntimeError("Rewritten article still contains direct quotations")
             allowed_exact = validate_article_price_claims(body, verified)
     check_verbatim_overlap(body, verified, allowed_exact)
 
@@ -767,8 +746,8 @@ Flag claims that exaggerate what the evidence proves, imply causation from corre
 use outdated/current language without date support, or generalize one vendor's policy to the market.
 A source count is not proof. Do not invent support or accept unsupported claims.
 
-STRICT PRICE AND QUOTE RULES:
-Every price-bearing sentence must have its exact amount, product, plan, billing period,
+STRICT PRICE AND ZERO-QUOTATION RULES:
+Do not include direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes. All source information must be expressed in original natural prose. Every price-bearing sentence must have its exact amount, product, plan, billing period,
 seat type, pricing basis, and qualifiers supported together by one exact contiguous passage
 in one individual source. Natural explanatory wording is allowed, but no inference,
 rounding, conversion, or cross-source stitching. Do not include direct quotations or blockquotes.
@@ -871,10 +850,10 @@ FETCHED SOURCES:
         print("Initial editorial/evidence review findings before repair: " + json.dumps(audit, ensure_ascii=False)[:6000])
         repair_prompt = f"""
 Act as a careful senior editor. Improve this SaaS pricing article using ONLY the fetched source text.
+ZERO-QUOTATION POLICY: do not add or retain direct quotations, quoted source wording, quotation marks used to present source wording, or blockquotes. Use original natural prose only.
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
 actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
-statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. Remove all direct
-quotations and replace them only with natural prose whose factual content is supported by fetched sources.
+statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. Do not include direct quotations, quoted source wording, quotation-marked phrases, or blockquotes. Express supported information only in original natural prose.
 Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
 limitations, and practical buyer/operator questions or next steps. Make the article more useful,
 not longer for its own sake. Use plain English, descriptive H2 headings, short paragraphs,
@@ -903,6 +882,9 @@ FETCHED SOURCES:
         repaired_body = clean_html(repaired.get("html", ""))
         repaired_title = str(repaired.get("title", article.get("title", ""))).strip()
         repaired_excerpt = str(repaired.get("excerpt", article.get("excerpt", ""))).strip()
+        assert_no_quotations(repaired_body, "editorial repair body")
+        assert_no_quotations(repaired.get("title", ""), "editorial repair title")
+        assert_no_quotations(repaired.get("excerpt", ""), "editorial repair excerpt")
         if not repaired_body or word_count(repaired_body) < MIN_WORDS:
             raise RuntimeError("Editorial repair did not produce a complete article of at least 300 words")
         if not repaired_title or not repaired_excerpt:
@@ -911,12 +893,8 @@ FETCHED SOURCES:
         article["title"] = repaired_title
         article["excerpt"] = repaired_excerpt
         plain_body = comparable_text(body)
-        # Recheck every price and quotation after the editor has changed the article.
-        allowed_after_repair = validate_article_price_claims(body, verified)
-        body = repair_quotes_with_supported_prose(body, verified)
-        plain_body = comparable_text(body)
-        if extract_quoted_passages(body):
-            raise RuntimeError("Editorial repair left direct quotations in the article")
+        # Recheck price evidence and the zero-quotation rule after editorial repair.
+        assert_no_quotations(body, "post-editorial repair")
         allowed_after_repair = validate_article_price_claims(body, verified)
         check_verbatim_overlap(body, verified, allowed_after_repair)
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
@@ -945,6 +923,9 @@ ARTICLE:
         article["excerpt"] = excerpt
 
     # Final deterministic checks for reader-facing metadata and article structure.
+    assert_no_quotations(article.get("title", ""), "final title")
+    assert_no_quotations(article.get("excerpt", ""), "final excerpt")
+    assert_no_quotations(body, "final article body")
     if len(article.get("excerpt", "").strip()) < 40 or len(article.get("excerpt", "").strip()) > 220:
         raise RuntimeError("Article excerpt must be a clear, accurate 40–220 character summary")
     h2_count = len(re.findall(r"(?i)<h2\b", body))
@@ -964,6 +945,7 @@ ARTICLE:
         for s in verified[:8]
     ) + "</ul>"
     article["html"] = body + "\n" + refs
+    assert_no_quotations(article["html"], "final WordPress content")
     if word_count(article["html"]) > MAX_WORDS:
         raise RuntimeError(f"Final article exceeds the {MAX_WORDS}-word maximum ({word_count(article['html'])} words)")
     article["slug"] = re.sub(r"[^a-z0-9-]+", "-", (article.get("slug") or article.get("title", "")).lower()).strip("-")[:90]
@@ -1012,6 +994,9 @@ def upload_featured_image(article):
 
 
 def post_to_wordpress(article, publish_at):
+    assert_no_quotations(article.get("title", ""), "WordPress title boundary")
+    assert_no_quotations(article.get("excerpt", ""), "WordPress excerpt boundary")
+    assert_no_quotations(article.get("html", ""), "WordPress content boundary")
     status = "future" if publish_at else "draft"
     image_html = ""
     media_id = None
