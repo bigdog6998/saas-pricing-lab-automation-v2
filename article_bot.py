@@ -831,7 +831,6 @@ def build_article(previous_titles, article_history=None):
     for old_title in previous_titles:
         if str(old_title).casefold() not in known_titles:
             full_history.append({"title": str(old_title), "angles": []})
-    history_context = full_history[-150:]
     plan_prompt = f"""
 You are the topic planner for SaaS Pricing Lab. Propose ONE article idea only; do not research or draft.
 Return JSON with topic, title, category, reader_problem, angle, and outline (5–7 concise H2 headings).
