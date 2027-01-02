@@ -179,6 +179,7 @@ jobs:
             git push origin HEAD:topic-history
           else
             echo "Topic history archive is already current."
+          git status --short
           fi
       - name: Save writing-only article artifact
         if: ${{ inputs.writing_only && success() }}
