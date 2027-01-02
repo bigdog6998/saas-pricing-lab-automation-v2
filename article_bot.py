@@ -899,17 +899,12 @@ FETCHED SOURCES:
         article["excerpt"] = repaired_excerpt
         plain_body = comparable_text(body)
         # Recheck every price and quotation after the editor has changed the article.
-        for sentence in re.split(r"(?<=[.!?])\s+", plain_body):
-            if price_pattern.search(sentence) and not source_contains_exact(sentence, verified):
-                raise RuntimeError("Editorial repair introduced or changed an unverified price sentence")
+        allowed_after_repair = validate_article_price_claims(body, verified)
         body = repair_quotes_with_supported_prose(body, verified)
         plain_body = comparable_text(body)
         if extract_quoted_passages(body):
             raise RuntimeError("Editorial repair left direct quotations in the article")
-        allowed_after_repair = [
-            sentence for sentence in re.split(r"(?<=[.!?])\\s+", plain_body)
-            if price_pattern.search(sentence) and source_contains_exact(sentence, verified)
-        ]
+        allowed_after_repair = validate_article_price_claims(body, verified)
         check_verbatim_overlap(body, verified, allowed_after_repair)
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
         if not audit_is_clean(audit):
