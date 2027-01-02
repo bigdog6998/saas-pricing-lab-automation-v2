@@ -386,6 +386,41 @@ class GeminiJsonParsingTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "more than one JSON"):
             article_bot.parse_model_json('{"ok":true} {"also":true}')
 
+    def test_gemini_retries_once_after_malformed_json(self):
+        malformed = {
+            "candidates": [{
+                "finishReason": "STOP",
+                "content": {"parts": [{"text": '{"title":"unfinished'}]},
+            }]
+        }
+        valid = {
+            "candidates": [{
+                "finishReason": "STOP",
+                "content": {"parts": [{"text": '{"title":"complete"}'}]},
+                "groundingMetadata": {"groundingChunks": []},
+            }]
+        }
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}):
+            with patch.object(article_bot, "request_json", side_effect=[malformed, valid]) as request:
+                parsed, grounded = article_bot.gemini("test prompt")
+        self.assertEqual(parsed, {"title": "complete"})
+        self.assertEqual(grounded, [])
+        self.assertEqual(request.call_count, 2)
+        self.assertEqual(request.call_args_list[0].args[1], request.call_args_list[1].args[1])
+
+    def test_gemini_stops_after_one_failed_json_retry(self):
+        malformed = {
+            "candidates": [{
+                "finishReason": "STOP",
+                "content": {"parts": [{"text": '{"title":"unfinished'}]},
+            }]
+        }
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}):
+            with patch.object(article_bot, "request_json", side_effect=[malformed, malformed]) as request:
+                with self.assertRaisesRegex(RuntimeError, "malformed or truncated"):
+                    article_bot.gemini("test prompt")
+        self.assertEqual(request.call_count, 2)
+
     def test_gemini_rejects_max_tokens_even_if_partial_json_parses(self):
         response = {
             "candidates": [{
