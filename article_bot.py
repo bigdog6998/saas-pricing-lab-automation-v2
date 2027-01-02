@@ -1102,6 +1102,11 @@ def build_article(previous_titles, article_history=None):
             full_history.append({"title": str(old_title), "angles": []})
     ledger = load_topic_ledger()
     plan = choose_independent_topic(full_history, ledger)
+    # The topic selector builds its own bounded prompt context. Rebuild the
+    # writer context here from the same complete history, excluding only the
+    # current reserved plan so it is not presented as an existing article.
+    writer_history = full_history + topic_ledger_without_selected_plan(ledger, plan)
+    history_context = topic_history_context(writer_history, 150)
     planned_outline = "\n".join(str(x) for x in plan["outline"])
     prompt = f"""
 You are the SaaS Pricing Lab researcher and writer. Research and write ONE article from this approved plan:

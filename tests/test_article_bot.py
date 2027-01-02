@@ -933,5 +933,34 @@ class GeminiJsonParsingTests(unittest.TestCase):
                     article_bot.gemini("test prompt")
 
 
+
+class ArticleHistoryContextRegressionTests(unittest.TestCase):
+    def test_build_article_constructs_writer_history_context_before_writer_call(self):
+        plan = {
+            "title": "A genuinely new topic",
+            "topic": "A genuinely new operational problem",
+            "category": "strategy_guide",
+            "reader_problem": "A distinct buyer decision",
+            "angle": "A separate analysis",
+            "outline": ["First section", "Second section", "Third section", "Fourth section"],
+        }
+        prior = {"title": "Existing article", "topic": "Existing topic", "angles": ["Existing angle"]}
+        reserved = {
+            "title": plan["title"], "topic": plan["topic"],
+            "reader_problem": plan["reader_problem"], "angle": plan["angle"],
+            "outline": plan["outline"], "status": "reserved",
+        }
+        with patch.object(article_bot, "load_topic_ledger", return_value=[prior, reserved]):
+            with patch.object(article_bot, "choose_independent_topic", return_value=plan):
+                with patch.object(article_bot, "gemini", side_effect=RuntimeError("writer reached")) as writer:
+                    with self.assertRaisesRegex(RuntimeError, "writer reached"):
+                        article_bot.build_article(["Existing article"], [prior])
+        prompt = writer.call_args.args[0]
+        self.assertIn("Existing article", prompt)
+        history_section = prompt.split("ARTICLE HISTORY", 1)[1].split("Also avoid these existing article titles", 1)[0]
+        self.assertNotIn("A genuinely new operational problem", history_section)
+        self.assertIn("Existing topic", history_section)
+
+
 if __name__ == "__main__":
     unittest.main()
