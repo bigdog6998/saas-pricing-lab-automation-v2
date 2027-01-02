@@ -353,10 +353,6 @@ def validate_price_claim_evidence(claims, sources):
             "platform access", "use of the product", "access to the software",
             "access to all features", "standard product access",
         }
-        if len(included_offering.split()) < 3 or included_offering.casefold() in generic_offerings:
-            raise ValueError("Price claim must explain the specific product, plan, and included customer entitlements")
-        if included_offering.casefold() not in evidence.casefold():
-            raise ValueError("Included offering is not present in the exact source evidence passage")
         evidence_folded = evidence.casefold()
         for field_value in context:
             if field_value not in evidence_folded:
@@ -364,6 +360,10 @@ def validate_price_claim_evidence(claims, sources):
         for amount in signature[1]:
             if amount.casefold() not in evidence_folded:
                 raise ValueError("Exact price amount is not present in its evidence passage")
+        if len(included_offering.split()) < 3 or included_offering.casefold() in generic_offerings:
+            raise ValueError("Price claim must explain the specific product, plan, and included customer entitlements")
+        if included_offering.casefold() not in evidence.casefold():
+            raise ValueError("Included offering is not present in the exact source evidence passage")
         if signature[0] == "starting" and not re.search(r"\b(starting\s+at|starts?\s+at|from)\b", evidence, re.I):
             raise ValueError("Starting-price qualifier is not present in its evidence passage")
         validated.append(claim)
