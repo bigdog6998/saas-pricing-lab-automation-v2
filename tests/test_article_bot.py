@@ -114,6 +114,16 @@ class StructuredPriceConflictTests(unittest.TestCase):
         self.assertEqual([c["amounts"][0] for c in result["outliers"]], ["$25"])
         self.assertEqual(result["conflicts"], [])
 
+    def test_one_source_cannot_vote_for_two_conflicting_prices(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$25", "https://a.example/pricing"),
+            self.claim("$20", "https://b.example/pricing"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(result["accepted"], [])
+        self.assertEqual(len(result["conflicts"]), 2)
+
     def test_same_context_unresolved_disagreement_is_conflict(self):
         claims = [
             self.claim("$20", "https://a.example/pricing"),
