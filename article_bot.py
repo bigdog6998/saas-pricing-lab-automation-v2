@@ -377,8 +377,8 @@ def resolve_price_conflicts(claims):
                 # unresolved; remaining single-source claims cannot settle it.
                 conflicts.extend(
                     claim
-                    for source_claims in kind_signatures.values()
-                    for claim in source_claims.values()
+                    for source_url in internally_conflicted
+                    for _, claim in claims_by_source[source_url]
                 )
                 continue
             ranked = sorted(kind_signatures.items(), key=lambda item: len(item[1]), reverse=True)
