@@ -333,6 +333,18 @@ class ZeroQuotationPolicyTests(unittest.TestCase):
 
 
 class PostWithoutImageTests(unittest.TestCase):
+    def test_wordpress_boundary_rejects_quoted_content_before_network_write(self):
+        article = {
+            "title": "A practical SaaS pricing article",
+            "slug": "practical-saas-pricing-article",
+            "html": '<p>The source calls this "usage-based billing".</p>',
+            "excerpt": "A concise summary.",
+        }
+        with patch.object(article_bot, "request_json") as request:
+            with self.assertRaisesRegex(RuntimeError, "WordPress content boundary"):
+                article_bot.post_to_wordpress(article, None)
+            request.assert_not_called()
+
     def test_valid_article_without_image_is_saved_as_draft(self):
         article = {
             "title": "A practical SaaS pricing article",
