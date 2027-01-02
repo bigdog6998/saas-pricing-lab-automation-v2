@@ -41,7 +41,7 @@ class OpsControlTests(unittest.TestCase):
                 encoding="utf-8",
             )
             checkpoint = root / "checkpoint.json"
-            checkpoint.write_text(json.dumps({"completed_batches": 2, "failed_batches": 1}), encoding="utf-8")
+            checkpoint.write_text(json.dumps({"completed_batches": 2, "failed_batches": 1, "phase": "batch_failed", "last_batch": 3, "outcome": "exit 1", "run_id": "run-xyz"}), encoding="utf-8")
             verification = root / "verification.json"
             verification.write_text(json.dumps({"verified": 2, "failed": 0}), encoding="utf-8")
             ledger = root / "ledger.json"
@@ -53,6 +53,9 @@ class OpsControlTests(unittest.TestCase):
             self.assertEqual(report["wordpress_verified"], 2)
             self.assertEqual(report["completed_batches"], 2)
             self.assertEqual(report["failed_batches"], 1)
+            self.assertEqual(report["last_checkpoint_phase"], "batch_failed")
+            self.assertEqual(report["last_checkpoint_batch"], 3)
+            self.assertEqual(report["run_id"], "run-xyz")
             self.assertEqual(report["topic_ledger_records"], 3)
             self.assertIn("not available", report["gemini_usage"])
 
