@@ -152,6 +152,18 @@ class ExistingPostsInventoryTests(unittest.TestCase):
 
 
 class PracticalReaderActionTests(unittest.TestCase):
+    def test_unverifiable_price_scrub_removes_whole_price_block_only(self):
+        body = "<p>Useful procurement context.</p><p>The Pro plan costs $20 per user monthly.</p><ul><li>Check the user limit and calculate expected seat costs.</li></ul>"
+        cleaned, removed = article_bot.remove_price_bearing_blocks(body)
+        self.assertEqual(removed, 1)
+        self.assertIn("Useful procurement context", cleaned)
+        self.assertNotIn("$20", cleaned)
+        self.assertIn("Check the user limit", cleaned)
+
+    def test_unwrapped_price_text_fails_closed(self):
+        with self.assertRaisesRegex(RuntimeError, "outside removable"):
+            article_bot.remove_price_bearing_blocks("Unwrapped price: $20 per user monthly")
+
     def test_accepts_three_specific_reader_actions(self):
         body = """
         <ul>
