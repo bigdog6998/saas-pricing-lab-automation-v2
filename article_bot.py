@@ -360,8 +360,8 @@ def validate_practical_reader_actions(value):
 
 def remove_price_bearing_blocks(value):
     """Remove complete HTML blocks containing currency prices that failed structured verification."""
-    price_pattern = re.compile(r"(?:\\$|€|£|¥|\\bUSD\\s?)\\s?\\d[\\d,]*(?:\\.\\d+)?", re.I)
-    block_pattern = re.compile(r"(?is)<(p|li|td|th)\\b[^>]*>.*?</\\1>")
+    price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
+    block_pattern = re.compile(r"(?is)<(p|li|td|th)\b[^>]*>.*?</\1>")
     removed = 0
 
     def strip_block(match):
@@ -1123,7 +1123,7 @@ FETCHED SOURCES:
         check_verbatim_overlap(body, verified, allowed_after_repair)
         # Repair missing practical actions and under-length output in two focused passes.
         for action_repair_attempt in range(2):
-            current_list_items = re.findall(r"(?is)<li\\b", body)
+            current_list_items = re.findall(r"(?is)<li\b", body)
             if word_count(body) >= EDITORIAL_MIN_WORDS and practical_reader_action_count(body) >= 3 and len(current_list_items) >= 3:
                 break
             action_repair_prompt = f"""
@@ -1154,7 +1154,7 @@ FETCHED SOURCES:
                 check_verbatim_overlap(body, verified, validate_article_price_claims(body, verified))
         if word_count(body) < EDITORIAL_MIN_WORDS:
             raise RuntimeError("Article remained below the 800-word minimum after targeted repair")
-        if practical_reader_action_count(body) < 3 or len(re.findall(r"(?is)<li\\b", body)) < 3:
+        if practical_reader_action_count(body) < 3 or len(re.findall(r"(?is)<li\b", body)) < 3:
             raise RuntimeError("Article repair did not produce at least three specific practical reader actions")
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
         if not audit_is_clean(audit):
