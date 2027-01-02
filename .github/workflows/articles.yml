@@ -189,7 +189,7 @@ jobs:
             fi
           fi
       - name: Verify WordPress draft uploads
-        if: always() && !inputs.writing_only && !inputs.auth_check_only && hashFiles('run-state/production.log') != ''
+        if: ${{ always() && !inputs.writing_only && !inputs.auth_check_only && hashFiles('run-state/production.log') != '' }}
         env:
           WP_URL: ${{ secrets.WP_PRODUCTION_URL }}
           WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
