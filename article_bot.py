@@ -1463,7 +1463,12 @@ ARTICLE:
         raise RuntimeError("Duplicate article title")
     final_ledger = load_topic_ledger()
     selected_title = normalized_article_name(plan.get("title", ""))
-    final_ledger = [item for item in final_ledger if normalized_article_name(item.get("title", "")) != selected_title]
+    selected_topic = normalized_article_name(plan.get("topic", ""))
+    final_ledger = [
+        item for item in final_ledger
+        if normalized_article_name(item.get("title", "")) != selected_title
+        and normalized_article_name(item.get("topic", "")) != selected_topic
+    ]
     duplicate_reason = duplicate_topic_reason(article, list(article_history or []) + final_ledger)
     if duplicate_reason:
         raise RuntimeError("Duplicate protection rejected article: " + duplicate_reason)
