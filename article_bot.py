@@ -434,11 +434,21 @@ def cosine_topic_similarity(left, right):
     nb = sum(v*v for v in b.values()) ** 0.5
     return dot / (na * nb) if na and nb else 0.0
 
+def topic_concept_text(item):
+    """Build a comparable concept from planning fields and article structure."""
+    angles = item.get("angles", []) if isinstance(item.get("angles", []), list) else []
+    outline = item.get("outline", []) if isinstance(item.get("outline", []), list) else []
+    return " ".join(str(value or "") for value in (
+        item.get("topic", ""), item.get("title", ""), item.get("reader_problem", ""),
+        item.get("angle", ""), item.get("excerpt", ""), *angles, *outline,
+    ))
+
+
 def early_topic_similarity_reason(plan, history):
-    candidate = " ".join([str(plan.get("topic", "")), str(plan.get("title", "")), *[str(x) for x in plan.get("outline", [])]])
+    candidate = topic_concept_text(plan)
     candidate_tokens = topic_tokens(candidate)
     for old in history or []:
-        old_text = " ".join([str(old.get("title", "")), str(old.get("excerpt", "")), " ".join(old.get("angles", []) if isinstance(old.get("angles", []), list) else [])])
+        old_text = topic_concept_text(old)
         shared = len(candidate_tokens & topic_tokens(old_text))
         score = cosine_topic_similarity(candidate, old_text)
         if score >= 0.55 and shared >= 4:
@@ -484,12 +494,10 @@ def duplicate_topic_reason(article, history):
         r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>",
         article.get("html", ""),
     )
-    candidate_text = " ".join([
-        str(article.get("topic", "")),
-        candidate_title,
-        str(article.get("excerpt", "")),
-        *[html.unescape(re.sub(r"<[^>]+>", " ", heading)) for heading in candidate_angles],
-    ])
+    candidate_text = topic_concept_text({
+        **article,
+        "angles": [html.unescape(re.sub(r"<[^>]+>", " ", heading)) for heading in candidate_angles],
+    })
     candidate_tokens = topic_tokens(candidate_text)
     title_tokens = topic_tokens(candidate_title)
     for old in history or []:
@@ -504,11 +512,7 @@ def duplicate_topic_reason(article, history):
             title_overlap = len(title_tokens & old_title_tokens) / max(1, len(title_tokens | old_title_tokens))
             if title_overlap >= 0.30 and len(title_tokens & old_title_tokens) >= 3 and (len(title_tokens & old_title_tokens) / min(len(title_tokens), len(old_title_tokens))) >= 0.50:
                 return f"near-duplicate title/topic: {old_title}"
-        old_text = " ".join([
-            old_title,
-            str(old.get("excerpt", "")),
-            " ".join(old.get("angles", []) if isinstance(old.get("angles", []), list) else []),
-        ])
+        old_text = topic_concept_text(old)
         old_tokens = topic_tokens(old_text)
         if len(candidate_tokens) >= 8 and len(old_tokens) >= 8:
             overlap = len(candidate_tokens & old_tokens) / max(1, len(candidate_tokens | old_tokens))
@@ -854,32 +858,147 @@ def assert_no_quotations(value, stage="article"):
         raise RuntimeError(f"Zero-quotation policy violation at {stage}; article rejected")
 
 
+TOPIC_LEDGER_VERSION = 1
+
+
+def topic_ledger_path():
+    return os.getenv("TOPIC_LEDGER_PATH", "duplicate-index/topic-ledger.json")
+
+
+def load_topic_ledger(path=None):
+    path = path or topic_ledger_path()
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        if payload.get("version") != TOPIC_LEDGER_VERSION or not isinstance(payload.get("records"), list):
+            return []
+        return [item for item in payload["records"] if isinstance(item, dict)]
+    except (OSError, ValueError, TypeError, AttributeError):
+        return []
+
+
+def save_topic_ledger(records, path=None):
+    path = path or topic_ledger_path()
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    temporary = path + ".tmp"
+    payload = {"version": TOPIC_LEDGER_VERSION, "records": records}
+    with open(temporary, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, separators=(",", ":"))
+    os.replace(temporary, path)
+
+
+def record_topic_ledger(records, plan, status, reason=""):
+    entry = {
+        "topic": str(plan.get("topic", "")),
+        "title": str(plan.get("title", "")),
+        "reader_problem": str(plan.get("reader_problem", "")),
+        "angle": str(plan.get("angle", "")),
+        "outline": [str(item) for item in plan.get("outline", [])] if isinstance(plan.get("outline", []), list) else [],
+        "status": status,
+        "reason": str(reason)[:500],
+        "recorded_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+    }
+    if topic_concept_text(entry).strip():
+        records.append(entry)
+
+
+def topic_history_context(history, limit=150):
+    """Keep prompts bounded while local duplicate checks still use the complete history."""
+    compact = []
+    for item in history or []:
+        compact.append({
+            "title": item.get("title", ""),
+            "topic": item.get("topic", ""),
+            "reader_problem": item.get("reader_problem", ""),
+            "angle": item.get("angle", ""),
+            "excerpt": item.get("excerpt", ""),
+            "angles": item.get("angles", [])[:8] if isinstance(item.get("angles", []), list) else [],
+        })
+    return compact[-limit:]
+
+
+def choose_independent_topic(full_history, ledger):
+    """Generate candidate pools and retain only concepts distinct from all known ideas."""
+    combined_history = list(full_history) + list(ledger)
+    allowed_categories = {"vendor_pricing_breakdown", "strategy_guide", "engineering_guide", "buyer_operations_guide"}
+    history_context = topic_history_context(combined_history, 150)
+    diversity_directions = [
+        "healthcare, logistics, education, financial services, manufacturing, cybersecurity",
+        "CRM, ERP, analytics, developer platforms, AI tools, infrastructure and data software",
+        "per-transaction, per-device, API-call, hybrid, outcome-based, tiered and capacity pricing",
+        "procurement, renewals, forecasting, cost allocation, contract risk, international expansion",
+        "implementation, migration, governance, metering accuracy, auditability and operational controls",
+    ]
+    for pool_attempt in range(4):
+        prompt = f"""
+You are the SaaS Pricing Lab topic discovery engine. Generate exactly 20 genuinely different article concepts.
+Return a JSON object with a candidates array. Each candidate must contain topic, title, category,
+reader_problem, angle, and outline with 5–7 concise H2 headings.
+Allowed categories: vendor_pricing_breakdown, strategy_guide, engineering_guide, buyer_operations_guide.
+A vendor_pricing_breakdown must concern a named vendor's actual current plans and entitlements.
+The other categories must address a specific decision or operational problem, not generic SaaS pricing.
+Explore distinct industries, software categories, pricing mechanics, buyer roles and operational situations.
+Use these discovery directions as prompts, not as templates to reword:
+{json.dumps(diversity_directions, ensure_ascii=False)}
+The following is a sample of the latest existing concepts. It is not the complete inventory.
+Every candidate will separately be checked against the complete local article history:
+{json.dumps(history_context, ensure_ascii=False)}
+Do not return title variants, vendor substitutions, new wording for an old reader problem, or overlapping outlines.
+Each idea must be independently useful and substantively different from the others in this candidate pool.
+"""
+        result, _ = gemini(prompt)
+        candidates = result.get("candidates", []) if isinstance(result, dict) else []
+        if not isinstance(candidates, list):
+            candidates = []
+        seen_pool = []
+        for plan in candidates:
+            if not isinstance(plan, dict) or not plan.get("title") or not plan.get("topic"):
+                continue
+            if not isinstance(plan.get("outline"), list) or len(plan["outline"]) < 4:
+                continue
+            if plan.get("category") not in allowed_categories:
+                record_topic_ledger(ledger, plan, "rejected", "invalid category or incomplete outline")
+                combined_history.append(plan)
+                continue
+            reason = early_topic_similarity_reason(plan, combined_history)
+            if not reason:
+                reason = early_topic_similarity_reason(plan, seen_pool)
+            if reason:
+                record_topic_ledger(ledger, plan, "rejected", reason)
+                combined_history.append(plan)
+                print("TOPIC REJECTED: " + str(plan.get("title", "")) + " — " + reason)
+                continue
+            seen_pool.append(plan)
+            record_topic_ledger(ledger, plan, "reserved", "Selected for research; prevents reuse if this attempt fails")
+            save_topic_ledger(ledger)
+            print("TOPIC SELECTED: " + str(plan.get("title", "")))
+            return plan
+        save_topic_ledger(ledger)
+        print(f"Topic pool {pool_attempt + 1}/4 contained no independent candidate; requesting a fresh pool.")
+    raise RuntimeError("No sufficiently independent topic found after four candidate pools; no article was written")
+
+
+def topic_ledger_without_selected_plan(ledger, plan):
+    """Exclude only the reserved record for the plan currently being written."""
+    selected_title = normalized_article_name(plan.get("title", ""))
+    selected_topic = normalized_article_name(plan.get("topic", ""))
+    return [
+        item for item in ledger or []
+        if normalized_article_name(item.get("title", "")) != selected_title
+        and normalized_article_name(item.get("topic", "")) != selected_topic
+    ]
+
+
 def build_article(previous_titles, article_history=None):
     full_history = list(article_history or [])
-    history_context = full_history[-150:]
     known_titles = {str(item.get("title", "")).casefold() for item in full_history}
     for old_title in previous_titles:
         if str(old_title).casefold() not in known_titles:
             full_history.append({"title": str(old_title), "angles": []})
-    plan_prompt = f"""
-You are the topic planner for SaaS Pricing Lab. Propose ONE article idea only; do not research or draft.
-Return JSON with topic, title, category, reader_problem, angle, and outline (5–7 concise H2 headings).
-category must be vendor_pricing_breakdown, strategy_guide, engineering_guide, or buyer_operations_guide.
-A vendor_pricing_breakdown is a named vendor's actual current plans, prices, tiers and entitlements.
-General strategy, usage-based billing education, localization, metering, engineering and procurement guides are not vendor breakdowns.
-Existing WordPress titles and H2 angles to avoid:
-{json.dumps(history_context, ensure_ascii=False)}
-Return a distinct reader problem and outline. Do not lightly reword existing articles.
-"""
-    plan, _ = gemini(plan_prompt)
-    if not isinstance(plan, dict) or not plan.get("title") or not isinstance(plan.get("outline"), list) or len(plan["outline"]) < 4:
-        raise RuntimeError("Topic planner returned an incomplete title or outline")
-    allowed_categories = {"vendor_pricing_breakdown", "strategy_guide", "engineering_guide", "buyer_operations_guide"}
-    if plan.get("category") not in allowed_categories:
-        raise RuntimeError("Topic planner returned an invalid article category; no draft will be generated")
-    early_reason = early_topic_similarity_reason(plan, full_history)
-    if early_reason:
-        raise RuntimeError("Topic rejected before research/drafting: " + early_reason)
+    ledger = load_topic_ledger()
+    plan = choose_independent_topic(full_history, ledger)
     planned_outline = "\n".join(str(x) for x in plan["outline"])
     prompt = f"""
 You are the SaaS Pricing Lab researcher and writer. Research and write ONE article from this approved plan:
@@ -907,6 +1026,9 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
     prompt += "\n\nPRICE-INCLUSIONS POLICY: " + PRICE_INCLUSIONS_POLICY
     article, grounded = gemini(prompt, search=True)
     article["category"] = plan.get("category", article.get("category", ""))
+    article["topic"] = plan.get("topic", article.get("topic", ""))
+    article["reader_problem"] = plan.get("reader_problem", "")
+    article["angle"] = plan.get("angle", "")
     assert_no_quotations(article.get("html", ""), "initial article generation")
     assert_no_quotations(article.get("title", ""), "initial title generation")
     assert_no_quotations(article.get("excerpt", ""), "initial excerpt generation")
@@ -1350,7 +1472,8 @@ ARTICLE:
         raise RuntimeError("Article title or slug is missing")
     if article["title"].strip().casefold() in {t.strip().casefold() for t in previous_titles}:
         raise RuntimeError("Duplicate article title")
-    duplicate_reason = duplicate_topic_reason(article, article_history or [])
+    final_ledger = topic_ledger_without_selected_plan(load_topic_ledger(), plan)
+    duplicate_reason = duplicate_topic_reason(article, list(article_history or []) + final_ledger)
     if duplicate_reason:
         raise RuntimeError("Duplicate protection rejected article: " + duplicate_reason)
     return article

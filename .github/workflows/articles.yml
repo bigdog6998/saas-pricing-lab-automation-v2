@@ -77,7 +77,9 @@ jobs:
       - name: Restore persistent WordPress duplicate index
         uses: actions/cache/restore@v4
         with:
-          path: duplicate-index/wordpress-posts.json
+          path: |
+            duplicate-index/wordpress-posts.json
+            duplicate-index/topic-ledger.json
           key: wp-duplicate-index-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             wp-duplicate-index-${{ runner.os }}-
@@ -130,15 +132,19 @@ jobs:
         id: duplicate-index-cache
         shell: bash
         run: |
-          if [ -s duplicate-index/wordpress-posts.json ]; then
+          if [ -s duplicate-index/wordpress-posts.json ] || [ -s duplicate-index/topic-ledger.json ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Save persistent WordPress duplicate index
         if: always() && steps.duplicate-index-cache.outputs.available == 'true'
         uses: actions/cache/save@v4
         with:
-          path: duplicate-index/wordpress-posts.json
+          path: |
+            duplicate-index/wordpress-posts.json
+            duplicate-index/topic-ledger.json
           key: wp-duplicate-index-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            wp-duplicate-index-${{ runner.os }}-
       - name: Save writing-only article artifact
         if: ${{ inputs.writing_only && success() }}
         uses: actions/upload-artifact@v4
