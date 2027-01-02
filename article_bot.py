@@ -666,44 +666,47 @@ FETCHED SOURCES:
         raise RuntimeError(f"Article is too short after five source-based expansion attempts ({word_count(body)} words; minimum {MIN_WORDS})")
     if word_count(body) > MAX_WORDS:
         raise RuntimeError(f"Article exceeds the {MAX_WORDS}-word maximum ({word_count(body)} words)")
-    # Every price-bearing sentence and every explicit quotation must occur verbatim
-    # in at least one individually fetched source. Only whitespace/HTML entities are normalized.
+    # Validate structured price claims against exact passages from individual sources.
+    # Amounts and pricing dimensions remain exact; surrounding editorial prose need not
+    # be a verbatim copy of an entire source sentence.
     plain_body = comparable_text(body)
-    price_pattern = re.compile(r"(?:\$|€|£|¥|\bUSD\s?)\s?\d[\d,]*(?:\.\d+)?", re.I)
-    # Repair paraphrased or unsupported prices instead of letting them through.
-    # If exact wording cannot be verified, remove the price claim rather than guess.
+    price_pattern = re.compile(r"(?:\\$|€|£|¥|\\bUSD\\s?)\\s?\\d[\\d,]*(?:\\.\\d+)?", re.I)
+    price_validation_error = None
+    allowed_price_sentences = []
     for price_repair_attempt in range(2):
-        invalid_price_sentences = [
-            sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
-            if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
-        ]
-        if not invalid_price_sentences:
+        try:
+            allowed_price_sentences = validate_article_price_claims(body, verified)
+            price_validation_error = None
             break
+        except (RuntimeError, ValueError) as exc:
+            price_validation_error = str(exc)
         repair_prompt = f"""
-Revise this article to remove every unverified or paraphrased price claim.
-A price-bearing sentence may remain ONLY if the complete sentence is copied word-for-word
-from one individual fetched source. Do not normalize, paraphrase, round, infer, convert,
-or combine any price information. If an exact sentence cannot be verified, delete it.
-Do not replace it with another price, amount, range, or billing claim. Replace deleted
-material only with useful non-price explanation supported by the sources or neutral analysis.
-Keep the article clear and between 800 and 3,500 words. Preserve all other supported information.
+Revise the article to remove any price claim that cannot be verified against one exact,
+contiguous passage in one individual fetched source. A price sentence may use natural
+editorial wording, but its exact amount, product, plan, billing period, seat basis,
+pricing basis, and any starting-price or range qualifier must all be directly supported
+together by that one source passage. Do not infer, normalize, convert, round, or stitch
+details across sources. Do not retain a price when same-context sources conflict and no
+two-source majority resolves the disagreement. Remove unsupported or disputed price claims
+rather than substituting another amount. Keep all other supported information.
 Return ONLY JSON with one key: html.
+VALIDATION FINDING:
+{price_validation_error}
 ARTICLE:
 {body}
 FETCHED SOURCES:
-{json.dumps([{"url": s["url"], "text": s["text"][:7000]} for s in verified], ensure_ascii=False)}
+{json.dumps([{"url": s["url"], "text": s["text"][:9000]} for s in verified], ensure_ascii=False)}
 """
         repaired, _ = gemini(repair_prompt)
         repaired_body = clean_html(repaired.get("html", ""))
         if repaired_body and word_count(repaired_body) >= MIN_WORDS:
             body = repaired_body
             plain_body = comparable_text(body)
-    invalid_price_sentences = [
-        sentence for sentence in re.split(r"(?<=[.!?])\s+", plain_body)
-        if price_pattern.search(sentence) and not source_contains_exact(sentence, verified)
-    ]
-    if invalid_price_sentences:
-        raise RuntimeError("Price claim is not copied word-for-word from one fetched source after two repair attempts; unsafe price wording was rejected")
+    if price_validation_error is not None:
+        try:
+            allowed_price_sentences = validate_article_price_claims(body, verified)
+        except (RuntimeError, ValueError) as exc:
+            raise RuntimeError("Structured price evidence failed after two repair attempts: " + str(exc)) from exc
     body = repair_quotes_with_supported_prose(body, verified)
     plain_body = comparable_text(body)
     if extract_quoted_passages(body):
