@@ -49,28 +49,33 @@ def verify_export(ledger_path, archive_dir):
     return {"ledger_records": len(ledger["records"]), "archive_records": archived, "shards": shards, "archive_bytes": archive_bytes}
 
 
-def checkpoint(path, run_id, phase, batch=0, outcome=""):
+def checkpoint(path, run_id, phase, batch=0, outcome="", preserve_campaign=False):
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    current = {"version": 1, "run_id": str(run_id), "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(), "phase": phase, "last_batch": int(batch), "outcome": outcome}
-    if target.exists():
-        previous = load_json(target)
-        if previous.get("run_id") == str(run_id):
-            current["started_at"] = previous.get("started_at") or previous.get("updated_at")
-            current["completed_batches"] = int(previous.get("completed_batches", 0)) + (1 if phase == "batch_completed" else 0)
-            current["failed_batches"] = int(previous.get("failed_batches", 0)) + (1 if phase == "batch_failed" else 0)
-        else:
-            current["started_at"] = current["updated_at"]
-            current["completed_batches"] = 1 if phase == "batch_completed" else 0
-            current["failed_batches"] = 1 if phase == "batch_failed" else 0
-    else:
-        current["started_at"] = current["updated_at"]
-        current["completed_batches"] = 1 if phase == "batch_completed" else 0
-        current["failed_batches"] = 1 if phase == "batch_failed" else 0
+    now = dt.datetime.now(dt.timezone.utc).isoformat()
+    previous = load_json(path) if target.exists() else {}
+    same_run = previous.get("run_id") == str(run_id)
+    current = {
+        "version": 2,
+        "run_id": str(run_id),
+        "updated_at": now,
+        "phase": phase,
+        "last_batch": int(batch),
+        "last_completed_batch": int(previous.get("last_completed_batch", 0)) if (same_run or preserve_campaign) else 0,
+        "outcome": outcome,
+        "completed_batches": int(previous.get("completed_batches", 0)) if same_run else 0,
+        "failed_batches": int(previous.get("failed_batches", 0)) if same_run else 0,
+        "started_at": (previous.get("started_at") or previous.get("updated_at")) if same_run else now,
+    }
+    if phase == "batch_completed":
+        current["completed_batches"] += 1
+        current["last_completed_batch"] = max(current["last_completed_batch"], int(batch))
+    elif phase == "batch_failed":
+        current["failed_batches"] += 1
     temp = target.with_name(target.name + ".tmp")
     with temp.open("w", encoding="utf-8") as handle:
         json.dump(current, handle, indent=2)
-        handle.write("\n")
+        handle.write("\\n")
     os.replace(temp, target)
     return current
 
@@ -89,6 +94,7 @@ def main():
     c.add_argument("--phase", required=True)
     c.add_argument("--batch", type=int, default=0)
     c.add_argument("--outcome", default="")
+    c.add_argument("--preserve-campaign", action="store_true", help="Carry the previous campaign's completed-batch position into a new run.")
     args = parser.parse_args()
     if args.command == "validate":
         print(json.dumps(verify_export(args.ledger, args.archive), sort_keys=True))
@@ -96,7 +102,7 @@ def main():
         payload = validate_ledger(args.ledger)
         print("Topic ledger valid: " + str(len(payload["records"])) + " records.")
     else:
-        print(json.dumps(checkpoint(args.path, args.run_id, args.phase, args.batch, args.outcome), sort_keys=True))
+        print(json.dumps(checkpoint(args.path, args.run_id, args.phase, args.batch, args.outcome, args.preserve_campaign), sort_keys=True))
 
 
 if __name__ == "__main__":
