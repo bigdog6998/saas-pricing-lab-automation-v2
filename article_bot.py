@@ -186,7 +186,19 @@ def topic_tokens(value):
         "which", "while", "with", "within", "would", "your",
     }
     words = re.findall(r"[a-z0-9]+", str(value or "").lower())
-    return {word for word in words if len(word) > 2 and word not in stop}
+    normalized = set()
+    for word in words:
+        if len(word) > 5 and word.endswith("ing"):
+            word = word[:-3]
+            if len(word) > 3 and word[-1] == word[-2]:
+                word = word[:-1]
+        elif len(word) > 5 and word.endswith("ed"):
+            word = word[:-2]
+        elif len(word) > 4 and word.endswith("s") and not word.endswith("ss"):
+            word = word[:-1]
+        if len(word) > 2 and word not in stop:
+            normalized.add(word)
+    return normalized
 
 
 def duplicate_topic_reason(article, history):
