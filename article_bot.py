@@ -560,6 +560,13 @@ def resolve_verified_price_conflicts(claims, sources):
 
 
 
+def is_vendor_pricing_breakdown(article):
+    if not isinstance(article, dict): return False
+    category = str(article.get("category", "")).strip().casefold().replace("-", "_").replace(" ", "_")
+    if category == "vendor_pricing_breakdown": return True
+    title = str(article.get("title", "")).strip()
+    return bool(re.match(r"^[A-Z][A-Za-z0-9&.+-]*(?:\\s+[A-Z][A-Za-z0-9&.+-]*){0,2}\\s+(?:pricing|plans|costs)\\b", title, re.I))
+
 def validate_article_price_claims(body, sources, article=None):
     """Verify every article price sentence against structured, source-local evidence.
 
@@ -584,6 +591,10 @@ def validate_article_price_claims(body, sources, article=None):
         if price_pattern.search(sentence)
     ]
     if not article_sentences:
+        return []
+    if article is not None and not is_vendor_pricing_breakdown(article):
+        if article_sentences:
+            raise RuntimeError("General strategy/engineering guides must not present untagged dollar amounts; tag only source-derived illustrative examples.")
         return []
 
     prompt = f"""
@@ -1198,7 +1209,27 @@ FETCHED SOURCES:
             if word_count(body) >= EDITORIAL_MIN_WORDS and practical_reader_action_count(body) >= 3 and len(current_list_items) >= 3:
                 break
             action_repair_prompt = f"""
-Return the complete article HTML in JSON with one key: html. Preserve the article topic,
+Return ONLY JSON with one key: checklist_html. Do not rewrite or return the article.
+Append a dedicated <h2>What to Check Before You Decide</h2> section with exactly 4 new, distinct HTML list items. Each item must name a concrete metric, configuration, operational control, or contract term to inspect and state a specific buyer/operator action or question. Do not duplicate existing checks. General guidance is allowed, but do not introduce unsupported vendor facts, prices, features, statistics, or results. Return only the short HTML fragment; do not include the existing article.
+CURRENT WORD COUNT: {word_count(body)}
+CURRENT ACTION COUNT: {practical_reader_action_count(body)}
+EXISTING ARTICLE:
+{body}
+FETCHED SOURCES:
+{json.dumps([{"url": source["url"], "text": source["text"][:7000]} for source in verified], ensure_ascii=False)}
+"""
+            action_repaired, _ = gemini(action_repair_prompt)
+            checklist_fragment = clean_html(action_repaired.get("checklist_html", ""))
+            assert_no_quotations(checklist_fragment, f"practical-checklist repair {action_repair_attempt + 1}")
+            new_items = re.findall(r"(?is)<li\\b[^>]*>(.*?)</li>", checklist_fragment)
+            if len(new_items) == 4 and practical_reader_action_count(checklist_fragment) >= 4:
+                body = body + "\\n" + checklist_fragment
+            else:
+                print("Rejected incomplete practical checklist repair; preserved the existing article.")
+            continue
+            # The repair step only appends a checklist; it never rewrites existing paragraphs.
+            action_repaired, _ = gemini(action_repair_prompt)
+            candidate_body = clean_html(action_repaired.get("html", "")) Preserve the article topic,
 title, useful content, factual accuracy, source URLs, and every already-verified price.
 The complete article must contain at least 800 words (aim for 1,000–1,300).
 Add a clearly labeled practical section with 3–5 separate HTML list items. Every item must
