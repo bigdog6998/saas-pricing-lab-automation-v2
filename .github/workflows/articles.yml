@@ -168,7 +168,11 @@ jobs:
           fi
           rm -rf topic-history
           mkdir -p topic-history
-          cp /tmp/topic-history-export/*.jsonl.gz topic-history/
+          if compgen -G "/tmp/topic-history-export/*.jsonl.gz" > /dev/null; then
+            cp /tmp/topic-history-export/*.jsonl.gz topic-history/
+          else
+            echo "No topic records to archive yet."
+          fi
           git add -A topic-history
           if ! git diff --cached --quiet; then
             git commit -m "Update compressed topic history"
