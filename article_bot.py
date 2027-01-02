@@ -425,7 +425,7 @@ FETCHED SOURCES:
     # A price and its included offering must be explained together in one reader-facing block.
     price_blocks = [
         comparable_text(match.group(2))
-        for match in re.finditer(r"<(p|li|td|th)\\b[^>]*>(.*?)</\\1>", body, flags=re.I | re.S)
+        for match in re.finditer(r"<(p|li|td|th)\b[^>]*>(.*?)</\1>", body, flags=re.I | re.S)
     ]
     if not price_blocks:
         price_blocks = [comparable_text(body)]
