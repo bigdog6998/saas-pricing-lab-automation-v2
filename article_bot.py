@@ -217,21 +217,21 @@ def comparable_text(value):
 
 def practical_reader_action_count(value):
     """Count concrete buyer/operator checks, not generic advice or repeated filler."""
-    blocks = re.findall(r"(?is)<(?:li|p)\\b[^>]*>(.*?)</(?:li|p)>", value or "")
+    blocks = re.findall(r"(?is)<(?:li|p)\b[^>]*>(.*?)</(?:li|p)>", value or "")
     if not blocks:
         blocks = [value or ""]
     generic = re.compile(
-        r"\\b(do your research|consider your needs|compare your options|choose the best|"
-        r"make an informed decision|evaluate your options|find the right solution)\\b", re.I
+        r"\b(do your research|consider your needs|compare your options|choose the best|"
+        r"make an informed decision|evaluate your options|find the right solution)\b", re.I
     )
     action = re.compile(
-        r"\\b(check|verify|confirm|calculate|compare|inspect|identify|review|test|measure|"
-        r"ask|request|map|estimate|audit|document|model|track|validate|look for)\\b", re.I
+        r"\b(check|verify|confirm|calculate|compare|inspect|identify|review|test|measure|"
+        r"ask|request|map|estimate|audit|document|model|track|validate|look for)\b", re.I
     )
     specific = re.compile(
-        r"\\b(price|pricing|plan|seat|user|usage|limit|overage|renewal|contract|billing|"
+        r"\b(price|pricing|plan|seat|user|usage|limit|overage|renewal|contract|billing|"
         r"feature|integration|support|export|security|permission|workflow|budget|cost|"
-        r"margin|customer|volume|allowance|term|discount|fee|data|capacity)\\w*\\b", re.I
+        r"margin|customer|volume|allowance|term|discount|fee|data|capacity)\w*\b", re.I
     )
     accepted = set()
     for block in blocks:
@@ -483,14 +483,14 @@ FETCHED SOURCES:
         context = _price_context_key(claim)
         signature = _price_signature(claim)
         included_offering = comparable_text(claim.get("included_offering", ""))
-        matching_blocks = [block for block in price_blocks if sentence.casefold() in block.casefold()]
-        if not matching_blocks or not any(included_offering.casefold() in block.casefold() for block in matching_blocks):
-            raise ValueError("Price paragraph must explain the product and what is included at that price")
         folded_sentence = sentence.casefold()
         if any(value not in folded_sentence for value in context):
             raise ValueError("Article price sentence omits or changes required pricing context")
         if any(amount.casefold() not in folded_sentence for amount in signature[1]):
             raise ValueError("Article price sentence omits or changes an exact source-backed amount")
+        matching_blocks = [block for block in price_blocks if sentence.casefold() in block.casefold()]
+        if not matching_blocks or not any(included_offering.casefold() in block.casefold() for block in matching_blocks):
+            raise ValueError("Price claim and included offering must appear in the same paragraph")
         if signature[0] == "starting" and not re.search(r"\b(starting\s+at|starts?\s+at|from)\b", folded_sentence):
             raise ValueError("Article price sentence omits the starting-price qualifier")
         sentence_claims.setdefault(sentence, []).append(claim)
