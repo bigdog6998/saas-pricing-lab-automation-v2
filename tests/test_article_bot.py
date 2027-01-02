@@ -962,5 +962,43 @@ class ArticleHistoryContextRegressionTests(unittest.TestCase):
         self.assertIn("Existing topic", history_section)
 
 
+
+class TopicPoolRefreshTests(unittest.TestCase):
+    def test_next_pool_prompt_includes_concepts_rejected_from_previous_pool(self):
+        rejected = {
+            "title": "Previously rejected concept",
+            "topic": "A concept that failed category validation",
+            "category": "not_allowed",
+            "reader_problem": "An unrelated reader problem",
+            "angle": "An unrelated angle",
+            "outline": ["One", "Two", "Three", "Four"],
+        }
+        selected = {
+            "title": "A fresh independent concept",
+            "topic": "A distinct operational decision",
+            "category": "strategy_guide",
+            "reader_problem": "A separate reader problem",
+            "angle": "A different angle",
+            "outline": ["One", "Two", "Three", "Four"],
+        }
+        with patch.object(article_bot, "save_topic_ledger"):
+            with patch.object(
+                article_bot, "gemini",
+                side_effect=[
+                    ({"candidates": [rejected]}, []),
+                    ({"candidates": [selected]}, []),
+                ],
+            ) as model:
+                with patch.object(
+                    article_bot, "semantic_topic_review",
+                    return_value={0: {"duplicate": False}},
+                ):
+                    result = article_bot.choose_independent_topic([], [])
+        self.assertEqual(result["title"], "A fresh independent concept")
+        second_prompt = model.call_args_list[1].args[0]
+        self.assertIn("Previously rejected concept", second_prompt)
+        self.assertIn("A concept that failed category validation", second_prompt)
+
+
 if __name__ == "__main__":
     unittest.main()
