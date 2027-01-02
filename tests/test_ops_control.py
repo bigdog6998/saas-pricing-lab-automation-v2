@@ -57,7 +57,32 @@ class OpsControlTests(unittest.TestCase):
             self.assertEqual(report["last_checkpoint_batch"], 3)
             self.assertEqual(report["run_id"], "run-xyz")
             self.assertEqual(report["topic_ledger_records"], 3)
-            self.assertIn("not available", report["gemini_usage"])
+            self.assertIsNone(report["gemini_usage"]["dollar_cost"])
+
+    def test_report_aggregates_provider_reported_gemini_tokens(self):
+        import os
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            usage_dir = root / "run-state"
+            usage_dir.mkdir()
+            usage = usage_dir / "gemini-usage.jsonl"
+            usage.write_text(
+                json.dumps({"usage_metadata_available": True, "prompt_tokens": 100, "candidate_tokens": 40, "total_tokens": 140}) + "\n" +
+                json.dumps({"usage_metadata_available": True, "prompt_tokens": 60, "candidate_tokens": 20, "total_tokens": 80}) + "\n" +
+                "not-json\n",
+                encoding="utf-8",
+            )
+            old_cwd = Path.cwd()
+            try:
+                os.chdir(root)
+                report = ops_control.make_report(root / "missing.log")
+            finally:
+                os.chdir(old_cwd)
+            self.assertEqual(report["gemini_usage"]["calls_recorded"], 2)
+            self.assertEqual(report["gemini_usage"]["prompt_tokens"], 160)
+            self.assertEqual(report["gemini_usage"]["candidate_tokens"], 60)
+            self.assertEqual(report["gemini_usage"]["total_tokens"], 220)
+            self.assertIsNone(report["gemini_usage"]["dollar_cost"])
 
     def test_report_includes_storage_warning_threshold(self):
         with tempfile.TemporaryDirectory() as temp:

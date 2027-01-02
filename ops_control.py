@@ -43,6 +43,20 @@ def make_report(log_path, checkpoint_path=None, verification_path=None, ledger_p
     if archive_dir and Path(archive_dir).exists():
         archive_bytes = sum(p.stat().st_size for p in Path(archive_dir).rglob("*.jsonl.gz"))
     storage_warning = archive_bytes is not None and archive_bytes >= 100 * 1024 * 1024
+    usage_path = Path("run-state/gemini-usage.jsonl")
+    usage_records = []
+    if usage_path.exists():
+        for line in usage_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                try:
+                    item = json.loads(line)
+                    if isinstance(item, dict):
+                        usage_records.append(item)
+                except json.JSONDecodeError:
+                    continue
+    usage_available = [item for item in usage_records if item.get("usage_metadata_available")]
+    def token_sum(field):
+        return sum(int(item.get(field) or 0) for item in usage_available)
     return {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "mode": "draft-only",
@@ -64,7 +78,15 @@ def make_report(log_path, checkpoint_path=None, verification_path=None, ledger_p
         "archive_bytes": archive_bytes,
         "storage_warning": storage_warning,
         "storage_warning_threshold_bytes": 100 * 1024 * 1024,
-        "gemini_usage": "not available from current article-bot telemetry; cost not estimated",
+        "gemini_usage": {
+            "calls_recorded": len(usage_records),
+            "calls_with_provider_usage": len(usage_available),
+            "prompt_tokens": token_sum("prompt_tokens"),
+            "candidate_tokens": token_sum("candidate_tokens"),
+            "total_tokens": token_sum("total_tokens"),
+            "dollar_cost": None,
+            "cost_note": "Token usage is provider-reported; dollar cost is not estimated without a verified model price schedule.",
+        },
     }
 
 

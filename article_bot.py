@@ -56,6 +56,27 @@ def parse_model_json(raw_text):
     return parsed
 
 
+def record_gemini_usage(result):
+    """Record provider-reported token counts without logging prompts or responses."""
+    usage = result.get("usageMetadata") or {}
+    record = {
+        "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "model": MODEL,
+        "prompt_tokens": usage.get("promptTokenCount"),
+        "candidate_tokens": usage.get("candidatesTokenCount"),
+        "total_tokens": usage.get("totalTokenCount"),
+        "usage_metadata_available": bool(usage),
+    }
+    path = os.getenv("GEMINI_USAGE_LOG", "run-state/gemini-usage.jsonl")
+    try:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, separators=(",", ":")) + "\n")
+    except OSError as exc:
+        # Telemetry must never interrupt article generation.
+        print(f"WARNING: Could not record Gemini token usage: {exc}")
+
+
 def gemini(prompt, search=False):
     key = os.environ["GEMINI_API_KEY"]
     body = {
@@ -69,6 +90,7 @@ def gemini(prompt, search=False):
         result = request_json(
             endpoint, body, {"Content-Type": "application/json"}, timeout=180,
         )
+        record_gemini_usage(result)
         candidates = result.get("candidates", [])
         if not candidates:
             raise RuntimeError("Gemini returned no candidate")
