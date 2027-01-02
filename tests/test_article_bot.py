@@ -63,6 +63,46 @@ class StructuredPriceConflictTests(unittest.TestCase):
         )
         return claim
 
+    def test_article_price_sentence_requires_structured_source_support(self):
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sources = [{"url":"https://a.example/pricing","text":sentence}]
+        claim = self.evidence_claim("$20", "https://a.example/pricing", evidence=sentence)
+        claim["article_sentence"] = sentence
+        with patch.object(article_bot, "gemini", return_value=({"claims":[claim]}, [])):
+            self.assertEqual(article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources), [sentence])
+
+    def test_article_price_sentence_without_extracted_claim_is_rejected(self):
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sources = [{"url":"https://a.example/pricing","text":sentence}]
+        with patch.object(article_bot, "gemini", return_value=({"claims":[]}, [])):
+            with self.assertRaisesRegex(RuntimeError, "no source-verified"):
+                article_bot.validate_article_price_claims(f"<p>{sentence}</p>", sources)
+
+    def test_article_price_sentence_cannot_omit_context(self):
+        sentence = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        article_sentence = "The Pro plan costs $20."
+        sources = [{"url":"https://a.example/pricing","text":sentence}]
+        claim = self.evidence_claim("$20", "https://a.example/pricing", evidence=sentence)
+        claim["article_sentence"] = article_sentence
+        with patch.object(article_bot, "gemini", return_value=({"claims":[claim]}, [])):
+            with self.assertRaisesRegex(ValueError, "pricing context"):
+                article_bot.validate_article_price_claims(f"<p>{article_sentence}</p>", sources)
+
+    def test_article_price_sentence_rejects_unresolved_source_disagreement(self):
+        sentence_a = "Acme CRM Pro costs $20 per user monthly on a subscription basis."
+        sentence_b = "Acme CRM Pro costs $25 per user monthly on a subscription basis."
+        sources = [
+            {"url":"https://a.example/pricing","text":sentence_a},
+            {"url":"https://b.example/pricing","text":sentence_b},
+        ]
+        first = self.evidence_claim("$20", "https://a.example/pricing", evidence=sentence_a)
+        first["article_sentence"] = sentence_a
+        second = self.evidence_claim("$25", "https://b.example/pricing", evidence=sentence_b)
+        second["article_sentence"] = ""
+        with patch.object(article_bot, "gemini", return_value=({"claims":[first,second]}, [])):
+            with self.assertRaisesRegex(RuntimeError, "unresolved"):
+                article_bot.validate_article_price_claims(f"<p>{sentence_a}</p>", sources)
+
     def test_verified_claim_requires_exact_passage_from_its_own_source(self):
         sources = [
             {"url": "https://a.example/pricing", "text":
