@@ -4,6 +4,39 @@ from unittest.mock import patch
 import article_bot
 
 
+class PracticalReaderActionTests(unittest.TestCase):
+    def test_accepts_three_specific_reader_actions(self):
+        body = """
+        <ul>
+          <li>Check the plan's user allowance and calculate the extra monthly cost for additional seats.</li>
+          <li>Verify whether the reporting and integration features are included or require an upgrade.</li>
+          <li>Compare monthly billing with annual billing and confirm the renewal commitment.</li>
+        </ul>
+        """
+        self.assertEqual(article_bot.validate_practical_reader_actions(body), 3)
+
+    def test_rejects_generic_advice(self):
+        body = """
+        <ul>
+          <li>Do your research before making a purchase decision.</li>
+          <li>Consider your needs and choose the best product for your business.</li>
+          <li>Compare your options and make an informed decision.</li>
+        </ul>
+        """
+        with self.assertRaisesRegex(ValueError, "at least 3 specific"):
+            article_bot.validate_practical_reader_actions(body)
+
+    def test_rejects_fewer_than_three_specific_actions(self):
+        body = """
+        <ul>
+          <li>Check the plan's user allowance and calculate the extra monthly cost for additional seats.</li>
+          <li>Verify whether reporting features are included in the selected plan.</li>
+        </ul>
+        """
+        with self.assertRaisesRegex(ValueError, "found 2"):
+            article_bot.validate_practical_reader_actions(body)
+
+
 class TopicDuplicateTests(unittest.TestCase):
     def test_rejects_same_topic_with_reworded_title(self):
         article = {
