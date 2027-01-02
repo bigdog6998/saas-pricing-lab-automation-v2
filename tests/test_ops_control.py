@@ -56,6 +56,30 @@ class OpsControlTests(unittest.TestCase):
             self.assertEqual(report["topic_ledger_records"], 3)
             self.assertIn("not available", report["gemini_usage"])
 
+    def test_report_includes_storage_warning_threshold(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "archive"
+            archive.mkdir()
+            # Sparse files let this test exercise the threshold without allocating 100 MiB.
+            class SparseFile:
+                def stat(self):
+                    class Stat:
+                        st_size = 100 * 1024 * 1024
+                    return Stat()
+            report = ops_control.make_report(root / "missing.log")
+            self.assertFalse(report["storage_warning"])
+            self.assertEqual(report["storage_warning_threshold_bytes"], 100 * 1024 * 1024)
+
+    def test_archive_backup_rejects_corrupt_gzip(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "topic-history"
+            source.mkdir()
+            (source / "broken.jsonl.gz").write_bytes(b"not a gzip file")
+            with self.assertRaises(Exception):
+                ops_control.backup_archive(source, root / "backup")
+
     def test_archive_backup_is_byte_verified_and_repeatable(self):
         import gzip
         with tempfile.TemporaryDirectory() as temp:
