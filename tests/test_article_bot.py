@@ -116,6 +116,13 @@ class StructuredPriceConflictTests(unittest.TestCase):
         self.assertEqual(len(result["accepted"]), 2)
         self.assertEqual(len(result["conflicts"]), 2)
 
+    def test_pricing_context_whitespace_is_normalized(self):
+        first = self.claim("$20", "https://a.example/pricing", product="Acme   CRM")
+        second = self.claim("$20", "https://b.example/pricing", product=" acme\\tCRM ")
+        result = article_bot.resolve_price_conflicts([first, second])
+        self.assertEqual(len(result["accepted"]), 2)
+        self.assertEqual(result["conflicts"], [])
+
     def test_missing_pricing_context_is_rejected(self):
         claim = self.claim("$20", "https://a.example/pricing")
         del claim["seat_type"]
