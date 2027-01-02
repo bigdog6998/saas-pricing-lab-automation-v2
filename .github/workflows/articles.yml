@@ -297,6 +297,9 @@ jobs:
             echo "Draft confirmations are counted from explicit WordPress response lines; they are not inferred from article attempts."
           } > run-state/summary.md
           cat run-state/summary.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -f run-state/run-report.json ] && grep -q '"storage_warning": true' run-state/run-report.json; then
+            echo "WARNING: topic-history storage has reached the 100 MiB monitoring threshold." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload recovery and run-report artifact
         if: always()
         uses: actions/upload-artifact@v4
