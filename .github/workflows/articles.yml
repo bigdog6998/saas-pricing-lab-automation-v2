@@ -227,7 +227,7 @@ jobs:
           mkdir -p run-state
           DRAFTS=0
           if [ -f run-state/production.log ]; then
-            DRAFTS=$(grep -cE '^WordPress draft:' run-state/production.log || true)
+            DRAFTS=$(grep -cE '^WordPress (draft|future):' run-state/production.log || true)
           fi
           BATCHES=0
           if [ -f run-state/checkpoint.json ]; then
