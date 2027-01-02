@@ -1000,5 +1000,42 @@ class TopicPoolRefreshTests(unittest.TestCase):
         self.assertIn("A concept that failed category validation", second_prompt)
 
 
+class TopicDiscoveryIndexTests(unittest.TestCase):
+    def test_index_includes_distinctive_terms_from_older_history(self):
+        history = [
+            {
+                "title": "Legacy municipal permitting workflow",
+                "topic": "Permit review queues and inspection handoffs",
+                "reader_problem": "Cities lose visibility across inspection stages",
+                "angle": "Track interdepartmental review bottlenecks",
+            },
+            {
+                "title": "Recent CRM seat pricing",
+                "topic": "CRM seat allocation",
+                "reader_problem": "Unused seats inflate software spend",
+                "angle": "Audit assigned licenses",
+            },
+        ]
+        index = article_bot.topic_discovery_index(history)
+        self.assertIn("municipal", index)
+        self.assertIn("permitting", index)
+        self.assertIn("inspection", index)
+        self.assertIn("crm", index)
+
+    def test_index_is_bounded_for_large_history(self):
+        history = [
+            {
+                "title": f"Specialized system topic {i}",
+                "topic": f"Distinct operational challenge {i}",
+                "reader_problem": f"Unique workflow problem {i}",
+                "angle": f"Independent analysis {i}",
+            }
+            for i in range(5000)
+        ]
+        index = article_bot.topic_discovery_index(history, max_chars=1800)
+        self.assertLessEqual(sum(len(term) + 2 for term in index), 1800)
+        self.assertTrue(index)
+
+
 if __name__ == "__main__":
     unittest.main()

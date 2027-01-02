@@ -944,6 +944,55 @@ def topic_history_context(history, limit=150):
     return compact[-limit:]
 
 
+def topic_discovery_index(history, max_chars=24000):
+    """Build a bounded vocabulary index from the complete history for topic discovery.
+
+    Full records remain in local duplicate checks and semantic review. This index
+    gives the generator broad historical coverage without sending every full
+    article record (which becomes impractical as the archive grows) in each prompt.
+    """
+    stopwords = {
+        "about", "after", "against", "also", "among", "before", "being", "between",
+        "buyer", "buyers", "could", "does", "each", "from", "have", "into", "more",
+        "most", "other", "over", "same", "should", "their", "there", "these",
+        "they", "this", "those", "through", "under", "using", "what", "when",
+        "where", "which", "while", "with", "within", "would", "your", "guide",
+        "strategy", "practical", "complete", "understanding", "explained",
+    }
+    phrase_counts = {}
+    for item in history or []:
+        if not isinstance(item, dict):
+            continue
+        fields = [
+            item.get("title", ""), item.get("topic", ""),
+            item.get("reader_problem", ""), item.get("angle", ""),
+        ]
+        words = []
+        for field in fields:
+            words.extend(
+                token for token in re.findall(r"[a-z0-9]+", str(field).lower())
+                if len(token) > 2 and token not in stopwords
+            )
+        unique_words = list(dict.fromkeys(words))
+        for word in unique_words:
+            phrase_counts[word] = phrase_counts.get(word, 0) + 1
+        for left, right in zip(unique_words, unique_words[1:]):
+            phrase = left + " " + right
+            phrase_counts[phrase] = phrase_counts.get(phrase, 0) + 1
+    # Prefer distinctive, less-repeated phrases; include common terms afterward
+    # so the model can still recognize broad areas already covered.
+    ranked = sorted(phrase_counts, key=lambda phrase: (phrase_counts[phrase], len(phrase)), reverse=False)
+    selected = []
+    used = 0
+    for phrase in ranked:
+        addition = len(phrase) + 2
+        if used + addition > max_chars:
+            continue
+        selected.append(phrase)
+        used += addition
+    return selected
+
+
 def semantic_topic_review(candidates, history):
     """Use one model review to catch conceptual duplicates with different wording."""
     if not candidates or not history:
@@ -1012,16 +1061,22 @@ def choose_independent_topic(full_history, ledger):
     combined_history = list(full_history) + list(ledger)
     allowed_categories = {"vendor_pricing_breakdown", "strategy_guide", "engineering_guide", "buyer_operations_guide"}
     diversity_directions = [
-        "healthcare, logistics, education, financial services, manufacturing, cybersecurity",
-        "CRM, ERP, analytics, developer platforms, AI tools, infrastructure and data software",
-        "per-transaction, per-device, API-call, hybrid, outcome-based, tiered and capacity pricing",
-        "procurement, renewals, forecasting, cost allocation, contract risk, international expansion",
-        "implementation, migration, governance, metering accuracy, auditability and operational controls",
+        "construction, property management, agriculture, energy, utilities, telecom, travel, hospitality, retail, media, legal services, public sector, nonprofits, and scientific research",
+        "identity and access management, observability, incident response, backup and recovery, content management, digital experience, workflow automation, field service, workforce management, supply chain, and vertical-specific systems",
+        "minimum commitments, prepaid credits, reservations, concurrency, storage tiers, data retention, bandwidth, active users, billable events, feature entitlements, and seasonal demand",
+        "CFOs, procurement leaders, security teams, developers, data leaders, operations managers, franchise operators, channel partners, and implementation consultants",
+        "renewal negotiation, vendor consolidation, shadow IT, chargeback design, budget ownership, contract portability, compliance evidence, and cost attribution",
+        "deployment architecture, regional data residency, multi-tenant isolation, API reliability, observability coverage, disaster recovery, and environment sprawl",
+        "customer onboarding, partner ecosystems, reseller economics, usage forecasting, service credits, support tiers, and professional services",
+        "data quality, model evaluation, AI inference economics, vector search, model hosting, training workloads, and governance workflows",
+        "mobile device fleets, connected equipment, edge deployments, IoT connectivity, embedded software, and hardware-software bundles",
+        "accessibility, localization, multi-currency billing, tax handling, regulated workflows, audit trails, and records retention",
     ]
     for pool_attempt in range(4):
         # Refresh after every rejected pool so the model sees concepts already
         # rejected during this selection cycle and does not keep regenerating them.
         history_context = topic_history_context(combined_history, 150)
+        history_index = topic_discovery_index(combined_history)
         prompt = f"""
 You are the SaaS Pricing Lab topic discovery engine. Generate exactly 20 genuinely different article concepts.
 Return a JSON object with a candidates array. Each candidate must contain topic, title, category,
@@ -1032,9 +1087,13 @@ The other categories must address a specific decision or operational problem, no
 Explore distinct industries, software categories, pricing mechanics, buyer roles and operational situations.
 Use these discovery directions as prompts, not as templates to reword:
 {json.dumps(diversity_directions, ensure_ascii=False)}
-The following is a sample of the latest existing concepts. It is not the complete inventory.
-Every candidate will separately be checked against the complete local article history:
+RECENT CONCEPT DETAILS (latest sample):
 {json.dumps(history_context, ensure_ascii=False)}
+COMPRESSED COVERAGE INDEX BUILT FROM THE COMPLETE ARTICLE AND TOPIC HISTORY:
+{json.dumps(history_index, ensure_ascii=False)}
+The compressed index is a broad coverage signal, not a complete readable record of every concept.
+Avoid proposing concepts centered on the indexed terms and combinations when they overlap an existing reader problem.
+Every candidate is still checked against the complete local history using strict lexical and semantic duplicate checks.
 Do not return title variants, vendor substitutions, new wording for an old reader problem, or overlapping outlines.
 Each idea must be independently useful and substantively different from the others in this candidate pool.
 """
