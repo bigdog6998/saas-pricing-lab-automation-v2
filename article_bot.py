@@ -155,17 +155,22 @@ def wp_auth():
 def existing_posts():
     titles, future_dates, history = [], [], []
     auth = wp_auth()
-    # Published titles are public. For non-public posts, limit the request to
-    # the authenticated account's own drafts/future posts so WordPress does
-    # not reject access to other authors' content.
+    # A complete duplicate check requires visibility into every draft and
+    # scheduled post, not only posts owned by the automation account. Fail
+    # closed if the connected WordPress user cannot inspect other authors' posts.
     me = request_json(SITE + "/wp-json/wp/v2/users/me?context=edit", headers=auth, timeout=45)
-    author_id = me.get("id")
-    if not author_id:
+    if not me.get("id"):
         raise RuntimeError("WordPress did not return the authenticated user's ID")
+    capabilities = me.get("capabilities") or {}
+    if capabilities.get("edit_others_posts") is not True:
+        raise RuntimeError(
+            "Complete duplicate protection requires WordPress edit_others_posts access "
+            "so all published posts, drafts, and scheduled posts can be checked. "
+            "No article will be created."
+        )
     for status in ("publish", "draft", "future"):
         for page in range(1, 11):
-            author_filter = "" if status == "publish" else f"&author={author_id}"
-            url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}{author_filter}&_fields=slug,title,excerpt,content,date_gmt,status"
+            url = SITE + f"/wp-json/wp/v2/posts?per_page=100&page={page}&status={status}&context=edit&_fields=slug,title,excerpt,content,date_gmt,status"
             try:
                 rows = request_json(url, headers=auth, timeout=45)
             except RuntimeError as exc:
@@ -233,9 +238,15 @@ def topic_tokens(value):
     return normalized
 
 
+def normalized_article_name(value):
+    """Normalize title/name identity without depending on punctuation or casing."""
+    return " ".join(re.findall(r"[a-z0-9]+", html.unescape(str(value or "")).casefold()))
+
+
 def duplicate_topic_reason(article, history):
-    """Reject exact slugs/titles and strongly overlapping article topics or angles."""
+    """Reject reused names/slugs and strongly overlapping article topics or angles."""
     candidate_title = str(article.get("title", "")).strip()
+    candidate_name = normalized_article_name(candidate_title)
     candidate_slug = str(article.get("slug", "")).strip().lower()
     candidate_angles = re.findall(
         r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>",
@@ -254,8 +265,8 @@ def duplicate_topic_reason(article, history):
         old_slug = str(old.get("slug", "")).strip().lower()
         if candidate_slug and old_slug and candidate_slug == old_slug:
             return f"duplicate slug: {old_slug}"
-        if candidate_title and old_title and candidate_title.casefold() == old_title.casefold():
-            return f"duplicate title: {old_title}"
+        if candidate_name and old_title and candidate_name == normalized_article_name(old_title):
+            return f"duplicate article name/title: {old_title}"
         old_title_tokens = topic_tokens(old_title)
         if len(title_tokens) >= 4 and len(old_title_tokens) >= 4:
             title_overlap = len(title_tokens & old_title_tokens) / max(1, len(title_tokens | old_title_tokens))
@@ -997,6 +1008,15 @@ def post_to_wordpress(article, publish_at):
     assert_no_quotations(article.get("title", ""), "WordPress title boundary")
     assert_no_quotations(article.get("excerpt", ""), "WordPress excerpt boundary")
     assert_no_quotations(article.get("html", ""), "WordPress content boundary")
+    # Refresh the complete WordPress inventory immediately before any media or
+    # post write, so posts/drafts added after the batch started are also checked.
+    current_titles, _, current_history = existing_posts()
+    duplicate_reason = duplicate_topic_reason(article, current_history)
+    if duplicate_reason:
+        raise RuntimeError("Final WordPress duplicate check rejected article: " + duplicate_reason)
+    current_names = {normalized_article_name(title) for title in current_titles if normalized_article_name(title)}
+    if normalized_article_name(article.get("title", "")) in current_names:
+        raise RuntimeError("Final WordPress duplicate check rejected reused article title/name")
     status = "future" if publish_at else "draft"
     image_html = ""
     media_id = None
