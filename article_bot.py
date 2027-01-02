@@ -186,9 +186,9 @@ def existing_posts():
                 title = html.unescape(re.sub("<[^>]+>", "", row.get("title", {}).get("rendered", ""))).strip()
                 excerpt = html.unescape(re.sub("<[^>]+>", " ", row.get("excerpt", {}).get("rendered", "")))
                 content = row.get("content", {}).get("rendered", "")
-                headings = [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\\b[^>]*>(.*?)</h[2-3]>", content)]
+                headings = [html.unescape(re.sub("<[^>]+>", "", heading)).strip() for heading in re.findall(r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>", content)]
                 titles.append(title)
-                history.append({"title": title, "slug": row.get("slug", ""), "excerpt": re.sub(r"\\s+", " ", excerpt).strip()[:500], "angles": headings[:8], "status": row.get("status", status)})
+                history.append({"title": title, "slug": row.get("slug", ""), "excerpt": re.sub(r"\s+", " ", excerpt).strip()[:500], "angles": headings[:8], "status": row.get("status", status)})
             for row in rows:
                 if row.get("status") == "future" and row.get("date_gmt"):
                     try:
@@ -742,7 +742,7 @@ FETCHED SOURCES:
     # Amounts and pricing dimensions remain exact; surrounding editorial prose need not
     # be a verbatim copy of an entire source sentence.
     plain_body = comparable_text(body)
-    price_pattern = re.compile(r"(?:\\$|€|£|¥|\\bUSD\\s?)\\s?\\d[\\d,]*(?:\\.\\d+)?", re.I)
+    price_pattern = re.compile(r"(?:\\$|€|£|¥|\bUSD\\s?)\\s?\\d[\\d,]*(?:\\.\\d+)?", re.I)
     price_validation_error = None
     allowed_price_sentences = []
     for price_repair_attempt in range(2):
