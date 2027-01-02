@@ -946,6 +946,7 @@ ARTICLE:
         for s in verified[:8]
     ) + "</ul>"
     article["html"] = body + "\n" + refs
+    assert_no_quotations(article["html"], "assembled final article including source list")
     if word_count(article["html"]) > MAX_WORDS:
         raise RuntimeError(f"Final article exceeds the {MAX_WORDS}-word maximum ({word_count(article['html'])} words)")
     article["slug"] = re.sub(r"[^a-z0-9-]+", "-", (article.get("slug") or article.get("title", "")).lower()).strip("-")[:90]
