@@ -12,6 +12,7 @@ on:
       - "operations_guard.py"
       - "ops_control.py"
       - "wordpress_draft_verifier.py"
+      - ".github/workflows/continuous-article-campaign.yml"
       - "tests/**"
   workflow_dispatch:
     inputs:
@@ -153,7 +154,9 @@ jobs:
         run: |
           mkdir -p run-state
           : > run-state/production.log
-          python ops_control.py preflight
+          if [ "${{ inputs.writing_only }}" != "true" ] && [ "${{ inputs.auth_check_only }}" != "true" ]; then
+            python ops_control.py preflight
+          fi
           if [ "${{ inputs.writing_only }}" = "true" ]; then
             python article_bot.py --writing-only 2>&1 | tee -a run-state/production.log
           elif [ "${{ inputs.auth_check_only }}" = "true" ]; then
@@ -202,12 +205,6 @@ jobs:
             duplicate-index/wordpress-posts.json
             duplicate-index/topic-ledger.json
           key: wp-duplicate-index-${{ runner.os }}-${{ github.run_id }}
-      - name: Create and verify topic-history backup
-        if: always() && hashFiles('topic-history/*.jsonl.gz') != ''
-        run: python ops_control.py backup --archive topic-history --destination run-state/topic-history-backup
-      - name: Generate detailed operational report
-        if: always()
-        run: python ops_control.py report
       - name: Persist and verify compressed topic-history shards
         if: always() && hashFiles('duplicate-index/topic-ledger.json') != ''
         shell: bash
@@ -215,6 +212,8 @@ jobs:
           set -euo pipefail
           rm -rf /tmp/topic-history-export
           python topic_history_store.py export --ledger duplicate-index/topic-ledger.json --directory /tmp/topic-history-export
+          mkdir -p run-state/topic-history-backup
+          if compgen -G "/tmp/topic-history-export/*.jsonl.gz" > /dev/null; then cp /tmp/topic-history-export/*.jsonl.gz run-state/topic-history-backup/; fi
           cp operations_guard.py /tmp/operations_guard.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -241,6 +240,9 @@ jobs:
           else
             echo "Topic history archive is already current."
           fi
+      - name: Generate detailed operational report
+        if: always()
+        run: python ops_control.py report --archive run-state/topic-history-backup
       - name: Write run summary
         if: always()
         shell: bash
