@@ -32,8 +32,8 @@ jobs:
         run: |
           set -euo pipefail
           output=$(python article_bot.py --inventory-count-only 2>&1)
-          printf '%s\\n' "$output"
-          count=$(printf '%s\\n' "$output" | sed -nE 's/^INVENTORY_COUNT=([0-9]+)$/\\1/p' | tail -n 1)
+          printf '%s\n' "$output"
+          count=$(printf '%s\n' "$output" | sed -nE 's/^INVENTORY_COUNT=([0-9]+)$/\\1/p' | tail -n 1)
           if ! [[ "$count" =~ ^[0-9]+$ ]]; then
             echo "Could not verify the current WordPress inventory. Stopping safely."
             exit 1
