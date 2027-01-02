@@ -66,6 +66,8 @@ jobs:
 
   create-articles:
     if: github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
     concurrency:
       group: saas-pricing-lab-wordpress-writes
       cancel-in-progress: false
@@ -83,6 +85,18 @@ jobs:
           key: wp-duplicate-index-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             wp-duplicate-index-${{ runner.os }}-
+      - name: Restore permanent compressed topic history
+        shell: bash
+        run: |
+          mkdir -p topic-history duplicate-index
+          if git ls-remote --exit-code --heads origin topic-history >/dev/null 2>&1; then
+            git fetch origin topic-history
+            mkdir -p /tmp/topic-history-restore
+            git archive FETCH_HEAD | tar -x -C /tmp/topic-history-restore
+            python topic_history_store.py import --directory /tmp/topic-history-restore --ledger duplicate-index/topic-ledger.json
+          else
+            echo "No permanent topic-history branch exists yet; starting an empty archive."
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -127,24 +141,37 @@ jobs:
               --interval-hours "${{ inputs.interval_hours }}" \
               ${{ inputs.schedule_posts && '--schedule' || '' }}
           fi
-      - name: Check whether duplicate index was updated
-        if: always()
-        id: duplicate-index-cache
-        shell: bash
-        run: |
-          if [ -s duplicate-index/wordpress-posts.json ] || [ -s duplicate-index/topic-ledger.json ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          fi
       - name: Save persistent WordPress duplicate index
-        if: always() && steps.duplicate-index-cache.outputs.available == 'true'
+        if: always() && hashFiles('duplicate-index/wordpress-posts.json') != ''
         uses: actions/cache/save@v4
         with:
           path: |
             duplicate-index/wordpress-posts.json
             duplicate-index/topic-ledger.json
           key: wp-duplicate-index-${{ runner.os }}-${{ github.run_id }}
-          restore-keys: |
-            wp-duplicate-index-${{ runner.os }}-
+      - name: Persist compressed topic-history shards
+        if: always() && hashFiles('duplicate-index/topic-ledger.json') != ''
+        shell: bash
+        run: |
+          python topic_history_store.py export --ledger duplicate-index/topic-ledger.json --directory topic-history
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin topic-history >/dev/null 2>&1; then
+            git fetch origin topic-history
+            rm -rf topic-history
+            git checkout -B topic-history origin/topic-history
+          else
+            rm -rf topic-history
+            git checkout --orphan topic-history
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          git add -A topic-history
+          if ! git diff --cached --quiet; then
+            git commit -m "Update compressed topic history"
+            git push origin HEAD:topic-history
+          else
+            echo "Topic history archive is already current."
+          fi
       - name: Save writing-only article artifact
         if: ${{ inputs.writing_only && success() }}
         uses: actions/upload-artifact@v4
