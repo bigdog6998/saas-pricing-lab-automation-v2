@@ -401,6 +401,34 @@ class TopicDuplicateTests(unittest.TestCase):
                 self.assertEqual([item["status"] for item in ledger], ["rejected", "reserved"])
                 self.assertIn("cosine topic similarity", ledger[0]["reason"])
 
+    def test_rejected_candidate_is_durable_before_semantic_review_finishes(self):
+        duplicate = {
+            "topic": "tenant metering accuracy and billing reconciliation",
+            "title": "A Guide to Tenant Metering Accuracy",
+            "category": "engineering_guide",
+            "reader_problem": "Operators need to reconcile tenant usage events with invoices",
+            "angle": "Metering audit and reconciliation",
+            "outline": ["Capture usage events", "Reconcile invoices", "Find missing events", "Audit corrections"],
+        }
+        history = [{
+            "title": "Auditing Multi-Tenant Usage Metering",
+            "topic": duplicate["topic"],
+            "reader_problem": duplicate["reader_problem"],
+            "angle": duplicate["angle"],
+            "angles": duplicate["outline"],
+        }]
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "topic-ledger.json")
+            with patch.dict(os.environ, {"TOPIC_LEDGER_PATH": path}):
+                with patch.object(article_bot, "gemini", return_value=({"candidates": [duplicate]}, [])):
+                    with patch.object(article_bot, "semantic_topic_review", side_effect=RuntimeError("simulated interruption")):
+                        with self.assertRaisesRegex(RuntimeError, "simulated interruption"):
+                            article_bot.choose_independent_topic(history, [])
+                persisted = article_bot.load_topic_ledger(path)
+                self.assertEqual(len(persisted), 1)
+                self.assertEqual(persisted[0]["status"], "rejected")
+                self.assertIn("cosine topic similarity", persisted[0]["reason"])
+
     def test_topic_ledger_persists_rejected_and_reserved_ideas(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "topic-ledger.json")
