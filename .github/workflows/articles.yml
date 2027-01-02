@@ -198,7 +198,8 @@ jobs:
               else
                 batch_status=${PIPESTATUS[0]}
                 python operations_guard.py checkpoint --run-id "${{ github.run_id }}" --phase batch_failed --batch "$batch_number" --outcome "exit ${batch_status}"
-                echo "===== SIX-HOUR SESSION: batch ${batch_number} exited with code ${batch_status}; continuing =====" | tee -a run-state/production.log
+                echo "===== SIX-HOUR SESSION: batch ${batch_number} failed with code ${batch_status}; stopping so it can be safely resumed =====" | tee -a run-state/production.log
+                exit "${batch_status}"
               fi
             done
             echo "Six-hour production window ended after ${batch_number} batches." | tee -a run-state/production.log
