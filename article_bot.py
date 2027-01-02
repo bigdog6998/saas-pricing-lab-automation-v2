@@ -932,7 +932,7 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
             break
         expansion_prompt = f"""
 The article below needs more depth. Return the complete article expanded toward 1,000–1,300 words and never below 800 words.
-Preserve every useful paragraph and heading already present, then add useful detail to reach the target using only factual details and explanations supported by the fetched sources. Include a clearly labeled practical section with 3–5 separate HTML list items; each must name a specific buyer/operator check and concrete action.
+Preserve every useful paragraph and heading already present, then add useful detail to reach the target using only factual details and explanations supported by the fetched sources. Include a dedicated <h2>What to Check Before You Decide</h2> section with 4–5 separate HTML list items; each must name a specific metric, configuration, operational control, or contract term and a concrete action.
 Do not shorten, summarize, or replace the existing useful material.
 Do not pad, repeat points, or invent facts. It must remain clear, readable and useful.
 ABSOLUTE PRICE RULE: any price amount and its full product, plan, billing period, seat type, pricing basis, and qualifiers must be supported together by one exact contiguous passage in one individual source. Do not infer or combine details across sources.
@@ -1228,7 +1228,7 @@ FETCHED SOURCES:
         # Repair missing practical actions and under-length output in two focused passes.
         for action_repair_attempt in range(2):
             current_list_items = re.findall(r"(?is)<li\b", body)
-            if word_count(body) >= EDITORIAL_MIN_WORDS and 4 <= practical_check_section_action_count(body) <= 5 and 4 <= len(re.findall(r"(?is)<li\\b", practical_check_section(body))) <= 5:
+            if word_count(body) >= EDITORIAL_MIN_WORDS and 4 <= practical_check_section_action_count(body) <= 5 and 4 <= len(re.findall(r"(?is)<li\b", practical_check_section(body))) <= 5:
                 break
             action_repair_prompt = f"""
 Return ONLY JSON with one key: checklist_html. Do not rewrite or return the article.
@@ -1251,8 +1251,7 @@ FETCHED SOURCES:
             continue
         if word_count(body) < EDITORIAL_MIN_WORDS:
             raise RuntimeError("Article remained below the 800-word minimum after targeted repair")
-        if practical_reader_action_count(body) < 3 or len(re.findall(r"(?is)<li\b", body)) < 3:
-            raise RuntimeError("Article repair did not produce at least three specific practical reader actions")
+        validate_practical_reader_actions(body)
         audit = run_editorial_audit(body, article["title"], article["excerpt"])
         if not audit_is_clean(audit):
             reasons = audit_failure_reasons(audit)
