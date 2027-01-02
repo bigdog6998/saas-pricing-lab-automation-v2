@@ -47,7 +47,7 @@ class TopicHistoryStoreTests(unittest.TestCase):
             nested.mkdir()
             item = {"topic": "Seat-based pricing", "status": "reserved", "recorded_at": "2027-01-02T00:00:00+00:00"}
             with gzip.open(nested / "2027-01.jsonl.gz", "wt", encoding="utf-8") as handle:
-                handle.write(json.dumps(item) + "\\n")
+                handle.write(json.dumps(item) + "\n")
             ledger = root / "ledger.json"
             topic_history_store.import_history(str(root), str(ledger))
             self.assertEqual(json.loads(ledger.read_text(encoding="utf-8"))["records"], [item])
