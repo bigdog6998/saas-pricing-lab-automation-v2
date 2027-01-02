@@ -1227,33 +1227,6 @@ FETCHED SOURCES:
             else:
                 print("Rejected incomplete practical checklist repair; preserved the existing article.")
             continue
-            # The repair step only appends a checklist; it never rewrites existing paragraphs.
-            action_repaired, _ = gemini(action_repair_prompt)
-            candidate_body = clean_html(action_repaired.get("html", "")) Preserve the article topic,
-title, useful content, factual accuracy, source URLs, and every already-verified price.
-The complete article must contain at least 800 words (aim for 1,000–1,300).
-Add a clearly labeled practical section with 3–5 separate HTML list items. Every item must
-be a distinct, specific buyer/operator action, start with a concrete verb (check, verify,
-calculate, compare, inspect, measure, document, test, or review), and name the object to inspect
-such as seat limits, usage variability, overage controls, renewal terms, included features,
-integrations, support scope, export rights, or budget exposure where relevant.
-Generic advice does not count. General buyer guidance is allowed, but do not add unsupported
-vendor facts. Do not invent facts, statistics, prices, product features, sources, or results.
-Do not change any verified price amount or context. Do not include quotations or blockquotes.
-CURRENT WORD COUNT: {word_count(body)}
-CURRENT SPECIFIC ACTION COUNT: {practical_reader_action_count(body)}
-ARTICLE:
-{body}
-FETCHED SOURCES:
-{json.dumps([{"url": source["url"], "text": source["text"][:7000]} for source in verified], ensure_ascii=False)}
-"""
-            action_repaired, _ = gemini(action_repair_prompt)
-            candidate_body = clean_html(action_repaired.get("html", ""))
-            assert_no_quotations(candidate_body, f"practical-action repair {action_repair_attempt + 1}")
-            if candidate_body and word_count(candidate_body) >= EDITORIAL_MIN_WORDS:
-                body = candidate_body
-                validate_article_price_claims(body, verified, article)
-                check_verbatim_overlap(body, verified, validate_article_price_claims(body, verified, article))
         if word_count(body) < EDITORIAL_MIN_WORDS:
             raise RuntimeError("Article remained below the 800-word minimum after targeted repair")
         if practical_reader_action_count(body) < 3 or len(re.findall(r"(?is)<li\b", body)) < 3:
