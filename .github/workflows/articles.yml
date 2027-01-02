@@ -51,13 +51,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Restore persistent WordPress duplicate index
-        uses: actions/cache/restore@v4
-        with:
-          path: duplicate-index/wordpress-posts.json
-          key: wp-duplicate-index-${{ runner.os }}-${{ github.run_id }}
-          restore-keys: |
-            wp-duplicate-index-${{ runner.os }}-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -76,6 +69,13 @@ jobs:
     environment: wordpress-staging
     steps:
       - uses: actions/checkout@v4
+      - name: Restore persistent WordPress duplicate index
+        uses: actions/cache/restore@v4
+        with:
+          path: duplicate-index/wordpress-posts.json
+          key: wp-duplicate-index-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            wp-duplicate-index-${{ runner.os }}-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
