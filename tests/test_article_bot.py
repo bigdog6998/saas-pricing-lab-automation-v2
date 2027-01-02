@@ -40,6 +40,88 @@ class TopicDuplicateTests(unittest.TestCase):
         self.assertIsNone(article_bot.duplicate_topic_reason(article, history))
 
 
+class StructuredPriceConflictTests(unittest.TestCase):
+    def claim(self, amount, source, **overrides):
+        claim = {
+            "product": "Acme CRM",
+            "plan": "Pro",
+            "billing_period": "monthly",
+            "seat_type": "per user",
+            "pricing_basis": "subscription",
+            "kind": "fixed",
+            "amounts": [amount],
+            "source_url": source,
+        }
+        claim.update(overrides)
+        return claim
+
+    def test_two_matching_sources_discard_one_outlier(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$20", "https://b.example/pricing"),
+            self.claim("$25", "https://c.example/pricing"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(len(result["accepted"]), 2)
+        self.assertEqual([c["amounts"][0] for c in result["outliers"]], ["$25"])
+        self.assertEqual(result["conflicts"], [])
+
+    def test_same_context_unresolved_disagreement_is_conflict(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$25", "https://b.example/pricing"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(result["accepted"], [])
+        self.assertEqual(len(result["conflicts"]), 2)
+
+    def test_different_plan_is_not_compared(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$25", "https://b.example/pricing", plan="Enterprise"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(len(result["accepted"]), 2)
+        self.assertEqual(result["conflicts"], [])
+
+    def test_different_billing_period_is_not_compared(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$200", "https://b.example/pricing", billing_period="annual"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(len(result["accepted"]), 2)
+        self.assertEqual(result["conflicts"], [])
+
+    def test_range_and_starting_price_alone_are_not_conflict(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing", kind="starting"),
+            self.claim(
+                None, "https://b.example/pricing",
+                kind="range", amounts=["$20", "$50"],
+            ),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(len(result["accepted"]), 2)
+        self.assertEqual(result["conflicts"], [])
+
+    def test_missing_pricing_context_is_rejected(self):
+        claim = self.claim("$20", "https://a.example/pricing")
+        del claim["seat_type"]
+        with self.assertRaisesRegex(ValueError, "seat_type"):
+            article_bot.resolve_price_conflicts([claim])
+
+    def test_duplicate_source_does_not_count_as_independent_support(self):
+        claims = [
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$20", "https://a.example/pricing"),
+            self.claim("$25", "https://b.example/pricing"),
+        ]
+        result = article_bot.resolve_price_conflicts(claims)
+        self.assertEqual(result["accepted"], [])
+        self.assertEqual(len(result["conflicts"]), 2)
+
+
 class QuoteRepairTests(unittest.TestCase):
     def setUp(self):
         self.sources = [{
