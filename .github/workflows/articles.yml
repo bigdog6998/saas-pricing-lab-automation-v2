@@ -132,7 +132,7 @@ jobs:
         id: duplicate-index-cache
         shell: bash
         run: |
-          if [ -s duplicate-index/wordpress-posts.json ]; then
+          if [ -s duplicate-index/wordpress-posts.json ] || [ -s duplicate-index/topic-ledger.json ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Save persistent WordPress duplicate index
