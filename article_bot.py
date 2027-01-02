@@ -649,7 +649,7 @@ html must contain article paragraphs and h2 headings, not an h1. sources must be
         article.pop("image", None)
         article.pop("_image_bytes", None)
     for source in verified:
-        source["title"] = re.sub(r'[\"“”„‟«»‘’]', "", str(source.get("title", ""))).strip()
+        source["title"] = re.sub(r'["“”„‟«»‘’]', "", str(source.get("title", ""))).strip()
     article["sources"] = verified
     body = clean_html(article.get("html", ""))
     assert_no_quotations(body, "initial article body")
@@ -1015,6 +1015,9 @@ def upload_featured_image(article):
 
 
 def post_to_wordpress(article, publish_at):
+    assert_no_quotations(article.get("title", ""), "WordPress title boundary")
+    assert_no_quotations(article.get("excerpt", ""), "WordPress excerpt boundary")
+    assert_no_quotations(article.get("html", ""), "WordPress content boundary")
     status = "future" if publish_at else "draft"
     image_html = ""
     media_id = None
