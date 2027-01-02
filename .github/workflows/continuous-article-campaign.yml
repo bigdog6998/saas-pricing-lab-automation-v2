@@ -2,12 +2,6 @@ name: SaaS Pricing Lab Two-Hour Continuous Draft Campaign
 
 on:
   workflow_dispatch:
-    inputs:
-      completed_drafts:
-        description: "Successful drafts already created by this campaign"
-        required: true
-        default: "9"
-        type: string
 
 permissions:
   contents: read
@@ -28,18 +22,24 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Validate starting progress
+      - name: Read current WordPress article inventory
         id: progress
-        shell: bash
         env:
-          COMPLETED_DRAFTS: ${{ inputs.completed_drafts }}
+          WP_URL: ${{ secrets.WP_PRODUCTION_URL }}
+          WP_USER: ${{ secrets.WP_PRODUCTION_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_PRODUCTION_APP_PASSWORD }}
+        shell: bash
         run: |
-          if ! [[ "$COMPLETED_DRAFTS" =~ ^[0-9]+$ ]] || [ "$COMPLETED_DRAFTS" -gt 1000 ]; then
-            echo "Invalid campaign progress: expected an integer from 0 to 1000."
+          set -euo pipefail
+          output=$(python article_bot.py --inventory-count-only 2>&1)
+          printf '%s\\n' "$output"
+          count=$(printf '%s\\n' "$output" | sed -nE 's/^INVENTORY_COUNT=([0-9]+)$/\\1/p' | tail -n 1)
+          if ! [[ "$count" =~ ^[0-9]+$ ]]; then
+            echo "Could not verify the current WordPress inventory. Stopping safely."
             exit 1
           fi
-          echo "completed=$COMPLETED_DRAFTS" >> "$GITHUB_OUTPUT"
-          echo "Starting campaign at $COMPLETED_DRAFTS successful drafts."
+          echo "completed=$count" >> "$GITHUB_OUTPUT"
+          echo "Starting campaign from verified WordPress inventory: $count existing articles."
 
       - name: Generate draft batches for up to two hours
         id: campaign
@@ -66,7 +66,7 @@ jobs:
             if [ "$remaining" -lt "$batch_size" ]; then batch_size="$remaining"; fi
             batch_number=$((batch_number + 1))
 
-            echo "Starting batch $batch_number: up to $batch_size articles; campaign total $total / 1000; elapsed ${elapsed}s."
+            echo "Starting batch $batch_number: up to $batch_size articles; verified inventory plus campaign additions $total / 1000; elapsed ${elapsed}s."
             # Capture failures inside an if-condition so GitHub Actions' implicit
             # errexit cannot terminate before the Python output and exit code are recorded.
             if output=$(python article_bot.py --count "$batch_size" --interval-hours 6 2>&1); then
