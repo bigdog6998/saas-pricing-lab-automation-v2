@@ -4,6 +4,42 @@ from unittest.mock import patch
 import article_bot
 
 
+class TopicDuplicateTests(unittest.TestCase):
+    def test_rejects_same_topic_with_reworded_title(self):
+        article = {
+            "topic": "usage based pricing overage controls",
+            "title": "How to Control Unexpected Usage Based Pricing Overages",
+            "slug": "control-usage-overages",
+            "excerpt": "A practical guide to monitoring usage and controlling unexpected overage charges.",
+            "html": "<h2>Monitor usage</h2><h2>Set overage limits</h2>",
+        }
+        history = [{
+            "title": "Managing Usage-Based Billing and Overage Costs",
+            "slug": "managing-usage-billing",
+            "excerpt": "Monitor consumption and configure controls to prevent unexpected overage costs.",
+            "angles": ["Usage alerts", "Overage limits"],
+        }]
+        reason = article_bot.duplicate_topic_reason(article, history)
+        self.assertIsNotNone(reason)
+        self.assertIn("near-duplicate", reason)
+
+    def test_allows_distinct_adjacent_topic(self):
+        article = {
+            "topic": "annual contract renewal negotiation",
+            "title": "A SaaS Buyer Checklist for Annual Renewal Negotiations",
+            "slug": "annual-renewal-negotiations",
+            "excerpt": "Prepare for a renewal discussion with a vendor.",
+            "html": "<h2>Prepare</h2><h2>Review terms</h2>",
+        }
+        history = [{
+            "title": "How to Control Unexpected Usage Based Pricing Overages",
+            "slug": "control-usage-overages",
+            "excerpt": "A practical guide to monitoring usage and controlling overage charges.",
+            "angles": ["Usage alerts", "Overage limits"],
+        }]
+        self.assertIsNone(article_bot.duplicate_topic_reason(article, history))
+
+
 class QuoteRepairTests(unittest.TestCase):
     def setUp(self):
         self.sources = [{

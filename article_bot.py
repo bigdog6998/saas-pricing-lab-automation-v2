@@ -176,6 +176,73 @@ def comparable_text(value):
     return re.sub(r"\s+", " ", plain).strip()
 
 
+def topic_tokens(value):
+    """Return meaningful normalized words for conservative topic comparison."""
+    stop = {
+        "about", "after", "again", "also", "and", "are", "can", "could", "for",
+        "from", "how", "into", "its", "more", "most", "not", "of", "on", "or",
+        "our", "over", "should", "that", "the", "their", "them", "then", "these",
+        "this", "those", "through", "under", "using", "what", "when", "where",
+        "which", "while", "with", "within", "would", "your",
+    }
+    words = re.findall(r"[a-z0-9]+", str(value or "").lower())
+    normalized = set()
+    for word in words:
+        if len(word) > 5 and word.endswith("ing"):
+            word = word[:-3]
+            if len(word) > 3 and word[-1] == word[-2]:
+                word = word[:-1]
+        elif len(word) > 5 and word.endswith("ed"):
+            word = word[:-2]
+        elif len(word) > 4 and word.endswith("s") and not word.endswith("ss"):
+            word = word[:-1]
+        if len(word) > 2 and word not in stop:
+            normalized.add(word)
+    return normalized
+
+
+def duplicate_topic_reason(article, history):
+    """Reject exact slugs/titles and strongly overlapping article topics or angles."""
+    candidate_title = str(article.get("title", "")).strip()
+    candidate_slug = str(article.get("slug", "")).strip().lower()
+    candidate_angles = re.findall(
+        r"(?is)<h[2-3]\b[^>]*>(.*?)</h[2-3]>",
+        article.get("html", ""),
+    )
+    candidate_text = " ".join([
+        str(article.get("topic", "")),
+        candidate_title,
+        str(article.get("excerpt", "")),
+        *[html.unescape(re.sub(r"<[^>]+>", " ", heading)) for heading in candidate_angles],
+    ])
+    candidate_tokens = topic_tokens(candidate_text)
+    title_tokens = topic_tokens(candidate_title)
+    for old in history or []:
+        old_title = str(old.get("title", "")).strip()
+        old_slug = str(old.get("slug", "")).strip().lower()
+        if candidate_slug and old_slug and candidate_slug == old_slug:
+            return f"duplicate slug: {old_slug}"
+        if candidate_title and old_title and candidate_title.casefold() == old_title.casefold():
+            return f"duplicate title: {old_title}"
+        old_title_tokens = topic_tokens(old_title)
+        if len(title_tokens) >= 4 and len(old_title_tokens) >= 4:
+            title_overlap = len(title_tokens & old_title_tokens) / max(1, len(title_tokens | old_title_tokens))
+            if title_overlap >= 0.30 and len(title_tokens & old_title_tokens) >= 3 and (len(title_tokens & old_title_tokens) / min(len(title_tokens), len(old_title_tokens))) >= 0.50:
+                return f"near-duplicate title/topic: {old_title}"
+        old_text = " ".join([
+            old_title,
+            str(old.get("excerpt", "")),
+            " ".join(old.get("angles", []) if isinstance(old.get("angles", []), list) else []),
+        ])
+        old_tokens = topic_tokens(old_text)
+        if len(candidate_tokens) >= 8 and len(old_tokens) >= 8:
+            overlap = len(candidate_tokens & old_tokens) / max(1, len(candidate_tokens | old_tokens))
+            containment = len(candidate_tokens & old_tokens) / max(1, min(len(candidate_tokens), len(old_tokens)))
+            if overlap >= 0.35 and containment >= 0.60:
+                return f"near-duplicate topic and article angle: {old_title}"
+    return None
+
+
 def source_contains_exact(phrase, sources):
     target = comparable_text(phrase)
     return bool(target) and any(target in comparable_text(source["text"]) for source in sources)
@@ -668,6 +735,9 @@ ARTICLE:
         raise RuntimeError("Article title or slug is missing")
     if article["title"].strip().casefold() in {t.strip().casefold() for t in previous_titles}:
         raise RuntimeError("Duplicate article title")
+    duplicate_reason = duplicate_topic_reason(article, article_history or [])
+    if duplicate_reason:
+        raise RuntimeError("Duplicate protection rejected article: " + duplicate_reason)
     return article
 
 
@@ -778,6 +848,7 @@ def main():
     parser.add_argument("--auth-check-only", action="store_true", help="Verify WordPress credentials without generating or posting an article")
     parser.add_argument("--wp-write-test-only", action="store_true", help="Upload a test image and create one clearly labelled WordPress draft; never schedule or publish")
     parser.add_argument("--writing-only", action="store_true", help="Generate and verify one article without contacting WordPress")
+    parser.add_argument("--inventory-count-only", action="store_true", help="Read WordPress article inventory and report the unique count without writing anything")
     args = parser.parse_args()
     if not 1 <= args.count <= 25:
         raise SystemExit("--count must be between 1 and 25 per batch")
@@ -807,6 +878,16 @@ def main():
         return
     if not os.getenv("WP_USER") or not os.getenv("WP_APP_PASSWORD"):
         raise SystemExit("Missing existing WordPress username or application-password secret")
+    if args.inventory_count_only:
+        titles, latest_future, article_history = existing_posts()
+        unique_keys = {
+            (str(item.get("slug", "")).strip().lower() or str(item.get("title", "")).strip().casefold())
+            for item in article_history
+            if item.get("slug") or item.get("title")
+        }
+        print(f"INVENTORY_COUNT={len(unique_keys)}")
+        print("Read-only inventory check complete. No article, media item, or post was created, changed, scheduled, or published.")
+        return
     if args.wp_write_test_only:
         wordpress_write_test()
         return
