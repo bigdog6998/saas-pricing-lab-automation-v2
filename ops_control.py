@@ -6,7 +6,6 @@ import json
 import os
 import re
 import shutil
-import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -16,7 +15,10 @@ DRAFT_LINE = re.compile(r"^WordPress draft: (https?://\S+|[0-9]+)\s*$", re.MULTI
 
 
 def preflight(site, username, password, api_key, scheduling="false", publishing="false"):
-    host = urlparse(site or "").hostname
+    parsed = urlparse(site or "")
+    host = parsed.hostname
+    if parsed.scheme != "https" or parsed.username or parsed.password:
+        raise ValueError("Refusing to run: WP_URL must be a clean HTTPS production URL.")
     if host not in PRODUCTION_HOSTS:
         raise ValueError("Refusing to run: WP_URL must be the main SaaS Pricing Lab production domain.")
     if not all((username, password, api_key)):
