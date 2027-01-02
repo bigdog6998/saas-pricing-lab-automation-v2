@@ -859,7 +859,6 @@ def assert_no_quotations(value, stage="article"):
 
 
 TOPIC_LEDGER_VERSION = 1
-TOPIC_LEDGER_MAX_RECORDS = 5000
 
 
 def topic_ledger_path():
@@ -884,7 +883,7 @@ def save_topic_ledger(records, path=None):
     if directory:
         os.makedirs(directory, exist_ok=True)
     temporary = path + ".tmp"
-    payload = {"version": TOPIC_LEDGER_VERSION, "records": records[-TOPIC_LEDGER_MAX_RECORDS:]}
+    payload = {"version": TOPIC_LEDGER_VERSION, "records": records}
     with open(temporary, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, ensure_ascii=False, separators=(",", ":"))
     os.replace(temporary, path)
@@ -903,7 +902,6 @@ def record_topic_ledger(records, plan, status, reason=""):
     }
     if topic_concept_text(entry).strip():
         records.append(entry)
-        del records[:-TOPIC_LEDGER_MAX_RECORDS]
 
 
 def topic_history_context(history, limit=150):
@@ -962,12 +960,14 @@ Each idea must be independently useful and substantively different from the othe
                 continue
             if plan.get("category") not in allowed_categories:
                 record_topic_ledger(ledger, plan, "rejected", "invalid category or incomplete outline")
+                combined_history.append(plan)
                 continue
             reason = early_topic_similarity_reason(plan, combined_history)
             if not reason:
                 reason = early_topic_similarity_reason(plan, seen_pool)
             if reason:
                 record_topic_ledger(ledger, plan, "rejected", reason)
+                combined_history.append(plan)
                 print("TOPIC REJECTED: " + str(plan.get("title", "")) + " — " + reason)
                 continue
             seen_pool.append(plan)
