@@ -348,8 +348,13 @@ def validate_price_claim_evidence(claims, sources):
         context = _price_context_key(claim)
         signature = _price_signature(claim)
         included_offering = comparable_text(claim.get("included_offering", ""))
-        if len(included_offering.split()) < 3:
-            raise ValueError("Price claim must explain the specific included product offering")
+        generic_offerings = {
+            "access to the product", "access to the platform", "product access",
+            "platform access", "use of the product", "access to the software",
+            "access to all features", "standard product access",
+        }
+        if len(included_offering.split()) < 3 or included_offering.casefold() in generic_offerings:
+            raise ValueError("Price claim must explain the specific product, plan, and included customer entitlements")
         if included_offering.casefold() not in evidence.casefold():
             raise ValueError("Included offering is not present in the exact source evidence passage")
         evidence_folded = evidence.casefold()
@@ -676,6 +681,7 @@ Do not shorten, summarize, or replace the existing useful material.
 Do not pad, repeat points, or invent facts. It must remain clear, readable and useful.
 ABSOLUTE PRICE RULE: any price amount and its full product, plan, billing period, seat type, pricing basis, and qualifiers must be supported together by one exact contiguous passage in one individual source. Do not infer or combine details across sources.
 ZERO-QUOTATION POLICY: do not use direct quotations, quotation marks to present source wording, or blockquotes. Express supported information only in original natural prose. Never add a quotation even when the source wording is exact.
+PRICE-INCLUSIONS POLICY: ${PRICE_INCLUSIONS_POLICY}
 If a detail is not supported, leave it out. Return ONLY JSON with one key: html.
 CURRENT ARTICLE:
 {body}
@@ -715,7 +721,13 @@ pricing basis, and any starting-price or range qualifier must all be directly su
 together by that one source passage. Do not infer, normalize, convert, round, or stitch
 details across sources. Do not retain a price when same-context sources conflict and no
 two-source majority resolves the disagreement. Remove unsupported or disputed price claims
-rather than substituting another amount. Keep all other supported information.
+rather than substituting another amount. For every retained price, explain in the same paragraph
+the actual product and plan the customer receives and the specific included features, usage,
+seats, limits, support, or entitlements. Every inclusion must be supported for that exact plan
+by the same source evidence; vague phrases such as access to the product are not sufficient.
+If the source does not establish the included offering, remove the price claim. Keep all other
+supported information.
+PRICE-INCLUSIONS POLICY: ${PRICE_INCLUSIONS_POLICY}
 Return ONLY JSON with one key: html.
 VALIDATION FINDING:
 {price_validation_error}
@@ -784,7 +796,11 @@ A source count is not proof. Do not invent support or accept unsupported claims.
 STRICT PRICE AND ZERO-QUOTATION RULES:
 Do not include direct quotations, quoted source wording, quotation-marked phrases, or HTML blockquotes. All source information must be expressed in original natural prose. Every price-bearing sentence must have its exact amount, product, plan, billing period,
 seat type, pricing basis, and qualifiers supported together by one exact contiguous passage
-in one individual source. Natural explanatory wording is allowed, but no inference,
+in one individual source. In the same paragraph, explain the actual product and plan the customer
+gets for that price and its source-supported inclusions (features, usage, seats, limits, support,
+or entitlements). Reject vague descriptions such as access to the product. Never infer inclusions.
+${PRICE_INCLUSIONS_POLICY}
+Natural explanatory wording is allowed, but no inference,
 rounding, conversion, or cross-source stitching. Do not include direct quotations or blockquotes.
 
 READER-VALUE REVIEW:
@@ -888,7 +904,7 @@ Act as a careful senior editor. Improve this SaaS pricing article using ONLY the
 ZERO-QUOTATION POLICY: do not add or retain direct quotations, quoted source wording, quotation marks used to present source wording, or blockquotes. Use original natural prose only.
 Resolve every listed unsupported claim and overstatement by either correcting it to what a source
 actually establishes or removing it. Never invent a replacement fact, price, quote, date, feature,
-statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. Do not include direct quotations, quoted source wording, quotation-marked phrases, or blockquotes. Express supported information only in original natural prose.
+statistic, customer experience, or source. Preserve every verified price amount and its full pricing context exactly; do not change or infer any price detail. For every price, preserve a same-paragraph explanation of the actual product/plan and the exact source-supported features, usage, seats, limits, support, or entitlements included at that price. Never use vague access-only descriptions or invent inclusions; if the offering cannot be verified, remove the price claim. ${PRICE_INCLUSIONS_POLICY} Do not include direct quotations, quoted source wording, quotation-marked phrases, or blockquotes. Express supported information only in original natural prose.
 Address the reader-value gaps by adding concrete, source-supported implications, useful trade-offs,
 limitations, and practical buyer/operator questions or next steps. Make the article more useful,
 not longer for its own sake. Use plain English, descriptive H2 headings, short paragraphs,
