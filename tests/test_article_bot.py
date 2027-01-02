@@ -305,6 +305,16 @@ class PracticalReaderActionTests(unittest.TestCase):
 
 
 class TopicDuplicateTests(unittest.TestCase):
+    def test_final_check_excludes_only_current_reserved_plan(self):
+        selected = {"title": "Selected Topic", "topic": "selected concept"}
+        ledger = [
+            {"title": "Selected Topic", "topic": "selected concept", "status": "reserved"},
+            {"title": "Earlier Rejected Idea", "topic": "unrelated earlier concept", "status": "rejected"},
+        ]
+        remaining = article_bot.topic_ledger_without_selected_plan(ledger, selected)
+        self.assertEqual(len(remaining), 1)
+        self.assertEqual(remaining[0]["title"], "Earlier Rejected Idea")
+
     def test_topic_ledger_does_not_truncate_long_history(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "topic-ledger.json")
